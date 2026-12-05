@@ -84,6 +84,7 @@ function generateTacticalScoutAnalysis(eligibleTeams, mode, auctionType = 'mega'
 
 const SquadRating = ({ roomTeams = [], currentAuction, auctionId: propAuctionId, isHost = false }) => {
   const [aiAnalysis, setAiAnalysis] = useState(null);
+  const [aiError, setAiError] = useState('');
   const [aiLoading, setAiLoading] = useState(false);
   const [cooldown, setCooldown] = useState(0);
   const [ratingMode, setRatingMode] = useState('normal'); // 'normal' (player data) | 'ai' (AI scout)
@@ -125,6 +126,7 @@ const SquadRating = ({ roomTeams = [], currentAuction, auctionId: propAuctionId,
     }
 
     setAiLoading(true);
+    setAiError('');
     try {
       if (!force) {
         // 1. Check if analysis is already cached in D1
@@ -222,10 +224,17 @@ const SquadRating = ({ roomTeams = [], currentAuction, auctionId: propAuctionId,
       let resolvedAnalysis = null;
       let remoteCooldown = 0;
 
+      const isLocalAuction = currentAuction?.server === 'local' || auctionId.startsWith('SOLO-');
       try {
-        const genRes = (currentAuction?.server === 'local' || auctionId.startsWith('SOLO-')) ? null : await generateAuctionAiRating(auctionId, {
+        const genRes = isLocalAuction ? null : await generateAuctionAiRating(auctionId, {
           mode,
-          teams: eligibleTeams,
+          teams: eligibleTeams.map(({ teamId, teamName, spent, playerCount, playersWithInfo }) => ({
+            teamId,
+            teamName,
+            spent,
+            playerCount,
+            playerNames: playersWithInfo.map((player) => player.name),
+          })),
           force,
         });
 
@@ -234,11 +243,14 @@ const SquadRating = ({ roomTeams = [], currentAuction, auctionId: propAuctionId,
           remoteCooldown = genRes.cooldown || 60;
         }
       } catch (cloudErr) {
-        console.warn('[SquadRating] Cloud AI unreachable, using tactical scout engine', cloudErr);
+        console.warn('[SquadRating] Groq AI unavailable', cloudErr);
       }
 
-      // If Cloud AI is unavailable or unconfigured, gracefully fallback to tactical scout engine
       if (!resolvedAnalysis || !resolvedAnalysis.winner) {
+        if (!isLocalAuction) {
+          setAiError('Groq AI analysis failed. Please try again later.');
+          return;
+        }
         resolvedAnalysis = generateTacticalScoutAnalysis(eligibleTeams, mode, auctionType);
         remoteCooldown = 10;
       }
@@ -457,8 +469,18 @@ const SquadRating = ({ roomTeams = [], currentAuction, auctionId: propAuctionId,
         </motion.div>
       )}
 
+      {ratingMode === 'ai' && !aiLoading && aiError && (
+        <motion.div
+          initial={{ opacity: 0, y: -6 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="rounded-2xl border border-red-400/20 bg-red-500/10 p-5 text-center text-sm text-red-200"
+        >
+          {aiError}
+        </motion.div>
+      )}
+
       {/* Host Generation Callout */}
-      {ratingMode === 'ai' && !aiLoading && !aiAnalysis && isHost && (
+      {ratingMode === 'ai' && !aiLoading && !aiAnalysis && !aiError && isHost && (
         <motion.div
           initial={{ opacity: 0, y: -6 }}
           animate={{ opacity: 1, y: 0 }}
@@ -489,7 +511,7 @@ const SquadRating = ({ roomTeams = [], currentAuction, auctionId: propAuctionId,
       )}
 
       {/* Non-host Pending Notice */}
-      {ratingMode === 'ai' && !aiLoading && !aiAnalysis && !isHost && (
+      {ratingMode === 'ai' && !aiLoading && !aiAnalysis && !aiError && !isHost && (
         <motion.div
           initial={{ opacity: 0, y: -6 }}
           animate={{ opacity: 1, y: 0 }}

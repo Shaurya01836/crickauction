@@ -424,9 +424,10 @@ export default {
             return json({ error: 'AI analysis service unconfigured' }, 503);
           }
 
-          // Build prompt with all players from each squad + mode context
+          // Keep the model prompt small. Older clients may still send roster.
           const teamsContext = teams.map((t) => {
-            const roster = t.roster || t.players || (t.topStars ? t.topStars.map(s => s.name).join(', ') : 'None');
+            const roster = Array.isArray(t.playerNames) ? t.playerNames.join(', ') :
+              (t.roster || t.players || (t.topStars ? t.topStars.map(s => s.name).join(', ') : 'None'));
             return `- [${t.teamId || t.teamName}] ${t.teamName || t.teamId} (Spent ₹${t.spent || 0}Cr, ${t.playerCount || 0} players):\n  Roster: ${roster}`;
           }).join('\n');
 
@@ -472,7 +473,7 @@ Respond ONLY with valid JSON in this exact structure without markdown:
                   { role: 'user', content: prompt },
                 ],
                 response_format: { type: 'json_object' },
-                max_tokens: 1500,
+                max_tokens: 800,
                 temperature: 0.5,
               }),
             });
