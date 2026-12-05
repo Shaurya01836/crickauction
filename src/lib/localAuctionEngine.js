@@ -264,11 +264,11 @@ export function localAuctionReducer(state, action) {
       const slotsRemaining = state.squadLimit - currentSquad.length;
       if (slotsRemaining <= 0) return state;
 
-      // Reserve budget safety for human
+      // Hundred managers can spend their entire remaining purse.
       const slotsAfterThis = Math.max(0, slotsRemaining - 1);
       const budgetRemaining = toFiniteNumber(bidderTeam.budgetRemaining, state.settings?.budget || 120);
       const slotReserve = (isHundredLot || toFiniteNumber(state.settings?.budget, 120) <= 10) ? 0.031 : 0.30;
-      const minReserve = slotsAfterThis * slotReserve;
+      const minReserve = isHundredLot ? 0 : slotsAfterThis * slotReserve;
 
       if (budgetRemaining < nextBid || (budgetRemaining - nextBid) < minReserve) {
         return state;

@@ -595,7 +595,8 @@ test('localAuctionReducer: INIT_AUCTION supports The Hundred UK mode (8 teams, Â
   assert.equal(state.settings.budget, 2.05);
   assert.ok(state.currentAuction.playerId.startsWith('h_'));
 
-  // Human bid from 0.45 -> 0.50 must succeed with Â£0.03M slot reserve (not 0.30 Cr IPL reserve)
+  // A Hundred manager can commit their last Â£460k with squad slots still open.
+  state.roomTeams.find(team => team.userId === 'human_1').budgetRemaining = 0.46;
   const seeded = {
     ...state,
     currentAuction: {
@@ -613,4 +614,7 @@ test('localAuctionReducer: INIT_AUCTION supports The Hundred UK mode (8 teams, Â
   });
   assert.equal(afterBid.currentAuction.currentBid, 0.46);
   assert.equal(afterBid.currentAuction.highBidderId, 'human_1');
+  assert.equal(localAuctionReducer(seeded, {
+    type: 'PLACE_BID', bidderId: 'human_1', targetBid: 0.47,
+  }), seeded);
 });

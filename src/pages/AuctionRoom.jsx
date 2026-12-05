@@ -1774,7 +1774,10 @@ const AuctionRoom = () => {
                                              {/* Middle Section: Dynamic Role-aware stats */}
                                              {(() => {
                                                 const s = currentPlayer.stats || {};
-                                                const entries = Object.entries(s).slice(0, 4); // display up to 4 stats
+                                                const entries = Object.entries(s).slice(0, 4).map(([key, value]) => {
+                                                   return [key, value == null || String(value).trim() === '' ? '-' : value];
+                                                });
+                                                if (entries.every(([, value]) => value === '-')) return null;
                                                 
                                                 const labelMap = {
                                                    matches: 'Matches', runs: 'Runs', wickets: 'Wickets',
@@ -1785,7 +1788,7 @@ const AuctionRoom = () => {
                                                 return (
                                                    <>
                                                       {/* 3. Mobile Stats: 1 row of 4 columns */}
-                                                      <div className="grid grid-cols-4 gap-1 py-1.5 border-y border-white/5 my-1 sm:hidden">
+                                                      <div className="relative grid grid-cols-4 gap-1 py-1.5 border-y border-white/5 my-1 sm:hidden">
                                                          {entries.map(([key, value]) => {
                                                             const label = labelMap[key] || key;
                                                             return (
@@ -1798,7 +1801,7 @@ const AuctionRoom = () => {
                                                       </div>
 
                                                       {/* Desktop / Tablet Stats: Sleek integrated broadcast bar */}
-                                                      <div className="hidden sm:grid grid-cols-4 gap-1.5 md:gap-2 bg-white/[0.02] p-2 sm:p-2 md:p-2.5 rounded-xl sm:rounded-2xl border border-white/10 backdrop-blur-md my-1.5 sm:my-2">
+                                                      <div className="relative hidden sm:grid grid-cols-4 gap-1.5 md:gap-2 bg-white/[0.02] p-2 sm:p-2 md:p-2.5 rounded-xl sm:rounded-2xl border border-white/10 backdrop-blur-md my-1.5 sm:my-2">
                                                          {entries.map(([key, value], index) => {
                                                             const desktopLabelMap = {
                                                                matches: 'Matches', runs: 'Runs', wickets: 'Wickets',
