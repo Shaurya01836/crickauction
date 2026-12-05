@@ -96,11 +96,15 @@ Use Node.js 22.12.0 or newer to run the local Worker with Wrangler.
    ```bash
    git clone https://github.com/Shaurya01836/crickauction.git
    cd crickauction
-   npm install
+   npm ci
    ```
 
 2. **Configure Environment Variables**
-   Create a `.env` file in the root directory:
+   Create a web app in a Firebase project you control. In Firebase Authentication,
+   enable Google sign-in and enable Anonymous sign-in if you want to test guest
+   access. Add `localhost` to the authorized domains if it is missing.
+
+   Create a `.env` file in the repository root using the Firebase web app configuration:
    ```env
    # Firebase Auth
    VITE_FIREBASE_API_KEY=your_firebase_api_key
@@ -111,23 +115,50 @@ Use Node.js 22.12.0 or newer to run the local Worker with Wrangler.
    VITE_DIRECTORY_API_URL=http://127.0.0.1:8787
    ```
 
+   If your web app config includes storage, messaging, app, or analytics settings,
+   use `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`,
+   `VITE_FIREBASE_APP_ID`, and `VITE_FIREBASE_MEASUREMENT_ID` respectively.
+   Vite exposes `VITE_*` values to the browser, so keep service credentials out of them.
+
 3. **Start the local Worker and frontend**
 
-   Set `FIREBASE_PROJECT_ID` in `cloudflare/wrangler.toml` to the frontend Firebase project. Run these commands in the repository root, then start Vite in a second terminal.
+   Set `FIREBASE_PROJECT_ID` under `[vars]` in your local copy of
+   `cloudflare/wrangler.toml` to the same project ID as `VITE_FIREBASE_PROJECT_ID`.
+   From the repository root, apply the schema to local D1 and start Wrangler:
 
    ```bash
    npx wrangler d1 execute DB --local --config cloudflare/wrangler.toml --file cloudflare/schema.sql
    npx wrangler dev --local --config cloudflare/wrangler.toml
    ```
 
+   Check [the local Worker health endpoint](http://127.0.0.1:8787/health).
+   Leave Wrangler running and start Vite from the repository root in a second terminal:
+
    ```bash
    npm run dev
    ```
 
-4. **Run test suite**
+   Open the localhost URL printed by Vite. For a multiplayer smoke test, sign in,
+   create a room, then join it from a separate browser session with another account.
+
+4. **Run local checks**
    ```bash
    npm test
+   npm run build
    ```
+
+   The tests and frontend build can run without a live Firebase project or a
+   running Worker.
+
+### Common setup errors
+
+| Symptom | What to check |
+| --- | --- |
+| Wrangler reports an unsupported Node.js version | Run `node --version` in the same terminal. Use 22.12.0 or newer. |
+| Firebase reports `auth/unauthorized-domain` or `auth/operation-not-allowed` | Open the frontend on `localhost`, authorize that domain in Firebase Authentication, and enable the sign-in provider you are testing. |
+| The Worker rejects a signed-in request | Check that the frontend and Worker Firebase project IDs match, then restart both dev servers. |
+| The frontend cannot reach the Worker | Check `/health` and match `VITE_DIRECTORY_API_URL` to Wrangler's actual port. Restart Vite after editing `.env`. |
+| D1 reports a missing table | Apply `cloudflare/schema.sql` with the local D1 command above. Run both Wrangler commands from the repository root with the same config. |
 
 ---
 
