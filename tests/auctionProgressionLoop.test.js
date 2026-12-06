@@ -56,7 +56,7 @@ test('non-IPL pools and all mode playerOrders have unique numeric indices', () =
   const hundredIds = HUNDRED_PLAYERS.map((p) => p.id);
   assert.equal(new Set(hundredIds).size, HUNDRED_PLAYERS.length, 'HUNDRED_PLAYERS must not contain duplicate IDs');
 
-  for (const mode of ['mega', 'mini', 'sprint11', 'sprint5', 'hundred', 'legends']) {
+  for (const mode of ['mega', 'mini', 'sprint11', 'sprint5', 'hundred', 'legends', 'vintage']) {
     const order = generatePlayerOrder(mode);
     assert.ok(order.length > 0, `${mode} order should be non-empty`);
     assert.equal(new Set(order).size, order.length, `${mode} order must have unique numeric indices`);
@@ -139,7 +139,7 @@ test('legacy room recovery: real p_1201 room inside looping section (462 -> 14) 
 
 test('all modes, human-only & mixed human/bot, hibernation, host pause/resume, and bot exhaustion complete cleanly', async () => {
   const { getTeamsForMode } = await import('../src/data/teams.js');
-  for (const mode of ['mega', 'mini', 'sprint11', 'sprint5', 'hundred', 'legends']) {
+  for (const mode of ['mega', 'mini', 'sprint11', 'sprint5', 'hundred', 'legends', 'vintage']) {
     const now = 1_796_370_000_000;
     const tIds = getTeamsForMode(mode).map((t) => t.id);
     const room = createRoom(`M_${mode}`, 'host', { name: 'Host', team: tIds[0], auctionType: mode, isPublic: false }, now);

@@ -10,14 +10,18 @@ import { ALL_PLAYERS, getNextBidAmount } from './auctionRules.js';
  */
 const SET_TIER = {
   'Marquee Set 1': { base: 2.2, max: 4.5 },  // Elite marquee (Bumrah, SKY, etc.)
+  'M1':            { base: 2.2, max: 4.5 },  // 2018 Vintage Marquee 1 + Retained Stars
+  'M2':            { base: 1.8, max: 3.6 },  // 2018 Vintage Marquee 2
   'Set 1':         { base: 1.5, max: 3.0 },  // Capped Indian stars
   'Set 2':         { base: 1.2, max: 2.2 },  // Good capped players
   'Set 3':         { base: 1.0, max: 1.7 },  // Decent capped players
   'Set 4':         { base: 0.8, max: 1.4 },  // Fringe capped
   'Set 5':         { base: 0.85, max: 1.45 }, // Consolidated post-Set 4 pool
+  'BA1':           { base: 1.3, max: 2.5 },  // Capped Batsmen T1
   'AL1':           { base: 1.3, max: 2.5 },  // Overseas All-rounders
   'WK1':           { base: 1.3, max: 2.4 },  // Overseas Wicketkeepers
   'FA1':           { base: 1.2, max: 2.2 },  // Overseas Fast Bowlers
+  'SP1':           { base: 1.2, max: 2.2 },  // Capped Spinners T1
   'UBA1':          { base: 0.9, max: 1.5 },  // Uncapped Batsmen Tier 1
   'UAL1':          { base: 0.9, max: 1.6 },  // Uncapped All-Rounders T1
   'UWK1':          { base: 0.8, max: 1.4 },  // Uncapped WK T1
@@ -341,7 +345,20 @@ export function computeBotValuation({
 
   // 8. Final max valuation calculation
   const effectiveBase = set === 'Legends' ? Math.max(basePrice, 1.0) : basePrice;
-  const statsMult = set === 'Hundred' ? computeHundredStatsMultiplier(player) : 1.0;
+function computeIplStatsMultiplier(player) {
+  const s = player?.stats;
+  if (!s || !s.matches || (!s.runs && !s.wickets)) return 1.0;
+  let score = 1.0;
+  if (s.runs >= 3000) score += 0.14;
+  else if (s.runs >= 1000) score += 0.08;
+  if (s.sr >= 140 && s.runs >= 300) score += 0.06;
+  if (s.wickets >= 100) score += 0.14;
+  else if (s.wickets >= 40) score += 0.08;
+  if (s.econ > 0 && s.econ <= 7.5 && s.wickets >= 25) score += 0.06;
+  return Math.min(1.25, Math.max(0.95, score));
+}
+
+  const statsMult = set === 'Hundred' ? computeHundredStatsMultiplier(player) : computeIplStatsMultiplier(player);
   const modeBudgetScale = isHundredMode ? 1.0 : squadLimit <= 5 ? 1.45 : squadLimit <= 11 ? 1.20 : 1.0;
   const isEarlyCoreSet = set === 'Marquee Set 1' || set === 'Set 1' || set === 'Set 2';
   const earlyFloorMult = (squadCount <= 2 && budgetUsed <= 0.15 && isEarlyCoreSet) ? 1.18 : 1.0;

@@ -12,6 +12,7 @@ import { formatPurse } from '../src/lib/auctionDisplay.js';
 const modes = new Map(Object.entries({
   mega: [120, 25, 8], mini: [130, 25, 8], hundred: [2.05, 16, 4],
   sprint5: [60, 5, 2], sprint11: [90, 11, 4], legends: [100, 11, 4],
+  vintage: [120, 25, 8],
 }));
 function requireRule(ok, message) {
   if (!ok) throw new Error(message);

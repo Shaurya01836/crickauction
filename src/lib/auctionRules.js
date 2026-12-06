@@ -1,9 +1,10 @@
 import { IPL_PLAYERS } from '../data/players.js';
 import { HUNDRED_PLAYERS } from '../data/hundredPlayers.js';
 import { getMiniAuctionPoolIndices, miniPlayerPool, officialMiniProfiles } from '../data/miniAuctionPlayers.js';
+import { vintagePlayerPool } from '../data/vintagePlayers.js';
 import { countOverseas, isOverseasPlayer, r2, r4, toFiniteNumber } from './auctionDisplay.js';
 
-export const ALL_PLAYERS = [...IPL_PLAYERS, ...HUNDRED_PLAYERS, ...officialMiniProfiles.filter(p => p.id.startsWith('mini2027_'))];
+export const ALL_PLAYERS = [...IPL_PLAYERS, ...HUNDRED_PLAYERS, ...officialMiniProfiles.filter(p => p.id.startsWith('mini2027_')), ...vintagePlayerPool];
 const officialMiniById = new Map(officialMiniProfiles.map(p => [p.id, p]));
 export function auctionPlayerById(id, auction) {
   if (auction?.settings?.miniRoster === '2027-12-03' && officialMiniById.has(id)) return officialMiniById.get(id);
@@ -11,7 +12,7 @@ export function auctionPlayerById(id, auction) {
 }
 
 export const getPlayerPoolForMode = (auctionType) =>
-  auctionType === 'hundred' ? HUNDRED_PLAYERS : auctionType === 'mini' ? miniPlayerPool : IPL_PLAYERS;
+  auctionType === 'hundred' ? HUNDRED_PLAYERS : auctionType === 'mini' ? miniPlayerPool : auctionType === 'vintage' ? vintagePlayerPool : IPL_PLAYERS;
 
 export const getPlayerByOrderIndex = (idx, auctionType) =>
   getPlayerPoolForMode(auctionType)[idx];
@@ -67,6 +68,10 @@ export function generatePlayerOrder(auctionType = 'mega', options = {}) {
   if (auctionType === 'mini') {
     const indices = getMiniAuctionPoolIndices(options.userReleasedPlayerIds);
     return shuffleArray(indices).sort((a, b) => (miniPlayerPool[a].miniSetNumber ?? Infinity) - (miniPlayerPool[b].miniSetNumber ?? Infinity));
+  }
+  if (auctionType === 'vintage') {
+    const indices = vintagePlayerPool.map((_, i) => i);
+    return shuffleArray(indices).sort((a, b) => (vintagePlayerPool[a].vintageSetNumber ?? Infinity) - (vintagePlayerPool[b].vintageSetNumber ?? Infinity));
   }
   if (auctionType === 'legends') {
     const poolIndices = IPL_PLAYERS.flatMap((player, index) => player.set === 'Legends' || player.includeInLegends ? [index] : []);

@@ -229,6 +229,13 @@ const SHORT_JERSEY_NAMES = {
  * Generate a client-side SVG cricket jersey avatar using nationality colors and player first/short name.
  * Zero external network calls (eliminates external dicebear dependencies).
  */
+const COUNTRY_TO_CODE = {
+  INDIA: 'IND', AUSTRALIA: 'AUS', ENGLAND: 'ENG', 'SOUTH AFRICA': 'SA',
+  'NEW ZEALAND': 'NZ', 'WEST INDIES': 'WI', 'SRI LANKA': 'SL',
+  BANGLADESH: 'BAN', AFGHANISTAN: 'AFG', ZIMBABWE: 'ZIM', IRELAND: 'IRE',
+  SCOTLAND: 'SCO', NETHERLANDS: 'NED', NEPAL: 'NEP', UAE: 'UAE',
+};
+
 export const getPlayerAvatar = (name = 'Player', country = '') => {
   const cleanName = typeof name === 'string' && name.trim() ? name.trim() : 'Player';
   const parts = cleanName.split(/\s+/).filter(Boolean);
@@ -239,7 +246,8 @@ export const getPlayerAvatar = (name = 'Player', country = '') => {
   const label = rawLabel.slice(0, 9).toUpperCase();
   const fontSize = label.length <= 3 ? 11 : label.length <= 5 ? 8.5 : label.length <= 7 ? 6.8 : 5.5;
 
-  const code = typeof country === 'string' ? country.trim().toUpperCase() : '';
+  const rawCode = typeof country === 'string' ? country.trim().toUpperCase() : '';
+  const code = COUNTRY_TO_CODE[rawCode] || rawCode;
   const kit = NATIONALITY_JERSEY_COLORS[code] || NATIONALITY_JERSEY_COLORS.DEFAULT;
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><clipPath id="j"><path d="M33 16 L43 16 L44 20 L56 20 L57 16 L67 16 L90 33 L80 50 L73 44 L73 86 L27 86 L27 44 L20 50 L10 33 Z"/></clipPath><pattern id="m" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 6 L6 0 M-1 1 L1 -1 M5 7 L7 5" stroke="#ffffff" stroke-width="0.7" opacity="0.1"/></pattern></defs><g clip-path="url(#j)"><rect width="100" height="100" fill="${kit.primary}"/><rect x="50" y="0" width="50" height="100" fill="${kit.shade}" opacity="0.45"/><polygon points="27,86 73,26 73,42 38,86" fill="#ffffff" opacity="0.08"/><rect width="100" height="100" fill="url(#m)"/><path d="M33 16 L43 16 L43 21 L17 42 L10 33 Z" fill="${kit.accent}"/><path d="M41 16 L44 21 L56 21 L59 16" fill="none" stroke="${kit.accent}" stroke-width="2.2" stroke-linejoin="round"/><line x1="12" y1="36" x2="21" y2="49" stroke="${kit.accent}" stroke-width="2.5"/><line x1="88" y1="36" x2="79" y2="49" stroke="${kit.accent}" stroke-width="2.5"/></g><text x="50" y="59" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif" font-weight="900" font-size="${fontSize}" letter-spacing="0.2" fill="${kit.text}" text-anchor="middle" dominant-baseline="middle">${label}</text></svg>`;

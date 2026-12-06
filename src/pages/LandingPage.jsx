@@ -155,6 +155,7 @@ const AUCTION_MODE_CONFIG = [
   {
     id: "mini",
     league: "ipl",
+    group: "full",
     title: "Mini 2027",
     mobileTitle: "IPL 2027 Mini",
     tag: "OFFICIAL",
@@ -169,6 +170,7 @@ const AUCTION_MODE_CONFIG = [
   {
     id: "mega",
     league: "ipl",
+    group: "full",
     title: "Mega",
     mobileTitle: "Mega Auction",
     tag: "FULL SQUAD",
@@ -183,6 +185,7 @@ const AUCTION_MODE_CONFIG = [
   {
     id: "sprint11",
     league: "ipl",
+    group: "quick",
     title: "Classic",
     mobileTitle: "11-Player Classic",
     tag: "PLAYING XI",
@@ -197,6 +200,7 @@ const AUCTION_MODE_CONFIG = [
   {
     id: "sprint5",
     league: "ipl",
+    group: "quick",
     title: "Sprint",
     mobileTitle: "5-Player Sprint",
     tag: "BLITZ",
@@ -211,6 +215,7 @@ const AUCTION_MODE_CONFIG = [
   {
     id: "legends",
     league: "ipl",
+    group: "quick",
     title: "Legends",
     mobileTitle: "All-Time Legends",
     tag: "RETRO",
@@ -221,6 +226,21 @@ const AUCTION_MODE_CONFIG = [
     summaryTitle: () => "All-Time Legends Auction • ₹100.00 Cr Budget",
     summarySubtitle: () =>
       "11 Squad Limit • Iconic Hall of Famers • Classic IPL & International Greats",
+  },
+  {
+    id: "vintage",
+    league: "ipl",
+    group: "full",
+    title: "2018 Vintage",
+    mobileTitle: "2018 Mega Auction",
+    tag: "2018",
+    icon: Crown,
+    format: "25 Players",
+    budget: "₹120 Cr",
+    badgeLabel: "596-Player 2018 Pool",
+    summaryTitle: () => "2018 Vintage Mega Auction • ₹120.00 Cr Budget",
+    summarySubtitle: () =>
+      "25 Squad Limit • Max 8 Overseas • Official 2018 Set Order + Retained Stars",
   },
   {
     id: "hundred",
@@ -1082,7 +1102,7 @@ const LandingPage = () => {
                   <AuctionMobileBannerAd />
                 </div>
 
-                {/* 2. Auction Modes: Balanced 5-Column Grid (1 Row on Desktop) */}
+                {/* 2. Auction Modes: Balanced 3-Column Grid (2 Rows on Desktop) */}
                 <div>
                   <div className="flex items-center justify-between mb-1.5 ml-0.5">
                     <h2 className="text-[10px] sm:text-[11px] font-black uppercase text-gray-400 tracking-wider">
@@ -1106,59 +1126,76 @@ const LandingPage = () => {
                     )}
                   </div>
 
-                  <div className={`grid ${displayedModes.length === 1 ? "grid-cols-1" : "grid-cols-2 sm:grid-cols-5"} gap-1.5 sm:gap-2`}>
-                    {displayedModes.map((m) => {
-                      const isSelected = auctionType === m.id;
-                      const IconComponent = m.icon;
-
-                      return (
-                        <button
-                          key={m.id}
-                          type="button"
-                          onClick={() => handleSelectMode(m.id)}
-                          className={`relative overflow-hidden group/mode rounded-xl p-2 sm:p-2.5 transition-all duration-200 text-left cursor-pointer active:scale-[0.98] ${
-                            isSelected
-                              ? "bg-white/[0.12] border border-white/25 scale-[1.02] shadow-[0_4px_16px_rgba(0,0,0,0.5)]"
-                              : "bg-white/[0.02] border border-white/5 hover:bg-white/[0.06] hover:border-white/10"
-                          }`}
-                        >
-                          {isSelected && (
-                            <div className="absolute top-1.5 right-1.5 text-white z-10">
-                              <Check size={9} strokeWidth={3} />
-                            </div>
-                          )}
-
-                          <div className="flex items-center gap-1.5 mb-1">
-                            <div
-                              className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 transition-colors ${
-                                isSelected
-                                  ? "bg-white/15 text-white"
-                                  : "bg-white/5 text-gray-400 group-hover/mode:text-white"
-                              }`}
-                            >
-                              <IconComponent
-                                size={11}
-                                fill={m.id === "sprint5" && isSelected ? "currentColor" : "none"}
-                              />
-                            </div>
-                            <span
-                              className={`text-[9.5px] sm:text-[10px] xl:text-[11px] font-black uppercase tracking-tight truncate ${
-                                isSelected ? "text-white" : "text-gray-300"
-                              }`}
-                            >
-                              {m.title}
-                            </span>
+                  <div className="space-y-2.5">
+                    {(displayedModes.length === 1
+                      ? [{ key: "single", label: null, modes: displayedModes }]
+                      : [
+                          { key: "full", label: "Full Squads", modes: displayedModes.filter((m) => m.group === "full") },
+                          { key: "quick", label: "Quick & Retro", modes: displayedModes.filter((m) => m.group === "quick") },
+                        ]
+                    ).map(({ key, label, modes }) => (
+                      <div key={key}>
+                        {label && (
+                          <div className="text-[8.5px] sm:text-[9px] font-bold uppercase tracking-wider text-gray-500 mb-1 ml-0.5">
+                            {label}
                           </div>
+                        )}
+                        <div className={`grid ${displayedModes.length === 1 ? "grid-cols-1" : "grid-cols-2 sm:grid-cols-3"} gap-1.5 sm:gap-2`}>
+                          {modes.map((m) => {
+                            const isSelected = auctionType === m.id;
+                            const IconComponent = m.icon;
 
-                          <div className="flex items-center justify-between text-[7.5px] sm:text-[8px] font-bold text-gray-400 uppercase tracking-tight">
-                            <span>{m.format}</span>
-                            <span className={isSelected ? "text-slate-200" : "text-gray-500"}>
-                              {m.budget}
-                            </span>
-                          </div>
-                        </button>
-                      );
-                    })}
+                            return (
+                              <button
+                                key={m.id}
+                                type="button"
+                                onClick={() => handleSelectMode(m.id)}
+                                className={`relative overflow-hidden group/mode rounded-xl p-2 sm:p-2.5 transition-all duration-200 text-left cursor-pointer active:scale-[0.98] ${
+                                  isSelected
+                                    ? "bg-white/[0.12] border border-white/25 scale-[1.02] shadow-[0_4px_16px_rgba(0,0,0,0.5)]"
+                                    : "bg-white/[0.02] border border-white/5 hover:bg-white/[0.06] hover:border-white/10"
+                                }`}
+                              >
+                                {isSelected && (
+                                  <div className="absolute top-1.5 right-1.5 text-white z-10">
+                                    <Check size={9} strokeWidth={3} />
+                                  </div>
+                                )}
+
+                                <div className="flex items-center gap-1.5 mb-1">
+                                  <div
+                                    className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 transition-colors ${
+                                      isSelected
+                                        ? "bg-white/15 text-white"
+                                        : "bg-white/5 text-gray-400 group-hover/mode:text-white"
+                                    }`}
+                                  >
+                                    <IconComponent
+                                      size={11}
+                                      fill={m.id === "sprint5" && isSelected ? "currentColor" : "none"}
+                                    />
+                                  </div>
+                                  <span
+                                    className={`text-[9.5px] sm:text-[10px] xl:text-[11px] font-black uppercase tracking-tight truncate ${
+                                      isSelected ? "text-white" : "text-gray-300"
+                                    }`}
+                                  >
+                                    {m.title}
+                                  </span>
+                                </div>
+
+                                <div className="flex items-center justify-between text-[7.5px] sm:text-[8px] font-bold text-gray-400 uppercase tracking-tight">
+                                  <span>{m.format}</span>
+                                  <span className={isSelected ? "text-slate-200" : "text-gray-500"}>
+                                    {m.budget}
+                                  </span>
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
 
