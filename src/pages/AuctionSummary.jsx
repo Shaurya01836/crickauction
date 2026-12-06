@@ -93,6 +93,8 @@ const AuctionSummary = () => {
   const [dbAuction, setDbAuction] = useState(null);
   const [dbTeams, setDbTeams] = useState([]);
   const [tradedTeams, setTradedTeams] = useState(null);
+  const [xiTeamId, setXiTeamId] = useState(null);
+  const [selectedXIByTeam, setSelectedXIByTeam] = useState({});
   const [summaryLoading, setSummaryLoading] = useState(true);
   const [summaryError, setSummaryError] = useState(null);
   const [summaryReloadKey, setSummaryReloadKey] = useState(0);
@@ -107,7 +109,30 @@ const AuctionSummary = () => {
     } catch (_) {}
   }, []);
 
-  const handleShareSquadImage = async (team, squad, manager) => {
+  const autoPickXI = (teamId, squad) => {
+    const sorted = [...squad].sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0));
+    const picked = [];
+    let os = 0;
+    for (const p of sorted) {
+      if (picked.length >= 11) break;
+      const isOs = isOverseasPlayer(p);
+      if (isOs && os >= 4) continue;
+      picked.push(p.id);
+      if (isOs) os++;
+    }
+    setSelectedXIByTeam((prev) => ({ ...prev, [teamId]: picked }));
+  };
+
+  const toggleXIPlayer = (teamId, playerId) => {
+    setSelectedXIByTeam((prev) => {
+      const cur = prev[teamId] || [];
+      if (cur.includes(playerId)) return { ...prev, [teamId]: cur.filter((id) => id !== playerId) };
+      if (cur.length >= 11) return prev;
+      return { ...prev, [teamId]: [...cur, playerId] };
+    });
+  };
+
+  const handleShareSquadImage = async (team, squad, manager, isPlayingXI = false) => {
     const cardEl = posterRefs.current[team.id] || teamCardRefs.current[team.id];
     if (!cardEl) return;
 
@@ -147,7 +172,7 @@ const AuctionSummary = () => {
         },
       });
 
-      const fileName = `${team.name.replace(/\s+/g, '_')}_Squad.png`;
+      const fileName = `${team.name.replace(/\s+/g, '_')}_${isPlayingXI ? 'Playing_XI' : 'Squad'}.png`;
       const link = document.createElement('a');
       link.download = fileName;
       link.href = dataUrl;
@@ -651,8 +676,60 @@ const AuctionSummary = () => {
                               <img src={t.logo} alt="" decoding="async" loading="lazy" className="w-full h-full object-contain" />
                            </div>
 
-                           {/* Top Toolbar: Primary Download CTA */}
-                           <div className="flex items-center justify-end gap-3 relative z-10 mb-4 sm:mb-6 pb-4 border-b border-white/10">
+                           {/* Top Toolbar: Primary Download CTA & Playing XI Builder */}
+                           <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3 relative z-10 mb-4 sm:mb-6 pb-4 border-b border-white/10">
+                             {squad.length >= 11 && (() => {
+                               const isPicking = xiTeamId === t.id;
+                               const xiIds = selectedXIByTeam[t.id] || [];
+                               const xiPlayers = squad.filter((p) => xiIds.includes(p.id));
+                               const xiOs = xiPlayers.filter(isOverseasPlayer).length;
+                               return (
+                                 <>
+                                   {isPicking && (
+                                     <>
+                                       <span className={`text-[9px] font-mono font-bold px-2.5 py-1 rounded-lg border ${xiIds.length === 11 && xiOs <= 4 ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300' : 'bg-amber-500/15 border-amber-500/30 text-amber-300'}`}>
+                                         XI: {xiIds.length}/11 • OS: {xiOs}/4
+                                       </span>
+                                       <button
+                                         type="button"
+                                         onClick={() => autoPickXI(t.id, squad)}
+                                         className="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white font-pixel text-[8px] uppercase tracking-wider cursor-pointer touch-manipulation active:scale-[0.97]"
+                                       >
+                                         Auto-Pick
+                                       </button>
+                                       <button
+                                         type="button"
+                                         onClick={() => setSelectedXIByTeam((prev) => ({ ...prev, [t.id]: [] }))}
+                                         className="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 font-pixel text-[8px] uppercase tracking-wider cursor-pointer touch-manipulation active:scale-[0.97]"
+                                       >
+                                         Deselect All
+                                       </button>
+                                       <button
+                                         type="button"
+                                         onClick={() => handleShareSquadImage(t, xiPlayers, manager, true)}
+                                         disabled={xiIds.length !== 11 || sharingTeamId === t.id}
+                                         className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-pixel text-[8px] uppercase tracking-wider cursor-pointer disabled:opacity-40 touch-manipulation active:scale-[0.97]"
+                                       >
+                                         <Download size={12} /> Download XI
+                                       </button>
+                                     </>
+                                   )}
+                                   <button
+                                     type="button"
+                                     onClick={() => {
+                                       if (isPicking) setXiTeamId(null);
+                                       else {
+                                         setXiTeamId(t.id);
+                                         if (!selectedXIByTeam[t.id]?.length) autoPickXI(t.id, squad);
+                                       }
+                                     }}
+                                     className={`px-3.5 py-2 sm:py-2.5 rounded-xl font-pixel text-[8px] sm:text-[9px] uppercase tracking-wider cursor-pointer border transition-colors touch-manipulation active:scale-[0.97] ${isPicking ? 'bg-white/15 border-white/30 text-white' : 'bg-white/5 hover:bg-white/10 border-white/10 text-slate-200'}`}
+                                   >
+                                     {isPicking ? 'Done XI' : 'Pick Playing XI'}
+                                   </button>
+                                 </>
+                               );
+                             })()}
                              <button 
                                onClick={() => handleShareSquadImage(t, squad, manager)}
                                disabled={sharingTeamId === t.id}
@@ -684,11 +761,15 @@ const AuctionSummary = () => {
                                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3.5">
                                    {rolePlayers.map((p) => {
                                      const compactStats = getCompactPlayerStats(p);
+                                     const isPicking = xiTeamId === t.id;
+                                     const xiIdx = isPicking ? (selectedXIByTeam[t.id] || []).indexOf(p.id) : -1;
+                                     const inXI = xiIdx !== -1;
 
                                      return (
                                        <div
                                          key={p.id}
-                                         className="transform-gpu bg-gradient-to-br from-white/[0.035] to-white/[0.01] border border-white/10 hover:border-white/20 hover:from-white/[0.05] hover:to-white/[0.02] p-2.5 sm:p-3 rounded-xl flex items-center justify-between gap-2.5 group/p transition-all duration-150 active:scale-[0.98]"
+                                         onClick={() => isPicking && toggleXIPlayer(t.id, p.id)}
+                                         className={`transform-gpu bg-gradient-to-br p-2.5 sm:p-3 rounded-xl flex items-center justify-between gap-2.5 group/p transition-all duration-150 active:scale-[0.98] ${isPicking ? 'cursor-pointer touch-manipulation select-none ' : ''}${inXI ? 'from-emerald-500/15 to-emerald-500/[0.04] border border-emerald-400/60' : 'from-white/[0.035] to-white/[0.01] border border-white/10 hover:border-white/20 hover:from-white/[0.05] hover:to-white/[0.02]'}`}
                                        >
                                          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                                            <div className="w-11 h-11 sm:w-12 sm:h-12 bg-black/50 border border-white/10 rounded-xl overflow-hidden shrink-0">
@@ -707,6 +788,7 @@ const AuctionSummary = () => {
 
                                            <div className="overflow-hidden min-w-0">
                                              <div className="flex items-center gap-1.5 min-w-0">
+                                               {inXI && <span className="px-1.5 py-px rounded bg-emerald-500 text-black text-[9px] font-black tabular-nums shrink-0">#{xiIdx + 1}</span>}
                                                <h5 className="text-[11px] sm:text-[12px] font-bold uppercase tracking-tight truncate text-white">{p.name}</h5>
                                                {isOverseasPlayer(p) && <Plane size={10} className="text-purple-400 shrink-0" />}
                                              </div>
@@ -804,7 +886,7 @@ const AuctionSummary = () => {
                               <img src={t.logo} alt="" className="w-full h-full object-contain" />
                             </div>
                             <div className="min-w-0 space-y-1">
-                              <div className="text-[10px] font-sans font-bold uppercase tracking-[0.18em] text-slate-400 whitespace-nowrap leading-normal">{modeMeta.label} • Official Squad</div>
+                              <div className="text-[10px] font-sans font-bold uppercase tracking-[0.18em] text-slate-400 whitespace-nowrap leading-normal">{modeMeta.label} • {xiTeamId === t.id ? 'Playing XI' : 'Official Squad'}</div>
                               <h2 className="text-2xl font-sans font-black uppercase tracking-tight text-white leading-tight">{t.name}</h2>
                               <p className="text-[10px] font-sans text-slate-400 uppercase tracking-wider leading-normal">
                                 Managed by {manager?.name || 'Franchise Management'}
@@ -835,7 +917,39 @@ const AuctionSummary = () => {
 
                         {/* Role-Grouped Squad Roster (Matches Page Order: Batsmen -> Wicket-Keepers -> All-Rounders -> Bowlers) */}
                         <div className="relative z-10 pt-4 space-y-4">
-                          {SQUAD_ROLES.map((role) => {
+                          {xiTeamId === t.id && (selectedXIByTeam[t.id]?.length || 0) === 11 ? (
+                            <div className="grid grid-cols-2 gap-2">
+                              {selectedXIByTeam[t.id]
+                                .map((id) => squad.find((p) => p.id === id))
+                                .filter(Boolean)
+                                .map((p, idx) => (
+                                  <div key={p.id || idx} className="bg-white/[0.03] border border-white/10 p-2 rounded-xl flex items-center justify-between gap-2">
+                                    <div className="flex items-center gap-2.5 min-w-0">
+                                      <span className="px-1.5 py-0.5 rounded bg-white/10 border border-white/20 text-slate-200 text-[9px] font-black tabular-nums shrink-0">
+                                        #{idx + 1}
+                                      </span>
+                                      <div className="w-9 h-9 rounded-lg bg-black/50 border border-white/10 overflow-hidden shrink-0">
+                                        <img
+                                          src={p.image || getPlayerAvatar(p.name)}
+                                          alt=""
+                                          crossOrigin="anonymous"
+                                          loading="eager"
+                                          onError={(e) => { e.target.onerror = null; e.target.src = getPlayerAvatar(p?.name); }}
+                                          className="w-full h-full object-cover"
+                                        />
+                                      </div>
+                                      <div className="min-w-0">
+                                        <span className="text-[11px] font-black text-white uppercase truncate block">{p.name}</span>
+                                        <span className="text-[8px] font-sans text-slate-400 uppercase tracking-wider">{p.role}</span>
+                                      </div>
+                                    </div>
+                                    <span className="text-[10px] font-black text-white tabular-nums shrink-0">
+                                      {p.bid == null ? '—' : formatPurse(p.bid, summaryMode)}
+                                    </span>
+                                  </div>
+                                ))}
+                            </div>
+                          ) : SQUAD_ROLES.map((role) => {
                             const rolePlayers = squad.filter((p) => p.role === role);
                             if (rolePlayers.length === 0) return null;
 
@@ -864,6 +978,11 @@ const AuctionSummary = () => {
                                           </div>
                                           <div className="min-w-0">
                                             <div className="flex items-center gap-1 min-w-0">
+                                              {xiTeamId === t.id && (
+                                                <span className="px-1 py-px rounded bg-emerald-500 text-black text-[9px] font-black tabular-nums shrink-0">
+                                                  #{selectedXIByTeam[t.id].indexOf(p.id) + 1}
+                                                </span>
+                                              )}
                                               <span className="text-[11px] font-black text-white uppercase truncate">{p.name}</span>
                                               {isOverseasPlayer(p) && <span className="text-[7px] font-pixel uppercase text-purple-400 shrink-0">✈ OS</span>}
                                             </div>

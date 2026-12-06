@@ -1394,7 +1394,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1,
     "set": "Set 1",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/1004.png",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Dhruv_Jurel.jpg/330px-Dhruv_Jurel.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "stats": {
       "matches": 57,
       "runs": 1195,
@@ -2059,7 +2059,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1,
     "set": "Set 1",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/150.png",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Prasidh_Krishna.jpg/330px-Prasidh_Krishna.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "stats": {
       "matches": 78,
       "wickets": 90,
@@ -3763,7 +3763,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 2",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/3106.png",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Anshul_Kamboj.jpg/330px-Anshul_Kamboj.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "stats": {
       "matches": 25,
       "wickets": 31,
