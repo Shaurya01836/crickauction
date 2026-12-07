@@ -1113,11 +1113,6 @@ const LandingPage = () => {
                   </div>
                 </div>
 
-                {/* Mobile Ad Banner: Shown before modes section on mobile for maximum visibility */}
-                <div className="sm:hidden w-full my-1">
-                  <AuctionMobileBannerAd />
-                </div>
-
                 {/* 2. Auction Modes: Balanced 3-Column Grid (2 Rows on Desktop) */}
                 <div>
                   <div className="flex items-center justify-between mb-1.5 ml-0.5">
