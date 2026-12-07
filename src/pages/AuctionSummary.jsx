@@ -527,7 +527,7 @@ const AuctionSummary = () => {
                           loading="lazy"
                           onError={(e) => {
                             e.target.onerror = null;
-                            e.target.src = getPlayerAvatar(player?.name);
+                            e.target.src = getPlayerAvatar(player?.name, player?.country);
                           }}
                           className="w-full h-full object-cover filter drop-shadow-md" 
                         />
@@ -780,7 +780,7 @@ const AuctionSummary = () => {
                                                loading="lazy"
                                                onError={(e) => {
                                                  e.target.onerror = null;
-                                                 e.target.src = getPlayerAvatar(p?.name);
+                                                 e.target.src = getPlayerAvatar(p?.name, p?.country);
                                                }}
                                                className="w-full h-full object-cover"
                                              />
@@ -930,11 +930,11 @@ const AuctionSummary = () => {
                                       </span>
                                       <div className="w-9 h-9 rounded-lg bg-black/50 border border-white/10 overflow-hidden shrink-0">
                                         <img
-                                          src={p.image || getPlayerAvatar(p.name)}
+                                          src={p.image || getPlayerAvatar(p.name, p.country)}
                                           alt=""
                                           crossOrigin="anonymous"
                                           loading="eager"
-                                          onError={(e) => { e.target.onerror = null; e.target.src = getPlayerAvatar(p?.name); }}
+                                          onError={(e) => { e.target.onerror = null; e.target.src = getPlayerAvatar(p?.name, p?.country); }}
                                           className="w-full h-full object-cover"
                                         />
                                       </div>
@@ -968,11 +968,11 @@ const AuctionSummary = () => {
                                         <div className="flex items-center gap-2.5 min-w-0">
                                           <div className="w-9 h-9 rounded-lg bg-black/50 border border-white/10 overflow-hidden shrink-0">
                                             <img
-                                              src={p.image || getPlayerAvatar(p.name)}
+                                              src={p.image || getPlayerAvatar(p.name, p.country)}
                                               alt=""
                                               crossOrigin="anonymous"
                                               loading="eager"
-                                              onError={(e) => { e.target.onerror = null; e.target.src = getPlayerAvatar(p?.name); }}
+                                              onError={(e) => { e.target.onerror = null; e.target.src = getPlayerAvatar(p?.name, p?.country); }}
                                               className="w-full h-full object-cover"
                                             />
                                           </div>

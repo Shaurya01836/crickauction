@@ -50,12 +50,12 @@ const PlayerDetailModal = ({
             <div className="flex items-center gap-4">
               <div className="w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-2xl bg-gradient-to-br from-gray-800 to-black overflow-hidden border border-white/15 shadow-xl">
                 <img
-                  src={player.image || getPlayerAvatar(player?.name)}
+                  src={player.image || getPlayerAvatar(player?.name, player?.country)}
                   alt={player.name}
                   className="w-full h-full object-cover"
                   onError={(e) => {
                     e.target.onerror = null;
-                    e.target.src = getPlayerAvatar(player?.name);
+                    e.target.src = getPlayerAvatar(player?.name, player?.country);
                   }}
                 />
               </div>

@@ -169,13 +169,13 @@ const PlayersTab = ({
               <div className="flex items-start gap-3">
                 <div className="w-14 h-14 shrink-0 rounded-lg overflow-hidden bg-[#1a1a1a] border border-white/8">
                   <img
-                    src={player.image || getPlayerAvatar(player?.name)}
+                    src={player.image || getPlayerAvatar(player?.name, player?.country)}
                     alt={player.name}
                     className="w-full h-full object-cover"
                     loading="lazy"
                     onError={(e) => {
                       e.target.onerror = null;
-                      e.target.src = getPlayerAvatar(player?.name);
+                      e.target.src = getPlayerAvatar(player?.name, player?.country);
                     }}
                   />
                 </div>

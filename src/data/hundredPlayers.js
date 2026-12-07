@@ -73,7 +73,6 @@ const RAW_HUNDRED_PLAYERS = [
     country: 'ENG',
     basePrice: 0.12,
     set: 'Hundred',
-    image: 'https://documents.iplt20.com/ipl/IPLHeadshot2026/183.png',
     stats: { matches: 230, runs: 5120, sr: 148.5, wickets: 96, econ: 8.15 },
     rating: 87,
   },

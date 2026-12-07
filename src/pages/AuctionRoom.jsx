@@ -1481,7 +1481,7 @@ const AuctionRoom = () => {
                                                          {playersInRole.map((p, sidx) => (
                                                             <div key={sidx} className="py-1 flex items-center justify-between group hover:bg-white/[0.01] rounded-lg px-1 transition-all">
                                                                <div className="flex items-center gap-2">
-                                                                  <img src={p?.image || getPlayerAvatar(p?.name)} alt={p?.name || 'Player'} className="w-5 h-5 object-contain rounded bg-white/5" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = getPlayerAvatar(p?.name); }} />
+                                                                  <img src={p?.image || getPlayerAvatar(p?.name, p?.country)} alt={p?.name || 'Player'} className="w-5 h-5 object-contain rounded bg-white/5" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = getPlayerAvatar(p?.name, p?.country); }} />
                                                                   <div className="overflow-hidden">
                                                                      <div className="flex items-center gap-1">
                                                                         <h5 className="text-[10px] compact:text-[9px] font-semibold text-gray-200 truncate max-w-[80px]">{p?.name}</h5>

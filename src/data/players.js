@@ -166,7 +166,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 2,
     "set": "Marquee Set 1",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2026/202.png",
+    "image": getPlayerAvatar("Heinrich Klaasen", "SA"),
     "stats": {
       "matches": 64,
       "runs": 2104,
@@ -526,7 +526,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 2,
     "set": "Marquee Set 1",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/136.png",
+    "image": getPlayerAvatar("Nicholas Pooran", "WI"),
     "stats": {
       "matches": 104,
       "runs": 2527,
@@ -552,7 +552,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 2,
     "set": "Set 1",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/975.png",
+    "image": getPlayerAvatar("Noor Ahmad", "AFG"),
     "stats": {
       "matches": 51,
       "wickets": 61,
@@ -682,7 +682,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 2,
     "set": "Set 1",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2026/152.png",
+    "image": getPlayerAvatar("Rinku Singh", "IND"),
     "stats": {
       "matches": 73,
       "runs": 1394,
@@ -917,7 +917,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 2,
     "set": "Set 1",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2026/636.png",
+    "image": getPlayerAvatar("Tim David", "AUS"),
     "stats": {
       "matches": 66,
       "runs": 1151,
@@ -988,7 +988,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 2,
     "set": "Set 1",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2026/140.png",
+    "image": getPlayerAvatar("Varun Chakaravarthy", "IND"),
     "stats": {
       "matches": 95,
       "wickets": 111,
@@ -1294,7 +1294,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 2,
     "set": "Set 2",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2026/183.png",
+    "image": getPlayerAvatar("Liam Livingstone", "ENG"),
     "stats": {
       "matches": 51,
       "runs": 1066,
@@ -1368,7 +1368,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1,
     "set": "Set 1",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2026/212.png",
+    "image": getPlayerAvatar("Abhishek Sharma", "IND"),
     "stats": {
       "matches": 92,
       "runs": 2379,
@@ -1420,7 +1420,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1,
     "set": "Set 1",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2026/597.png",
+    "image": getPlayerAvatar("Rajat Patidar", "IND"),
     "stats": {
       "matches": 57,
       "runs": 1612,
@@ -1446,7 +1446,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1,
     "set": "Set 1",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/189.png",
+    "image": getPlayerAvatar("Riyan Parag", "IND"),
     "stats": {
       "matches": 97,
       "runs": 1875,
@@ -1472,7 +1472,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1,
     "set": "Marquee Set 1",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/976.png",
+    "image": getPlayerAvatar("Sai Sudharsan", "IND"),
     "stats": {
       "matches": 57,
       "runs": 2515,
@@ -1524,7 +1524,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 1,
     "set": "Set 1",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/1017.png",
+    "image": getPlayerAvatar("Tristan Stubbs", "SA"),
     "stats": {
       "matches": 47,
       "runs": 980,
@@ -1550,7 +1550,6 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 2,
     "set": "Set 1",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/412800/412865.jpg",
     "stats": {
       "matches": 33,
       "wickets": 47,
@@ -1572,7 +1571,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 2,
     "set": "Set 1",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/520.png",
+    "image": getPlayerAvatar("Ravi Bishnoi", "IND"),
     "stats": {
       "matches": 86,
       "wickets": 83,
@@ -1598,7 +1597,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 0.75,
     "set": "Set 2",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/797.png",
+    "image": getPlayerAvatar("Dewald Brevis", "SA"),
     "stats": {
       "matches": 27,
       "runs": 606,
@@ -1624,7 +1623,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 1",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/3109.png",
+    "image": getPlayerAvatar("Ashutosh Sharma", "IND"),
     "stats": {
       "matches": 32,
       "runs": 564,
@@ -1650,7 +1649,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 1",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/191.png",
+    "image": getPlayerAvatar("Shashank Singh", "IND"),
     "stats": {
       "matches": 54,
       "runs": 905,
@@ -1702,7 +1701,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.5,
     "set": "Set 1",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2026/1000.png",
+    "image": getPlayerAvatar("Jitesh Sharma", "IND"),
     "stats": {
       "matches": 71,
       "runs": 1107,
@@ -1754,7 +1753,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 1",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2026/3107.png",
+    "image": getPlayerAvatar("Naman Dhir", "IND"),
     "stats": {
       "matches": 37,
       "runs": 710,
@@ -1807,7 +1806,6 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 2,
     "set": "Set 2",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/416700/416748.jpg",
     "stats": {
       "matches": 11,
       "runs": 349,
@@ -1833,7 +1831,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 2,
     "set": "Set 2",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/109.png",
+    "image": getPlayerAvatar("Avesh Khan", "IND"),
     "stats": {
       "matches": 82,
       "wickets": 93,
@@ -1855,7 +1853,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 1,
     "set": "Set 2",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/1354.png",
+    "image": getPlayerAvatar("Azmatullah Omarzai", "AFG"),
     "stats": {
       "matches": 20,
       "wickets": 15,
@@ -1903,7 +1901,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 1,
     "set": "Set 2",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/635.png",
+    "image": getPlayerAvatar("Glenn Phillips", "NZ"),
     "stats": {
       "matches": 14,
       "runs": 132,
@@ -1929,7 +1927,6 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1,
     "set": "Set 1",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/399800/399836.jpg",
     "stats": {
       "matches": 123,
       "wickets": 151,
@@ -2007,7 +2004,6 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1,
     "set": "Set 2",
-    "image": "https://www.lucknowsupergiants.in/static-assets/waf-images/c8/4a/15/16-9/HPXdCAZZjc.JPG?v=1.11&w=1200",
     "stats": {
       "matches": 10,
       "wickets": 9,
@@ -2033,7 +2029,6 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 1,
     "set": "Set 2",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/416000/416080.jpg",
     "stats": {
       "matches": 35,
       "wickets": 30,
@@ -2085,7 +2080,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 1,
     "set": "Set 1",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2026/371.png",
+    "image": getPlayerAvatar("Romario Shepherd", "WI"),
     "stats": {
       "matches": 33,
       "wickets": 17,
@@ -2111,7 +2106,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 1,
     "set": "Set 2",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2026/329.png",
+    "image": getPlayerAvatar("Rovman Powell", "WI"),
     "stats": {
       "matches": 39,
       "runs": 555,
@@ -2137,7 +2132,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 1,
     "set": "Set 2",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2026/122.png",
+    "image": getPlayerAvatar("Sherfane Rutherford", "WI"),
     "stats": {
       "matches": 31,
       "runs": 520,
@@ -2215,7 +2210,6 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 2,
     "set": "Set 1",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/413700/413768.jpg",
     "stats": {
       "matches": 49,
       "wickets": 61,
@@ -2237,7 +2231,6 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 2,
     "set": "Set 2",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/417200/417206.jpg",
     "stats": {
       "matches": 8,
       "wickets": 9,
@@ -2263,7 +2256,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 2,
     "set": "Set 2",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/629.png",
+    "image": getPlayerAvatar("Maheesh Theekshana", "SL"),
     "stats": {
       "matches": 38,
       "wickets": 36,
@@ -2285,7 +2278,6 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1,
     "set": "Set 2",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/339300/339303.jpg",
     "stats": {
       "matches": 80,
       "wickets": 75,
@@ -2312,7 +2304,7 @@ export const IPL_PLAYERS = [
     "basePrice": 0.75,
     "set": "Set 2",
     "excludeFromMini": true,
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2026/869.png",
+    "image": getPlayerAvatar("Jacob Bethell", "ENG"),
     "stats": {
       "matches": 9,
       "runs": 163,
@@ -2334,7 +2326,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.75,
     "set": "Set 2",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/1462.png",
+    "image": getPlayerAvatar("Mukesh Kumar", "IND"),
     "stats": {
       "matches": 42,
       "wickets": 42,
@@ -2360,7 +2352,6 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.75,
     "set": "Set 1",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/416100/416152.jpg",
     "stats": {
       "matches": 127,
       "runs": 3078,
@@ -2382,7 +2373,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.75,
     "set": "Set 1",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/120.png",
+    "image": getPlayerAvatar("Rahul Tewatia", "IND"),
     "stats": {
       "matches": 124,
       "runs": 1302,
@@ -2434,7 +2425,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 2",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/1541.png",
+    "image": getPlayerAvatar("Nehal Wadhera", "IND"),
     "stats": {
       "matches": 45,
       "runs": 784,
@@ -2456,7 +2447,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 1",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/3571.png",
+    "image": getPlayerAvatar("Priyansh Arya", "IND"),
     "stats": {
       "matches": 31,
       "runs": 909,
@@ -2530,7 +2521,6 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.5,
     "set": "Set 1",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/411800/411863.jpg",
     "stats": {
       "matches": 33,
       "wickets": 40,
@@ -2556,7 +2546,6 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.5,
     "set": "Set 1",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/415300/415377.jpg",
     "stats": {
       "matches": 142,
       "wickets": 151,
@@ -2582,7 +2571,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.5,
     "set": "Set 2",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/523.png",
+    "image": getPlayerAvatar("Shahbaz Ahmed", "IND"),
     "stats": {
       "matches": 63,
       "runs": 603,
@@ -2608,7 +2597,6 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.5,
     "set": "Set 2",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/399000/399041.jpg",
     "stats": {
       "matches": 43,
       "wickets": 41,
@@ -2634,7 +2622,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 2",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/3497.png",
+    "image": getPlayerAvatar("Ayush Mhatre", "IND"),
     "stats": {
       "matches": 13,
       "runs": 441,
@@ -2713,7 +2701,6 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.75,
     "set": "Set 2",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_square_w_320,q_50/lsci/db/PICTURES/CMS/393600/393683.2.png",
     "stats": {
       "matches": 58,
       "runs": 746,
@@ -2761,7 +2748,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1,
     "set": "Set 2",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2026/105.png",
+    "image": getPlayerAvatar("Shardul Thakur", "IND"),
     "stats": {
       "matches": 114,
       "wickets": 119,
@@ -2809,7 +2796,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 0.75,
     "set": "Set 2",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/2806.png",
+    "image": getPlayerAvatar("Nandre Burger", "SA"),
     "stats": {
       "matches": 18,
       "wickets": 21,
@@ -2835,7 +2822,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 2",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/985.png",
+    "image": getPlayerAvatar("Ayush Badoni", "IND"),
     "stats": {
       "matches": 66,
       "runs": 1178,
@@ -2861,7 +2848,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 1",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/137.png",
+    "image": getPlayerAvatar("Prabhsimran Singh", "IND"),
     "stats": {
       "matches": 66,
       "runs": 1865,
@@ -2983,7 +2970,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 2",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/1580.png",
+    "image": getPlayerAvatar("Abishek Porel", "IND"),
     "stats": {
       "matches": 36,
       "runs": 769,
@@ -3005,7 +2992,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 2",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/130.png",
+    "image": getPlayerAvatar("Harpreet Brar", "IND"),
     "stats": {
       "matches": 51,
       "wickets": 37,
@@ -3031,7 +3018,6 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 2",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1280,q_80/lsci/db/PICTURES/CMS/416200/416254.jpg",
     "stats": {
       "matches": 31,
       "wickets": 38,
@@ -3057,7 +3043,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 2",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2026/991.png",
+    "image": getPlayerAvatar("Ramandeep Singh", "IND"),
     "stats": {
       "matches": 38,
       "runs": 299,
@@ -3083,7 +3069,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 2",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/1550.png",
+    "image": getPlayerAvatar("Yash Thakur", "IND"),
     "stats": {
       "matches": 22,
       "wickets": 27,
@@ -3135,7 +3121,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 2",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2026/787.png",
+    "image": getPlayerAvatar("Angkrish Raghuvanshi", "IND"),
     "stats": {
       "matches": 35,
       "runs": 885,
@@ -3161,7 +3147,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 2",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2026/87.png",
+    "image": getPlayerAvatar("Mayank Markande", "IND"),
     "stats": {
       "matches": 40,
       "wickets": 37,
@@ -3209,7 +3195,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 2",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2026/1483.png",
+    "image": getPlayerAvatar("Swapnil Singh", "IND"),
     "stats": {
       "matches": 14,
       "wickets": 7,
@@ -3231,7 +3217,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 2",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/1486.png",
+    "image": getPlayerAvatar("Urvil Patel", "IND"),
     "stats": {
       "matches": 10,
       "runs": 197,
@@ -3279,7 +3265,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 0.75,
     "set": "Set 2",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2026/2761.png",
+    "image": getPlayerAvatar("AM Ghazanfar", "AFG"),
     "stats": {
       "matches": 11,
       "wickets": 15,
@@ -3327,7 +3313,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 0.75,
     "set": "Set 2",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2026/1041.png",
+    "image": getPlayerAvatar("Corbin Bosch", "SA"),
     "stats": {
       "matches": 9,
       "wickets": 13,
@@ -3353,7 +3339,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 0.75,
     "set": "Set 2",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/608.png",
+    "image": getPlayerAvatar("Dushmantha Chameera", "SL"),
     "stats": {
       "matches": 20,
       "wickets": 13,
@@ -3423,7 +3409,6 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 0.75,
     "set": "Set 2",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/402300/402346.jpg",
     "stats": {
       "matches": 6,
       "runs": 92,
@@ -3445,7 +3430,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 0.75,
     "set": "Set 2",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/2805.png",
+    "image": getPlayerAvatar("Matthew Breetzke", "SA"),
     "stats": {
       "matches": 1,
       "runs": 14,
@@ -3467,7 +3452,6 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 0.75,
     "set": "Set 2",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/402000/402034.jpg",
     "stats": {
       "matches": 1,
       "runs": 0,
@@ -3489,7 +3473,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 0.75,
     "set": "Set 2",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/633.png",
+    "image": getPlayerAvatar("Nathan Ellis", "AUS"),
     "stats": {
       "matches": 17,
       "wickets": 19,
@@ -3515,7 +3499,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 0.75,
     "set": "Set 2",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2026/813.png",
+    "image": getPlayerAvatar("Nuwan Thushara", "SL"),
     "stats": {
       "matches": 8,
       "wickets": 9,
@@ -3541,7 +3525,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 0.75,
     "set": "Set 2",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/3572.png",
+    "image": getPlayerAvatar("Xavier Bartlett", "AUS"),
     "stats": {
       "matches": 13,
       "wickets": 7,
@@ -3589,7 +3573,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.5,
     "set": "Set 2",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/165.png",
+    "image": getPlayerAvatar("Jayant Yadav", "IND"),
     "stats": {
       "matches": 20,
       "wickets": 8,
@@ -3637,7 +3621,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 2",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/525.png",
+    "image": getPlayerAvatar("Abdul Samad", "IND"),
     "stats": {
       "matches": 71,
       "runs": 857,
@@ -3663,7 +3647,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2026/3574.png",
+    "image": getPlayerAvatar("Abhinandan Singh", "IND"),
     "stats": {
       "matches": 3,
       "wickets": 3,
@@ -3689,7 +3673,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/1931.png",
+    "image": getPlayerAvatar("Ajay Mandal", "IND"),
     "stats": {
       "matches": 0,
       "runs": 0,
@@ -3711,7 +3695,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/535.png",
+    "image": getPlayerAvatar("Akash Singh", "IND"),
     "stats": {
       "matches": 12,
       "wickets": 13,
@@ -3737,7 +3721,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 2",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2026/3576.png",
+    "image": getPlayerAvatar("Aniket Verma", "IND"),
     "stats": {
       "matches": 24,
       "runs": 315,
@@ -3789,7 +3773,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 2",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/534.png",
+    "image": getPlayerAvatar("Anuj Rawat", "IND"),
     "stats": {
       "matches": 24,
       "runs": 318,
@@ -3815,7 +3799,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2026/160.png",
+    "image": getPlayerAvatar("Anukul Roy", "IND"),
     "stats": {
       "matches": 25,
       "wickets": 15,
@@ -3867,7 +3851,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/2788.png",
+    "image": getPlayerAvatar("Arshin Kulkarni", "IND"),
     "stats": {
       "matches": 4,
       "runs": 26,
@@ -3893,7 +3877,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 2",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2026/3569.png",
+    "image": getPlayerAvatar("Ashwani Kumar", "IND"),
     "stats": {
       "matches": 10,
       "wickets": 17,
@@ -3919,7 +3903,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/2033.png",
+    "image": getPlayerAvatar("Donovan Ferreira", "SA"),
     "stats": {
       "matches": 18,
       "runs": 326,
@@ -3945,7 +3929,6 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 0.3,
     "set": "Set 1",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/416600/416657.jpg",
     "stats": {
       "matches": 22,
       "wickets": 33,
@@ -3971,7 +3954,6 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/415800/415832.jpg",
     "stats": {
       "matches": 8,
       "wickets": 4,
@@ -3997,7 +3979,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/784.png",
+    "image": getPlayerAvatar("Harnoor Singh", "IND"),
     "stats": {
       "matches": 0,
       "runs": 0,
@@ -4019,7 +4001,6 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1280,q_80/lsci/db/PICTURES/CMS/415900/415997.jpg",
     "stats": {
       "matches": 11,
       "wickets": 13,
@@ -4067,7 +4048,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/3101.png",
+    "image": getPlayerAvatar("Kumar Kushagra", "IND"),
     "stats": {
       "matches": 5,
       "runs": 21,
@@ -4093,7 +4074,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/801.png",
+    "image": getPlayerAvatar("Kwena Maphaka", "SA"),
     "stats": {
       "matches": 4,
       "wickets": 2,
@@ -4115,7 +4096,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/532.png",
+    "image": getPlayerAvatar("Manimaran Siddharth", "IND"),
     "stats": {
       "matches": 9,
       "wickets": 9,
@@ -4141,7 +4122,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/3561.png",
+    "image": getPlayerAvatar("Madhav Tiwari", "IND"),
     "stats": {
       "matches": 5,
       "runs": 21,
@@ -4167,7 +4148,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/2443.png",
+    "image": getPlayerAvatar("Manav Suthar", "IND"),
     "stats": {
       "matches": 5,
       "wickets": 2,
@@ -4193,7 +4174,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/988.png",
+    "image": getPlayerAvatar("Arshad Khan", "IND"),
     "stats": {
       "matches": 27,
       "wickets": 18,
@@ -4219,7 +4200,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/970.png",
+    "image": getPlayerAvatar("Mukesh Choudhary", "IND"),
     "stats": {
       "matches": 24,
       "wickets": 25,
@@ -4245,7 +4226,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/2813.png",
+    "image": getPlayerAvatar("Musheer Khan", "IND"),
     "stats": {
       "matches": 1,
       "wickets": 1,
@@ -4271,7 +4252,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/791.png",
+    "image": getPlayerAvatar("Nishant Sindhu", "IND"),
     "stats": {
       "matches": 8,
       "runs": 63,
@@ -4297,7 +4278,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 1",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/1225.png",
+    "image": getPlayerAvatar("Prince Yadav", "IND"),
     "stats": {
       "matches": 20,
       "wickets": 19,
@@ -4324,7 +4305,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/3573.png",
+    "image": getPlayerAvatar("Pyla Avinash", "IND"),
     "stats": {
       "matches": 0,
       "runs": 0,
@@ -4346,7 +4327,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2026/3869.png",
+    "image": getPlayerAvatar("Raghu Sharma", "IND"),
     "stats": {
       "matches": 6,
       "wickets": 1,
@@ -4372,7 +4353,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2026/781.png",
+    "image": getPlayerAvatar("Raj Bawa", "IND"),
     "stats": {
       "matches": 8,
       "wickets": 2,
@@ -4398,7 +4379,6 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_wide_w_1280,q_70/lsci/db/PICTURES/CMS/416400/416475.6.jpg",
     "stats": {
       "matches": 1,
       "wickets": 1,
@@ -4450,7 +4430,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2026/3103.png",
+    "image": getPlayerAvatar("Robin Minz", "IND"),
     "stats": {
       "matches": 4,
       "runs": 12,
@@ -4498,7 +4478,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/3112.png",
+    "image": getPlayerAvatar("Shubham Dubey", "IND"),
     "stats": {
       "matches": 19,
       "runs": 220,
@@ -4550,7 +4530,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/3563.png",
+    "image": getPlayerAvatar("Tripurana Vijay", "IND"),
     "stats": {
       "matches": 1,
       "runs": 0,
@@ -4576,7 +4556,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 2",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2026/583.png",
+    "image": getPlayerAvatar("Vaibhav Arora", "IND"),
     "stats": {
       "matches": 43,
       "wickets": 47,
@@ -4602,7 +4582,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 1",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/3560.png",
+    "image": getPlayerAvatar("Vipraj Nigam", "IND"),
     "stats": {
       "matches": 19,
       "wickets": 13,
@@ -4628,7 +4608,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/581.png",
+    "image": getPlayerAvatar("Vishnu Vinod", "IND"),
     "stats": {
       "matches": 7,
       "runs": 71,
@@ -4654,7 +4634,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 2",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/2034.png",
+    "image": getPlayerAvatar("Vijaykumar Vyshak", "IND"),
     "stats": {
       "matches": 26,
       "wickets": 26,
@@ -4680,7 +4660,6 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1280,q_80/lsci/db/PICTURES/CMS/358100/358150.jpg",
     "stats": {
       "matches": 9,
       "wickets": 8,
@@ -4702,7 +4681,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2026/3575.png",
+    "image": getPlayerAvatar("Zeeshan Ansari", "IND"),
     "stats": {
       "matches": 10,
       "wickets": 6,
@@ -4772,7 +4751,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.75,
     "set": "Set 3",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2026/154.png",
+    "image": getPlayerAvatar("Shivam Mavi", "IND"),
     "stats": {
       "matches": 32,
       "wickets": 30,
@@ -4794,7 +4773,6 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 1.5,
     "set": "Set 3",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/417300/417309.jpg",
     "stats": {
       "matches": 12,
       "wickets": 7,
@@ -4838,7 +4816,6 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1280,q_80/lsci/db/PICTURES/CMS/379100/379180.jpg",
     "stats": {
       "matches": 10,
       "runs": 260,
@@ -4860,7 +4837,6 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/380000/380035.jpg",
     "stats": {
       "matches": 4,
       "runs": 16,
@@ -4882,7 +4858,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.5,
     "set": "Set 2",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/184.png",
+    "image": getPlayerAvatar("Mahipal Lomror", "IND"),
     "stats": {
       "matches": 40,
       "runs": 527,
@@ -4904,7 +4880,6 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/410600/410614.png",
     "stats": {
       "matches": 6,
       "runs": 90,
@@ -4948,7 +4923,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2026/4561.png",
+    "image": getPlayerAvatar("Shivang Kumar", "IND"),
     "stats": {
       "matches": 13,
       "wickets": 9,
@@ -4996,7 +4971,6 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/417000/417024.jpg",
     "stats": {
       "matches": 11,
       "runs": 295,
@@ -5022,7 +4996,6 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/415400/415461.jpg",
     "stats": {
       "matches": 10,
       "runs": 170,
@@ -5048,7 +5021,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2026/4281.png",
+    "image": getPlayerAvatar("Tejasvi Singh", "IND"),
     "stats": {
       "matches": 0,
       "runs": 0,
@@ -5069,7 +5042,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 2",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/1045.png",
+    "image": getPlayerAvatar("Akash Madhwal", "IND"),
     "stats": {
       "matches": 17,
       "wickets": 23,
@@ -5117,7 +5090,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2026/536.png",
+    "image": getPlayerAvatar("Kartik Tyagi", "IND"),
     "stats": {
       "matches": 34,
       "wickets": 33,
@@ -5143,7 +5116,6 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 1",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1280,q_80/lsci/db/PICTURES/CMS/374900/374955.jpg",
     "stats": {
       "matches": 0,
       "wickets": 0,
@@ -5164,7 +5136,6 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 2",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/405400/405445.jpg",
     "stats": {
       "matches": 14,
       "wickets": 11,
@@ -5186,7 +5157,6 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1280,q_80/lsci/db/PICTURES/CMS/417200/417240.jpg",
     "stats": {
       "matches": 2,
       "wickets": 2,
@@ -5233,7 +5203,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/1015.png",
+    "image": getPlayerAvatar("Kumar Kartikeya Singh", "IND"),
     "stats": {
       "matches": 0,
       "wickets": 0,
@@ -5254,7 +5224,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2026/972.png",
+    "image": getPlayerAvatar("Prashant Solanki", "IND"),
     "stats": {
       "matches": 2,
       "wickets": 2,
@@ -5280,7 +5250,6 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1280,q_80/lsci/db/PICTURES/CMS/398200/398289.jpg",
     "stats": {
       "matches": 5,
       "wickets": 6,
@@ -5302,7 +5271,6 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 0.75,
     "set": "Set 3",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/416400/416448.jpg",
     "stats": {
       "matches": 10,
       "runs": 278,
@@ -5324,7 +5292,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.75,
     "set": "Set 2",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2026/188.png",
+    "image": getPlayerAvatar("Rahul Tripathi", "IND"),
     "stats": {
       "matches": 100,
       "runs": 2291,
@@ -5372,7 +5340,6 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 2,
     "set": "Set 2",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1280,q_80/lsci/db/PICTURES/CMS/356000/356047.jpg",
     "stats": {
       "matches": 15,
       "runs": 351,
@@ -5394,7 +5361,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 0.75,
     "set": "Set 3",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/375.png",
+    "image": getPlayerAvatar("Dasun Shanaka", "SL"),
     "stats": {
       "matches": 0,
       "wickets": 0,
@@ -5446,7 +5413,6 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 1.5,
     "set": "Set 3",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1280,q_80/lsci/db/PICTURES/CMS/410900/410945.jpg",
     "stats": {
       "matches": 9,
       "runs": 177,
@@ -5468,7 +5434,6 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 0.75,
     "set": "Set 3",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/409300/409352.jpg",
     "stats": {
       "matches": 0,
       "wickets": 0,
@@ -5490,7 +5455,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 0.75,
     "set": "Set 3",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2026/3372.png",
+    "image": getPlayerAvatar("Jordan Cox", "ENG"),
     "stats": {
       "matches": 0,
       "runs": 0,
@@ -5542,7 +5507,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 1.5,
     "set": "Set 3",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2026/82.png",
+    "image": getPlayerAvatar("Tim Seifert", "NZ"),
     "stats": {
       "matches": 6,
       "runs": 45,
@@ -5568,7 +5533,6 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 2,
     "set": "Set 3",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1280,q_80/lsci/db/PICTURES/CMS/412800/412802.jpg",
     "stats": {
       "matches": 2,
       "runs": 18,
@@ -5594,7 +5558,6 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 2,
     "set": "Set 2",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/402100/402191.jpg",
     "stats": {
       "matches": 11,
       "wickets": 7,
@@ -5616,7 +5579,6 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.75,
     "set": "Set 3",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/379100/379190.jpg",
     "stats": {
       "matches": 12,
       "wickets": 14,
@@ -5734,7 +5696,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2026/4546.png",
+    "image": getPlayerAvatar("Danish Malewar", "IND"),
     "stats": {
       "matches": 2,
       "runs": 2,
@@ -5778,7 +5740,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2026/4554.png",
+    "image": getPlayerAvatar("Mangesh Yadav", "IND"),
     "stats": {
       "matches": 10,
       "wickets": 9,
@@ -5800,7 +5762,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2026/1228.png",
+    "image": getPlayerAvatar("Mayank Rawat", "IND"),
     "stats": {
       "matches": 1,
       "wickets": 0,
@@ -5822,7 +5784,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2026/4555.png",
+    "image": getPlayerAvatar("Satvik Deswal", "IND"),
     "stats": {
       "matches": 0,
       "wickets": 0,
@@ -5870,7 +5832,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/1540.png",
+    "image": getPlayerAvatar("Kunal Rathore", "IND"),
     "stats": {
       "matches": 1,
       "runs": 0,
@@ -5914,7 +5876,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2026/4556.png",
+    "image": getPlayerAvatar("Salil Arora", "IND"),
     "stats": {
       "matches": 14,
       "runs": 156,
@@ -5983,7 +5945,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2026/4545.png",
+    "image": getPlayerAvatar("Mohammed Izhar", "IND"),
     "stats": {
       "matches": 0,
       "wickets": 0,
@@ -6004,7 +5966,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2026/4560.png",
+    "image": getPlayerAvatar("Onkar Tarmale", "IND"),
     "stats": {
       "matches": 0,
       "wickets": 0,
@@ -6045,7 +6007,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2026/3104.png",
+    "image": getPlayerAvatar("Sakib Hussain", "IND"),
     "stats": {
       "matches": 11,
       "wickets": 15,
@@ -6092,7 +6054,6 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_wide_w_1280,q_70/lsci/db/PICTURES/CMS/359600/359665.6.jpg",
     "stats": {
       "matches": 3,
       "wickets": 2,
@@ -6114,7 +6075,7 @@ export const IPL_PLAYERS = [
     "country": "RSA",
     "basePrice": 0.75,
     "set": "Set 3",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2026/default.png",
+    "image": getPlayerAvatar("Dian Forrester", "RSA"),
     "stats": {
       "matches": 0,
       "wickets": 0,
@@ -6157,7 +6118,6 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_wide_w_1280,q_70/lsci/db/PICTURES/CMS/416200/416288.9.jpg",
     "stats": {
       "matches": 4,
       "runs": 46,
@@ -6179,7 +6139,6 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/274900/274915.jpg",
     "stats": {
       "matches": 9,
       "wickets": 6,
@@ -6201,7 +6160,6 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/417200/417271.jpg",
     "stats": {
       "matches": 0,
       "wickets": 0,
@@ -6226,7 +6184,6 @@ export const IPL_PLAYERS = [
     "country": "ZIM",
     "basePrice": 0.75,
     "set": "Set 3",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/414100/414129.jpg",
     "stats": {
       "matches": 2,
       "wickets": 4,
@@ -6248,7 +6205,6 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.75,
     "set": "Set 3",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/360200/360287.jpg",
     "stats": {
       "matches": 34,
       "wickets": 23,
@@ -6270,7 +6226,6 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/344600/344661.jpg",
     "stats": {
       "matches": 0,
       "runs": 0,
@@ -6291,7 +6246,6 @@ export const IPL_PLAYERS = [
     "country": "RSA",
     "basePrice": 1,
     "set": "Set 3",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/411800/411801.jpg",
     "stats": {
       "matches": 3,
       "wickets": 1,
@@ -6361,7 +6315,6 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/359900/359979.jpg",
     "stats": {
       "matches": 5,
       "wickets": 2,
@@ -6383,7 +6336,6 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1280,q_80/lsci/db/PICTURES/CMS/416000/416039.jpg",
     "stats": {
       "matches": 13,
       "wickets": 14,
@@ -6409,7 +6361,6 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/412500/412519.jpg",
     "stats": {
       "matches": 0,
       "runs": 0,
@@ -6430,7 +6381,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2026/default.png",
+    "image": getPlayerAvatar("Kanishk Chouhan", "IND"),
     "stats": {
       "matches": 0,
       "wickets": 0,
@@ -6477,7 +6428,6 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/415600/415638.jpg",
     "stats": {
       "matches": 7,
       "wickets": 14,
@@ -6503,7 +6453,6 @@ export const IPL_PLAYERS = [
     "country": "ENG",
     "basePrice": 0.75,
     "set": "Set 3",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/412400/412425.jpg",
     "stats": {
       "matches": 2,
       "wickets": 2,
@@ -10253,7 +10202,6 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/418200/418219.jpg",
     "rating": 55,
     "stats": {
       "matches": 10,
@@ -10329,7 +10277,6 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 2",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/400300/400306.jpg",
     "rating": 60,
     "stats": {
       "matches": 12,
@@ -10405,7 +10352,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://documents.iplt20.com/ipl/IPLHeadshot2025/2827.png",
+    "image": getPlayerAvatar("Lhuan-dre Pretorius", "SA"),
     "rating": 55,
     "stats": {
       "matches": 15,
@@ -10431,7 +10378,6 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1280,q_80/lsci/db/PICTURES/CMS/420600/420665.png",
     "rating": 55,
     "stats": {
       "matches": 6,
@@ -10482,7 +10428,6 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://img1.hscicdn.com/image/upload/f_auto,t_ds_w_1200,q_50/lsci/db/PICTURES/CMS/386300/386303.jpg",
     "rating": 55,
     "stats": {
       "matches": 11,
@@ -10976,9 +10921,9 @@ export const IPL_PLAYERS = [
   }
 ];
 
-// Fallback: assign initial SVG avatar to any player without an image
+// Upgrade legacy circle avatars while preserving jerseys with an explicit country.
 for (const p of IPL_PLAYERS) {
-  if (!p.image || p.image.startsWith('data:image/svg+xml')) {
+  if (!p.image || (p.image.startsWith('data:image/svg+xml') && p.image.includes('%3Ccircle'))) {
     p.image = getPlayerAvatar(p.name, p.country);
   }
 }
