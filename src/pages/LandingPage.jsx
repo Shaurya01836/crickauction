@@ -1,4 +1,5 @@
 import ServerSwitcher from '../components/ServerSwitcher';
+import { MEGA2025_TEAM_CONFIG } from "../data/mega2025Players";
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
@@ -181,6 +182,21 @@ const AUCTION_MODE_CONFIG = [
     summaryTitle: () => "Full Franchise Mega Auction • ₹120.00 Cr Budget",
     summarySubtitle: () =>
       "25 Squad Limit • Max 8 Overseas • Full Modern Player Pool",
+  },
+  {
+    id: "mega2025",
+    league: "ipl",
+    group: "full",
+    title: "IPL 2025",
+    mobileTitle: "IPL 2025 Mega",
+    tag: "2025",
+    icon: Trophy,
+    format: "25 Players",
+    budget: "₹120 Cr",
+    badgeLabel: "Official 2025 Retentions",
+    summaryTitle: () => "TATA IPL 2025 Mega Auction • Official Retentions",
+    summarySubtitle: () =>
+      "574-Player Official List • Official 2025 Starting Purses",
   },
   {
     id: "sprint11",
@@ -1108,6 +1124,11 @@ const LandingPage = () => {
                     <h2 className="text-[10px] sm:text-[11px] font-black uppercase text-gray-400 tracking-wider">
                       Auction Mode
                     </h2>
+                    {auctionType === "mega2025" && MEGA2025_TEAM_CONFIG[selectedTeam] && (
+                      <span className="text-[8.5px] sm:text-[9px] font-mono text-emerald-400 font-bold truncate">
+                        {selectedTeam}: ₹{MEGA2025_TEAM_CONFIG[selectedTeam].purseLeft} Cr Left • {MEGA2025_TEAM_CONFIG[selectedTeam].retained.length} Retained
+                      </span>
+                    )}
                     {auctionType === "mini" && (
                       <div className="flex items-center gap-2 min-w-0">
                         <span className="text-[8.5px] sm:text-[9px] font-mono text-emerald-400 font-bold truncate">
@@ -1130,7 +1151,7 @@ const LandingPage = () => {
                     {(displayedModes.length === 1
                       ? [{ key: "single", label: null, modes: displayedModes }]
                       : [
-                          { key: "full", label: "Full Squads", modes: displayedModes.filter((m) => m.group === "full") },
+                          { key: "full", label: "Full Squads", modes: ["mini", "mega2025", "vintage", "mega"].map((id) => displayedModes.find((m) => m.id === id)).filter(Boolean) },
                           { key: "quick", label: "Quick & Retro", modes: displayedModes.filter((m) => m.group === "quick") },
                         ]
                     ).map(({ key, label, modes }) => (
@@ -1140,7 +1161,7 @@ const LandingPage = () => {
                             {label}
                           </div>
                         )}
-                        <div className={`grid ${displayedModes.length === 1 ? "grid-cols-1" : "grid-cols-2 sm:grid-cols-3"} gap-1.5 sm:gap-2`}>
+                        <div className={`grid ${displayedModes.length === 1 ? "grid-cols-1" : modes.length === 4 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-2 sm:grid-cols-3"} gap-1.5 sm:gap-2`}>
                           {modes.map((m) => {
                             const isSelected = auctionType === m.id;
                             const IconComponent = m.icon;

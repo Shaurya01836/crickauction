@@ -3,12 +3,35 @@ import assert from 'node:assert/strict';
 import { IPL_PLAYERS } from '../src/data/players.js';
 import { HUNDRED_PLAYERS } from '../src/data/hundredPlayers.js';
 import {
+  auctionPlayerById,
   generatePlayerOrder,
   getNextUnsoldPlayerIndex,
   getPlayerPoolForMode,
 } from '../src/lib/auctionRules.js';
 import { createRoom, command, alarmRoom, presence, nextDeadline } from '../cloudflare/room.js';
 import { AuctionRoomDO } from '../cloudflare/AuctionRoomDO.js';
+import { localAuctionReducer } from '../src/lib/localAuctionEngine.js';
+
+test('Mega 2025 starts cloud humans and bots with the Solo retentions and purses', () => {
+  const cloud = createRoom('MEGA25', 'host', { auctionType: 'mega2025', team: 'CSK' }, 1000);
+  command(cloud, 'guest', { type: 'join', team: 'GT' }, 1001);
+  command(cloud, 'host', { type: 'addBot', team: 'MI' }, 1002);
+  const solo = localAuctionReducer(null, {
+    type: 'INIT_AUCTION', auctionType: 'mega2025', roomId: 'SOLO-MEGA25',
+    humanUser: { uid: 'host', team: 'CSK' },
+  });
+  assert.equal(cloud.roomTeams[0].budgetRemaining, 55);
+  assert.equal(cloud.roomTeams[0].squad.length, 5);
+  for (const team of cloud.roomTeams) {
+    const localTeam = solo.roomTeams.find(candidate => candidate.teamId === team.teamId);
+    assert.equal(team.budgetRemaining, localTeam.budgetRemaining);
+    assert.equal(team.spent, localTeam.spent);
+    assert.deepEqual(team.squad, localTeam.squad);
+    assert.equal('rtmLeft' in team || 'rtmLeft' in localTeam, false);
+  }
+  const shahrukh = cloud.roomTeams.find(team => team.teamId === 'GT').squad.find(player => player.name === 'Shahrukh Khan');
+  assert.equal(auctionPlayerById(shahrukh.id, cloud)?.name, 'Shahrukh Khan');
+});
 
 function createMockDO(initialState = null) {
   const table = new Map();
@@ -56,7 +79,7 @@ test('non-IPL pools and all mode playerOrders have unique numeric indices', () =
   const hundredIds = HUNDRED_PLAYERS.map((p) => p.id);
   assert.equal(new Set(hundredIds).size, HUNDRED_PLAYERS.length, 'HUNDRED_PLAYERS must not contain duplicate IDs');
 
-  for (const mode of ['mega', 'mini', 'sprint11', 'sprint5', 'hundred', 'legends', 'vintage']) {
+  for (const mode of ['mega', 'mega2025', 'mini', 'sprint11', 'sprint5', 'hundred', 'legends', 'vintage']) {
     const order = generatePlayerOrder(mode);
     assert.ok(order.length > 0, `${mode} order should be non-empty`);
     assert.equal(new Set(order).size, order.length, `${mode} order must have unique numeric indices`);
@@ -139,7 +162,7 @@ test('legacy room recovery: real p_1201 room inside looping section (462 -> 14) 
 
 test('all modes, human-only & mixed human/bot, hibernation, host pause/resume, and bot exhaustion complete cleanly', async () => {
   const { getTeamsForMode } = await import('../src/data/teams.js');
-  for (const mode of ['mega', 'mini', 'sprint11', 'sprint5', 'hundred', 'legends', 'vintage']) {
+  for (const mode of ['mega', 'mega2025', 'mini', 'sprint11', 'sprint5', 'hundred', 'legends', 'vintage']) {
     const now = 1_796_370_000_000;
     const tIds = getTeamsForMode(mode).map((t) => t.id);
     const room = createRoom(`M_${mode}`, 'host', { name: 'Host', team: tIds[0], auctionType: mode, isPublic: false }, now);

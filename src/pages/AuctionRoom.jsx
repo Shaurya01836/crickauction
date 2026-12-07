@@ -726,6 +726,8 @@ const AuctionRoom = () => {
             ? (p.miniSetNumber ? `Set ${p.miniSetNumber} · ${p.set}` : 'Custom releases')
          : roomMode === 'vintage'
             ? `Set ${p.vintageSetNumber} · ${p.set}`
+         : roomMode === 'mega2025'
+            ? `Set ${p.mega2025SetNumber} · ${p.set}`
          : ['mini', 'legends'].includes(roomMode)
             ? bandSetLabel(p)
             : '';

@@ -2,9 +2,12 @@ import { IPL_PLAYERS } from '../data/players.js';
 import { HUNDRED_PLAYERS } from '../data/hundredPlayers.js';
 import { getMiniAuctionPoolIndices, miniPlayerPool, officialMiniProfiles } from '../data/miniAuctionPlayers.js';
 import { vintagePlayerPool } from '../data/vintagePlayers.js';
+import { buildMega2025InitialTeams, MEGA2025_TEAM_CONFIG, mega2025PlayerPool } from '../data/mega2025Players.js';
 import { countOverseas, isOverseasPlayer, r2, r4, toFiniteNumber } from './auctionDisplay.js';
 
-export const ALL_PLAYERS = [...IPL_PLAYERS, ...HUNDRED_PLAYERS, ...officialMiniProfiles.filter(p => p.id.startsWith('mini2027_')), ...vintagePlayerPool];
+const mega2025ExclusiveRetentions = buildMega2025InitialTeams(Object.keys(MEGA2025_TEAM_CONFIG).map(id => ({ id })))
+  .flatMap(team => team.squad.filter(player => player.id.startsWith('m2025_ret_')));
+export const ALL_PLAYERS = [...IPL_PLAYERS, ...HUNDRED_PLAYERS, ...officialMiniProfiles.filter(p => p.id.startsWith('mini2027_')), ...vintagePlayerPool, ...mega2025PlayerPool, ...mega2025ExclusiveRetentions];
 const officialMiniById = new Map(officialMiniProfiles.map(p => [p.id, p]));
 export function auctionPlayerById(id, auction) {
   if (auction?.settings?.miniRoster === '2027-12-03' && officialMiniById.has(id)) return officialMiniById.get(id);
@@ -12,7 +15,7 @@ export function auctionPlayerById(id, auction) {
 }
 
 export const getPlayerPoolForMode = (auctionType) =>
-  auctionType === 'hundred' ? HUNDRED_PLAYERS : auctionType === 'mini' ? miniPlayerPool : auctionType === 'vintage' ? vintagePlayerPool : IPL_PLAYERS;
+  auctionType === 'hundred' ? HUNDRED_PLAYERS : auctionType === 'mini' ? miniPlayerPool : auctionType === 'vintage' ? vintagePlayerPool : auctionType === 'mega2025' ? mega2025PlayerPool : IPL_PLAYERS;
 
 export const getPlayerByOrderIndex = (idx, auctionType) =>
   getPlayerPoolForMode(auctionType)[idx];
@@ -72,6 +75,10 @@ export function generatePlayerOrder(auctionType = 'mega', options = {}) {
   if (auctionType === 'vintage') {
     const indices = vintagePlayerPool.map((_, i) => i);
     return shuffleArray(indices).sort((a, b) => (vintagePlayerPool[a].vintageSetNumber ?? Infinity) - (vintagePlayerPool[b].vintageSetNumber ?? Infinity));
+  }
+  if (auctionType === 'mega2025') {
+    const indices = mega2025PlayerPool.map((_, i) => i);
+    return shuffleArray(indices).sort((a, b) => (mega2025PlayerPool[a].mega2025SetNumber ?? Infinity) - (mega2025PlayerPool[b].mega2025SetNumber ?? Infinity));
   }
   if (auctionType === 'legends') {
     const poolIndices = IPL_PLAYERS.flatMap((player, index) => player.set === 'Legends' || player.includeInLegends ? [index] : []);

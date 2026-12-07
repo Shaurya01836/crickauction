@@ -1,6 +1,7 @@
 import { IPL_PLAYERS } from '../data/players.js';
 import { TEAMS, pickRandomBotName, getTeamBotName, getTeamsForMode, findTeamById } from '../data/teams.js';
 import { calculateCustomTeamState } from '../data/retentions.js';
+import { buildMega2025InitialTeams } from '../data/mega2025Players.js';
 import { toFiniteNumber, countOverseas, isOverseasPlayer, formatPurse, r2, r4 } from './auctionDisplay.js';
 import { ALL_PLAYERS, auctionPlayerById, getPlayerByOrderIndex, getNextBidAmount, generatePlayerOrder } from './auctionRules.js';
 import { evaluateBotBid } from './botEngine.js';
@@ -83,6 +84,7 @@ export function localAuctionReducer(state, action) {
       const isSprint11 = auctionType === 'sprint11';
       const isLegends = auctionType === 'legends';
       const isMini = auctionType === 'mini';
+      const isMega2025 = auctionType === 'mega2025';
       const isHundred = auctionType === 'hundred';
 
       const modeTeams = getTeamsForMode(auctionType);
@@ -107,12 +109,22 @@ export function localAuctionReducer(state, action) {
         };
       };
 
+      const toMega2025State = (teamId) => {
+        const t = buildMega2025InitialTeams([{ id: teamId }])[0];
+        return {
+          remainingPurse: t.budget,
+          totalSpent: Math.round((120 - t.budget) * 100) / 100,
+          retainedSquad: t.squad || [],
+          releasedPlayers: [],
+        };
+      };
+
       const humanState = isMini
         ? toPreState(
             humanTeamId,
             calculateCustomTeamState(humanTeamId, action.customRetainedIds || action.customRetentions?.[humanTeamId]),
           )
-        : null;
+        : isMega2025 ? toMega2025State(humanTeamId) : null;
 
       // 1 human player + 9 AI bot franchises
       const players = [
@@ -147,7 +159,7 @@ export function localAuctionReducer(state, action) {
       modeTeams.forEach((t, idx) => {
         if (t.id === humanTeamId) return;
         const botId = `bot_${t.id}`;
-        const botState = isMini ? toPreState(t.id, calculateCustomTeamState(t.id)) : null;
+        const botState = isMini ? toPreState(t.id, calculateCustomTeamState(t.id)) : isMega2025 ? toMega2025State(t.id) : null;
         const botArchetype = ARCHETYPES[(idx + (Math.abs(Number(seed)) || 0)) % ARCHETYPES.length];
         const botName = pickRandomBotName(usedBotNames, initRng, auctionType);
         usedBotNames.push(botName);

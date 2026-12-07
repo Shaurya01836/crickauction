@@ -17,21 +17,18 @@ const COPY = {
     badge: 'Cloud Capacity Reached',
     title: 'Cloud Server Full',
     body: 'This server has hit its free-tier limit of 100 simultaneous managers. Your internet connection is working properly!',
-    switchTip: 'You don’t have to wait: switch to Server 2, 3, or 4 from the Home page or Lobby to play immediately.',
-    hint: 'Seats free up as managers leave, or you can switch to another server on the Home page.',
+    hint: 'Wait a moment before trying again.',
   },
   unreachable: {
     badge: 'Server Unreachable',
     title: 'Can’t Reach Cloud Server',
-    body: 'We couldn’t connect to this auction server right now. The server might be temporarily busy or restarting.',
-    switchTip: 'You can switch to another server (Server 2, 3, or 4) to start or join a game without delay.',
-    hint: 'Check your internet connection, or try switching to another server on the Home page.',
+    body: 'We lost the connection to the auction. The app will try to reconnect automatically.',
+    hint: 'Check your internet connection and keep this page open to return to the room.',
   },
   offline: {
     badge: 'No Internet Connection',
     title: 'Internet Disconnected',
     body: 'You appear to be offline. Cross-device multiplayer requires an active internet connection to synchronize bids.',
-    switchTip: null,
     hint: 'Please check your Wi-Fi or mobile data connection to resume.',
   },
 };
@@ -102,18 +99,6 @@ function AlertDialog({ problem }) {
               >
                 {copy.body}
               </p>
-
-              {/* Switch Server Info Well matching THEME.md Section 1 */}
-              {copy.switchTip && (
-                <div className="mt-4 rounded-xl border border-white/10 bg-white/[0.02] p-3.5 space-y-1">
-                  <div className="font-pixel text-[8px] sm:text-[9px] font-black text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-                    <span>IMMEDIATE PLAY</span>
-                  </div>
-                  <p className="text-xs sm:text-[12.5px] text-slate-400 font-medium leading-relaxed">
-                    {copy.switchTip}
-                  </p>
-                </div>
-              )}
 
               {/* Muted Metadata / Hint */}
               <p className="mt-4 border-t border-white/10 pt-3.5 text-[11px] leading-relaxed text-slate-500">

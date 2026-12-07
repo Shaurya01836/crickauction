@@ -50,6 +50,7 @@ const SQUAD_ROLES = ['Batsman', 'Wicket-Keeper', 'All-Rounder', 'Bowler'];
 const MODE_META = {
   mini: { label: 'IPL 2027 Mini', squadLimit: 25, overseasLimit: 8 },
   mega: { label: 'IPL Mega Auction', squadLimit: 25, overseasLimit: 8 },
+  mega2025: { label: 'IPL 2025 Mega Auction', squadLimit: 25, overseasLimit: 8 },
   sprint11: { label: '11-Player Classic', squadLimit: 11, overseasLimit: 4 },
   sprint5: { label: '5-Player Sprint', squadLimit: 5, overseasLimit: 2 },
   legends: { label: 'All-Time Legends', squadLimit: 11, overseasLimit: 4 },

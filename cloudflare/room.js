@@ -4,13 +4,14 @@ import { calculateBotDelay } from '../src/lib/soloAuctionSession.js';
 import { evaluateBotBid } from '../src/lib/botEngine.js';
 import { simulateBotLot } from '../src/lib/botSimulation.js';
 import { calculateCustomTeamState } from '../src/data/retentions.js';
+import { buildMega2025InitialTeams } from '../src/data/mega2025Players.js';
 import { getTeamsForMode, pickRandomBotName } from '../src/data/teams.js';
 import { MATCHMAKING_COUNTDOWN_MS, getNextMatchmakingHost } from '../src/lib/matchmaking.js';
 import { validateTradeOffer, applyTradeToTeams, evaluateBotTradeOffer } from '../src/lib/tradeEngine.js';
 import { formatPurse } from '../src/lib/auctionDisplay.js';
 
 const modes = new Map(Object.entries({
-  mega: [120, 25, 8], mini: [130, 25, 8], hundred: [2.05, 16, 4],
+  mega: [120, 25, 8], mega2025: [120, 25, 8], mini: [130, 25, 8], hundred: [2.05, 16, 4],
   sprint5: [60, 5, 2], sprint11: [90, 11, 4], legends: [100, 11, 4],
   vintage: [120, 25, 8],
 }));
@@ -50,8 +51,11 @@ function seat(r, id, name, team, isBot = false, retained) {
   r.roomTeams = r.roomTeams.filter(t => t.userId !== id);
   if (team) {
     const mini = r.auctionType === 'mini' && calculateCustomTeamState(team, retained);
+    const mega2025 = r.auctionType === 'mega2025' ? buildMega2025InitialTeams([franchise])[0] : null;
     r.roomTeams.push({ id: r.id + '_' + id, auctionId: r.id, userId: id, teamId: team, teamName: franchise.name,
-      budgetRemaining: mini ? mini.remainingPurse : r.settings.budget, spent: mini ? mini.totalSpent : 0, squad: mini ? mini.retainedSquad : [] });
+      budgetRemaining: mini?.remainingPurse ?? mega2025?.budget ?? r.settings.budget,
+      spent: mini?.totalSpent ?? (mega2025 ? r.settings.budget - mega2025.budget : 0),
+      squad: mini?.retainedSquad ?? mega2025?.squad ?? [] });
   }
 }
 export function createRoom(id, uid, a, now) {
