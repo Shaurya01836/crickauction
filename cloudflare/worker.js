@@ -1,4 +1,5 @@
 import { selectMatchmakingRoom } from '../src/lib/matchmaking.js';
+import { AUCTION_STATS_CRON, rebuildAuctionStats } from './auctionStats.js';
 export { AuctionRoomDO } from './AuctionRoomDO.js';
 import { routeRoom } from './roomRoute.js';
 import { verifyFirebaseClaims, verifyRoomToken } from './roomAuth.js';
@@ -187,7 +188,7 @@ export default {
 
     // --- Security Checks ---
     // 1. Origin Restriction: Reject browser requests from unauthorized origins on mutating endpoints
-    const isPublicRead = request.method === 'GET' && (path === '/api/stats' || path === '/api/public-rooms' || path.endsWith('/ai-rating'));
+    const isPublicRead = request.method === 'GET' && (path === '/api/stats' || path === '/api/auction-stats' || path === '/api/public-rooms' || path.endsWith('/ai-rating'));
     if (origin && !isAllowedOrigin(origin) && !isPublicRead) {
       return new Response(JSON.stringify({ error: 'Origin not allowed' }), {
         status: 403,
@@ -215,7 +216,8 @@ export default {
       request.headers.get('X-Forwarded-For') ||
       'unknown';
     const isMutation = ['POST', 'PATCH', 'DELETE'].includes(request.method);
-    const rateLimit = checkRateLimit(clientIp, isMutation ? 'write' : 'read');
+    const isStatsRead = request.method === 'GET' && path === '/api/auction-stats';
+    const rateLimit = checkRateLimit(clientIp, isMutation ? 'write' : isStatsRead ? 'auction-stats' : 'read');
 
     if (!rateLimit.allowed) {
       return new Response(
@@ -245,6 +247,19 @@ export default {
     }
 
     try {
+
+      if (request.method === 'GET' && path === '/api/auction-stats') {
+        const key = new Request(new URL('/api/auction-stats', url.origin));
+        const cached = await caches.default.match(key);
+        if (cached) return withCors(cached);
+        const snapshot = await env.DB.prepare('SELECT payload, updated_at FROM auction_stats_snapshot WHERE id = 1').first();
+        const response = json({
+          data: snapshot ? JSON.parse(snapshot.payload) : null,
+          updatedAt: snapshot?.updated_at ?? null,
+        }, 200, { 'Cache-Control': 'public, max-age=300, s-maxage=900' });
+        ctx.waitUntil(caches.default.put(key, response.clone()));
+        return response;
+      }
 
       // --- 1. Public Rooms Directory & Stats Consolidated (Edge-Cached 15s) ---
       if (request.method === 'GET' && path === '/api/public-rooms') {
@@ -725,6 +740,10 @@ Respond ONLY with valid JSON in this exact structure without markdown:
 
   // --- Cloudflare Cron Scheduled Trigger (Every day at 05:00 IST / 23:30 UTC) ---
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(reconcileDailyStats(env));
+    if (event.cron === AUCTION_STATS_CRON) {
+      ctx.waitUntil(rebuildAuctionStats(env.DB, event.scheduledTime));
+    } else {
+      ctx.waitUntil(reconcileDailyStats(env));
+    }
   },
 };

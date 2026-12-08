@@ -15,6 +15,10 @@ const rawEnv =
 
 const API_BASE_URL = (rawEnv.VITE_DIRECTORY_API_URL || '').replace(/\/+$/, '');
 
+export function fetchAuctionStats(signal) {
+  return request('/api/auction-stats', { signal });
+}
+
 // ─── Multi-Tier Storage Cache Helpers ───
 function readStorageCache(storage, key, ttlMs) {
   try {

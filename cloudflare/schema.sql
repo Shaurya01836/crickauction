@@ -55,6 +55,12 @@ CREATE TABLE IF NOT EXISTS platform_stats (
 
 
 
+CREATE TABLE IF NOT EXISTS auction_stats_snapshot (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  payload TEXT NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+
 -- Temporary cutover data, removed after the room is durable in SQLite.
 CREATE TABLE IF NOT EXISTS legacy_room_parts (
   id TEXT NOT NULL,

@@ -2,6 +2,16 @@ import ServerSwitcher from '../components/ServerSwitcher';
 import { MEGA2025_TEAM_CONFIG } from "../data/mega2025Players";
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useNavigate, Link } from "react-router-dom";
+
+function AuctionStatsLink() {
+  return (
+    <div className="mx-auto mt-4 w-full max-w-3xl px-4 text-center">
+      <Link to="/stats" className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-white/10 bg-white/5 px-5 text-xs font-black uppercase tracking-wider text-white transition-colors hover:bg-white/10 sm:w-auto">
+        Auction Stats
+      </Link>
+    </div>
+  );
+}
 import { useAuth } from "../contexts/AuthContext";
 import { useAuction } from "../contexts/AuctionContext";
 import {
@@ -833,6 +843,7 @@ const LandingPage = () => {
             </div>
           </div>
         </PanelSurface>
+        <AuctionStatsLink />
 
         <TradeModal
         isOpen={showPreTradeModal}
@@ -940,7 +951,7 @@ const LandingPage = () => {
               </div>
             )}
             {/* Flat Tab Bar Navigation: Create / Join / History */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-white/5 mb-5 sm:mb-8 gap-3 sm:gap-4">
+            <div className="flex flex-col-reverse border-b border-white/5 mb-5 sm:mb-8 gap-2 sm:gap-3">
               <div className="flex overflow-x-auto no-scrollbar">
                 <button
                   type="button"
@@ -983,32 +994,43 @@ const LandingPage = () => {
                 >
                   History
                 </button>
+                <Link
+                  to="/stats"
+                  aria-label="Auction Stats"
+                  className="flex items-center shrink-0 border-b-2 border-transparent px-3 pb-3 text-[11px] font-black uppercase tracking-wider text-gray-400 transition-colors hover:text-white sm:px-5 sm:pb-3.5 sm:text-xs"
+                >
+                  Stats
+                </Link>
               </div>
 
               {/* User Profile and Logout */}
-              <div className="flex flex-wrap items-center gap-2 sm:gap-3 pb-3 px-4 sm:pb-3.5 sm:px-0 self-start sm:self-auto">
-                {user.photoURL && (
-                  <img
-                    src={user.photoURL}
-                    alt={user.displayName}
-                    className="w-6 h-6 rounded-full border border-white/20"
-                  />
-                )}
-                <span className="text-[10px] font-black text-gray-300 uppercase tracking-widest">
-                  {user.displayName}
-                </span>
-                <Link
-                  to="/profile"
-                  className="px-2.5 py-1 bg-white/5 hover:bg-emerald-500/20 border border-white/10 hover:border-emerald-500/30 rounded-lg text-[9px] font-black text-emerald-300 uppercase tracking-widest transition-all"
-                >
-                  Profile
-                </Link>
-                <button
-                  onClick={logout}
-                  className="px-2.5 py-1 bg-white/5 hover:bg-red-500/20 border border-white/10 hover:border-red-500/30 rounded-lg text-[9px] font-black text-gray-400 hover:text-red-400 uppercase tracking-widest transition-all cursor-pointer"
-                >
-                  Logout
-                </button>
+              <div className="flex min-w-0 max-w-full items-center justify-between gap-2 pb-2.5 px-3 sm:gap-3 sm:pb-3 sm:px-0 border-b border-white/5">
+                <div className="flex items-center gap-2 min-w-0">
+                  {user.photoURL && (
+                    <img
+                      src={user.photoURL}
+                      alt={user.displayName}
+                      className="w-6 h-6 shrink-0 rounded-full border border-white/20"
+                    />
+                  )}
+                  <span title={user.displayName} className="min-w-0 max-w-36 truncate text-[10px] font-black uppercase tracking-widest text-gray-300">
+                    {user.displayName}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <Link
+                    to="/profile"
+                    className="shrink-0 px-2.5 py-1 bg-white/5 hover:bg-emerald-500/20 border border-white/10 hover:border-emerald-500/30 rounded-lg text-[9px] font-black text-emerald-300 uppercase tracking-widest transition-all"
+                  >
+                    Profile
+                  </Link>
+                  <button
+                    onClick={logout}
+                    className="shrink-0 px-2.5 py-1 bg-white/5 hover:bg-red-500/20 border border-white/10 hover:border-red-500/30 rounded-lg text-[9px] font-black text-gray-400 hover:text-red-400 uppercase tracking-widest transition-all cursor-pointer"
+                  >
+                    Logout
+                  </button>
+                </div>
               </div>
             </div>
 

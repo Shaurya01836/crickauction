@@ -12,6 +12,7 @@ import './index.css'
 // ── Lazy-loaded routes (split out of the initial bundle) ──────────────────────
 const AuctionRoom     = lazy(() => import('./pages/AuctionRoom'))
 const AuctionSummary  = lazy(() => import('./pages/AuctionSummary'))
+const AuctionStats    = lazy(() => import('./pages/AuctionStats'))
 const Lobby           = lazy(() => import('./pages/Lobby'))
 const GameGuide       = lazy(() => import('./pages/GameGuide'))
 const AboutUs         = lazy(() => import('./pages/AboutUs'))
@@ -53,6 +54,7 @@ function App() {
                 <Routes>
                   {/* LandingPage is eagerly loaded — it IS the first paint */}
                   <Route path="/" element={<LandingPage />} />
+                  <Route path="/stats" element={<Suspense fallback={<PageFallback />}><AuctionStats /></Suspense>} />
 
                   {/* All other routes are code-split into separate chunks */}
                   <Route path="/admin" element={

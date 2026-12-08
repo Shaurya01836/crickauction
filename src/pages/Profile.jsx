@@ -212,7 +212,7 @@ export default function Profile() {
               key={tab.id}
               type="button"
               onClick={() => setFilter(tab.id)}
-              className={`px-2.5 sm:px-3 py-1 rounded-lg text-[9px] font-pixel uppercase tracking-wider transition-all cursor-pointer active:scale-[0.98] ${
+              className={`px-2.5 sm:px-3 py-1 rounded-lg text-[9px] font-pixel uppercase tracking-wider transition-all cursor-pointer active:scale-[0.98] touch-manipulation ${
                 filter === tab.id
                   ? 'bg-white text-black shadow-[0_2px_10px_rgba(255,255,255,0.12)]'
                   : 'text-slate-400 hover:text-white'
@@ -330,14 +330,14 @@ export default function Profile() {
                 {LEAGUE_TIERS.filter((t) => stats.leaguePoints >= t.min).length} / {LEAGUE_TIERS.length} unlocked
               </span>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-2.5">
+            <div className="flex overflow-x-auto pb-1.5 snap-x sm:grid sm:grid-cols-5 sm:overflow-visible sm:pb-0 gap-2 sm:gap-2.5">
               {LEAGUE_TIERS.map((t) => {
                 const unlocked = stats.leaguePoints >= t.min;
                 const isCurrent = tier.name === t.name;
                 return (
                   <div
                     key={t.name}
-                    className={`relative rounded-xl p-2.5 sm:p-3 border flex flex-col items-center text-center transition-all ${
+                    className={`relative min-w-[112px] sm:min-w-0 shrink-0 snap-start rounded-xl p-2.5 sm:p-3 border flex flex-col items-center text-center transition-all ${
                       isCurrent
                         ? 'bg-white/[0.07] border-white/25 shadow-[0_4px_20px_rgba(0,0,0,0.45)]'
                         : unlocked
