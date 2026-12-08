@@ -14,6 +14,48 @@ import {
   STORAGE_INDEX_KEY,
 } from '../src/lib/localAuctionEngine.js';
 import { IPL_PLAYERS } from '../src/data/players.js';
+import { auctionPlayerById, getNextBidAmount } from '../src/lib/auctionRules.js';
+
+test('Solo managers can bid their full purse in every auction mode', () => {
+  for (const auctionType of ['mega', 'mega2025', 'vintage', 'mini', 'sprint11', 'sprint5', 'legends', 'hundred']) {
+    const state = localAuctionReducer(null, {
+      type: 'INIT_AUCTION', auctionType, roomId: 'SOLO-PURSE',
+      humanUser: { uid: 'human_1', team: '' }, seed: 100, now: 1000,
+    });
+    const player = auctionPlayerById(state.currentAuction.playerId, state);
+    const targetBid = getNextBidAmount(player, state.currentAuction.currentBid);
+    const manager = state.roomTeams.find(team => team.userId === 'human_1');
+    manager.budgetRemaining = targetBid;
+    const bid = { type: 'PLACE_BID', bidderId: manager.userId, targetBid, now: 1001 };
+    assert.equal(localAuctionReducer(state, { ...bid, targetBid: targetBid + 0.1 }), state, auctionType);
+    assert.equal(localAuctionReducer(state, bid).currentAuction.highBidderId, manager.userId, auctionType);
+  }
+});
+
+test('Solo Mini accepts a full-purse bid after skipping the first set with bots', () => {
+  let now = 1000000;
+  let state = localAuctionReducer(null, {
+    type: 'INIT_AUCTION', auctionType: 'mini', roomId: 'SOLO-MINI01',
+    humanUser: { uid: 'human_1', team: 'GT' }, seed: 100, now,
+  });
+  for (let lot = 0; lot < 7; lot++) {
+    assert.equal(auctionPlayerById(state.currentAuction.playerId, state).miniSetNumber, 1);
+    state = localAuctionReducer(state, { type: 'SKIP_LOT', now: now += 5000 });
+    state = localAuctionReducer(state, { type: 'ADVANCE_LOT', now: now += 5000 });
+  }
+  const player = auctionPlayerById(state.currentAuction.playerId, state);
+  assert.equal(player.miniSetNumber, 2);
+  const team = state.roomTeams.find(entry => entry.userId === 'human_1');
+  assert.equal(team.squad.length, 22);
+  const targetBid = getNextBidAmount(player, state.currentAuction.currentBid);
+  team.budgetRemaining = targetBid;
+  const bid = { type: 'PLACE_BID', bidderId: 'human_1', expectedPlayerId: player.id, targetBid, now };
+  assert.equal(localAuctionReducer(state, { ...bid, targetBid: targetBid + 0.1 }), state);
+  assert.equal(localAuctionReducer(state, { ...bid, expectedPlayerId: 'previous-player' }), state);
+  const accepted = localAuctionReducer(state, bid);
+  assert.equal(accepted.currentAuction.highBidderId, 'human_1');
+  assert.equal(accepted.currentAuction.currentBid, targetBid);
+});
 
 
 // Setup Mock In-Memory localStorage for Node environment

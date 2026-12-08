@@ -248,6 +248,7 @@ export function localAuctionReducer(state, action) {
       if (!state || state.status !== 'active') return state;
       const live = state.currentAuction;
       if (!live || live.status !== 'bidding') return state;
+      if (action.expectedPlayerId && action.expectedPlayerId !== live.playerId) return state;
 
       const { bidderId, now = Date.now() } = action;
       if (!bidderId) return state;
@@ -276,15 +277,8 @@ export function localAuctionReducer(state, action) {
       const slotsRemaining = state.squadLimit - currentSquad.length;
       if (slotsRemaining <= 0) return state;
 
-      // Hundred managers can spend their entire remaining purse.
-      const slotsAfterThis = Math.max(0, slotsRemaining - 1);
       const budgetRemaining = toFiniteNumber(bidderTeam.budgetRemaining, state.settings?.budget || 120);
-      const slotReserve = (isHundredLot || toFiniteNumber(state.settings?.budget, 120) <= 10) ? 0.031 : 0.30;
-      const minReserve = isHundredLot ? 0 : slotsAfterThis * slotReserve;
-
-      if (budgetRemaining < nextBid || (budgetRemaining - nextBid) < minReserve) {
-        return state;
-      }
+      if (budgetRemaining < nextBid) return state;
 
       // Overseas check
       if (isOverseasPlayer(player, state.auctionType)) {

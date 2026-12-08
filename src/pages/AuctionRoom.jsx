@@ -1052,11 +1052,11 @@ const AuctionRoom = () => {
          }
       }
 
-      playBeep(660, 0.1);
+      if (!isSoloVsBots) playBeep(660, 0.1);
       setError('');
       setIsBiddingInFlight(true);
 
-      setOptimisticState({
+      if (!isSoloVsBots) setOptimisticState({
          ...displayAuctionState,
          currentBid: bidToPlace,
          highBidderId: user?.uid,
@@ -1070,7 +1070,16 @@ const AuctionRoom = () => {
       });
 
       try {
-         await placeBid(bidToPlace);
+         const result = await placeBid(bidToPlace);
+         if (isSoloVsBots) {
+            const acceptedLot = result?.currentAuction;
+            if (acceptedLot?.playerId !== displayAuctionState?.playerId ||
+               acceptedLot?.highBidderId !== user?.uid ||
+               acceptedLot?.currentBid !== bidToPlace) {
+               throw new Error('Bid was not accepted. Check the current lot and try again.');
+            }
+            playBeep(660, 0.1);
+         }
       } catch (err) {
          setOptimisticState(null);
          setError(err?.message || 'Bid failed');

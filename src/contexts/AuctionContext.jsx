@@ -250,7 +250,7 @@ export const AuctionProvider = ({ children }) => {
   const local = id => isLocalRoom(id, currentAuction?.server);
   const live = currentAuction?.currentAuction;
   const placeBid = async (amount = null) => {
-    if (local(currentAuction?.id)) return updateLocalSoloState({ type: 'PLACE_BID', bidderId: user.uid, targetBid: amount, now: Date.now() });
+    if (local(currentAuction?.id)) return updateLocalSoloState({ type: 'PLACE_BID', bidderId: user.uid, targetBid: amount, expectedPlayerId: live?.playerId, now: Date.now() });
     return send(currentAuction.id, { type: 'bid', expectedPlayerId: live?.playerId, amount });
   };
   const passCurrentLot = async id => {
