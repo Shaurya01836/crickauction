@@ -67,17 +67,13 @@ test('ServerSwitcher correctly excludes any server with isLocal: true', () => {
   assert.ok(!visible.some((s) => s.isLocal));
 });
 
-test('Mini conversion preserves both sides of an accepted cloud trade', async (t) => {
+test('Mini conversion preserves cloud starting squads and purses', async () => {
   setupTestStorage();
   const room = createRoom('ABC123', 'host', {team:'MI', auctionType:'mini'}, 1000);
   command(room, 'host', {type:'addBot', team:'CSK'}, 2000);
-  t.mock.method(Math, 'random', () => 0.5);
-  command(room, 'host', {type:'trade', toTeamId:'CSK', offerPlayerIds:['p_101'], requestPlayerIds:['p_130']}, 3000);
-  assert.equal(room.tradeOffers[0].status, 'accepted');
-  assert.throws(() => command(room, 'host', {type:'convert'}, 4000), /Trade results changed/);
   const {soloRoomId} = await convertLobbyToSolo({
     roomId:room.id, user:{uid:'host'}, currentUserPlayer:room.players[0], currentAuction:room,
-    closeLobby:() => command(room, 'host', {type:'convert', acceptedTrades:1}, 4000),
+    closeLobby:() => command(room, 'host', {type:'convert'}, 4000),
   });
   const saved = loadLocalSoloRoom(soloRoomId);
   for (const team of room.roomTeams) {

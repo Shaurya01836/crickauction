@@ -10,6 +10,33 @@ import {
   transactTeamSale,
 } from '../src/lib/auctionTransactions.js';
 import { getNextBidAmount, normalizeSquad } from '../src/lib/auctionRules.js';
+import { createRoom } from '../cloudflare/room.js';
+
+test('Mega 2025 settlement preserves franchise retention deductions', () => {
+  for (const [team, startingPurse] of [['DC', 73], ['KKR', 51]]) {
+    const room = createRoom('TEST25', 'host', { auctionType: 'mega2025', team }, 1000);
+    const startingTeam = room.roomTeams[0];
+    assert.equal(startingTeam.budgetRemaining, startingPurse);
+    const sale = {
+      auctionType: room.auctionType, initialBudget: room.settings.budget,
+      playerId: 'new-signing', bid: 1,
+    };
+    const settled = transactTeamSale(startingTeam, sale);
+    assert.equal(settled.budgetRemaining, startingPurse - 1);
+    assert.equal(settled.spent, startingTeam.spent + 1);
+    assert.equal(transactTeamSale(settled, sale), settled);
+  }
+});
+
+test('Hundred settlement preserves the exact purse after two £31k sales', () => {
+  const sale = { auctionType: 'hundred', initialBudget: 2.05, bid: 0.031 };
+  const first = transactTeamSale(null, { ...sale, playerId: 'first' });
+  assert.equal(first.budgetRemaining, 2.019);
+  assert.equal(first.spent, 0.031);
+  const second = transactTeamSale(first, { ...sale, playerId: 'second' });
+  assert.equal(second.budgetRemaining, 1.988);
+  assert.equal(second.spent, 0.062);
+});
 
 // Production live-bid transaction, with the same inputs the old local
 // simulation used so these tests now guard the shipped function.

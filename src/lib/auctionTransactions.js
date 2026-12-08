@@ -91,6 +91,7 @@ export function transactTeamSale(currentTeam, {
   winnerTeamId,
   winnerName,
   initialBudget = 120,
+  auctionType,
 }) {
   const baseTeam = currentTeam || {
     auctionId: roomId,
@@ -114,19 +115,25 @@ export function transactTeamSale(currentTeam, {
     return currentTeam;
   }
 
-  const squad = [...currentSquad, { id: playerId, bid: toFiniteNumber(bid, 0) }];
-  const spent = squad.reduce(
-    (sum, entry) => r2(sum + toFiniteNumber(typeof entry === 'object' ? entry.bid : 0, 0)),
-    0,
-  );
+  const round = auctionType === 'hundred' ? r4 : r2;
+  const winningBid = toFiniteNumber(bid, 0);
+  const budget = toFiniteNumber(initialBudget, 120);
+  let priorSpent = toFiniteNumber(baseTeam.spent, NaN);
+  let priorPurse = toFiniteNumber(baseTeam.budgetRemaining, NaN);
+  if (!Number.isFinite(priorSpent)) {
+    priorSpent = Number.isFinite(priorPurse)
+      ? budget - priorPurse
+      : currentSquad.reduce((sum, entry) => sum + toFiniteNumber(entry?.bid, 0), 0);
+  }
+  if (!Number.isFinite(priorPurse)) priorPurse = budget - priorSpent;
 
   return {
     ...baseTeam,
     teamId: winnerTeamId || baseTeam.teamId || '',
     teamName: winnerName || baseTeam.teamName || 'Unknown',
-    budgetRemaining: Math.max(0, r2(toFiniteNumber(initialBudget, 120) - spent)),
-    spent,
-    squad,
+    budgetRemaining: Math.max(0, round(priorPurse - winningBid)),
+    spent: round(priorSpent + winningBid),
+    squad: [...currentSquad, { id: playerId, bid: winningBid }],
   };
 }
 

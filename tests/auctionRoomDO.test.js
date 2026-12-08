@@ -52,6 +52,26 @@ async function lobby(isPublic = false) {
   assert.equal((await f.http('guest',{type:'join',name:'Guest',team:'CSK'})).status,200);
   return f;
 }
+test('AI generation is restricted to the completed room host and locks survive a restart', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: 10000 });
+  const f = await lobby();
+  const acquire = (uid, leaseId) => f.http(uid, { type: 'acquire-ai', leaseId });
+  const release = leaseId => f.http('host', { type: 'release-ai', leaseId });
+  assert.equal((await acquire('host', 'first')).status, 403);
+  f.room.put('status', 'completed');
+  assert.equal((await acquire('guest', 'first')).status, 403);
+  const contenders = await Promise.all([acquire('host', 'first'), acquire('host', 'second')]);
+  assert.deepEqual(contenders.map(response => response.status), [200, 409]);
+  f.restore();
+  assert.equal((await acquire('host', 'second')).status, 409);
+  t.mock.timers.tick(120001);
+  assert.equal((await acquire('host', 'second')).status, 200);
+  await release('first');
+  assert.equal((await acquire('host', 'third')).status, 409);
+  await release('second');
+  assert.equal((await acquire('host', 'third')).status, 200);
+});
+
 test('room serializes competing bids, rejects stale clicks, settles a purse and advances once across restart and alarm retry', async t => {
   t.mock.timers.enable({apis:['Date'],now:10000});
   const f = await lobby();
@@ -381,16 +401,14 @@ test('only the last host socket disconnect pauses a live lot and reconnect prese
   await f.http('host',{type:'join'});
   assert.equal(f.ctx.deadline, deadline);
 });
-test('a Mini trade requires the receiving franchise to accept and is applied only once',async () => {
+test('cloud Mini rejects trade commands without changing squads', async () => {
   const f = fixture();
   await f.http('host',{type:'create',team:'MI',auctionType:'mini'});
   await f.http('guest',{type:'join',team:'CSK'});
   const host = f.socket('host'), guest = f.socket('guest');
-  const requested = f.read().roomTeams.find(t=>t.teamId==='CSK').squad.find(p=>p.bid<=1);
-  assert.equal(await f.send(host,{type:'trade',toTeamId:'CSK',offerPlayerIds:[],requestPlayerIds:[requested.id]}),undefined);
-  const accept = {type:'answerTrade',id:f.read().tradeOffers[0].id,accept:true};
-  assert.ok(await f.send(host,accept));
-  assert.equal(await f.send(guest,accept),undefined);
-  assert.ok(await f.send(guest,accept));
-  assert.ok(f.read().roomTeams.find(t=>t.teamId==='MI').squad.some(p=>p.id===requested.id));
+  const squads = structuredClone(f.read().roomTeams);
+  const requested = squads.find(team => team.teamId === 'CSK').squad[0];
+  assert.ok(await f.send(host,{type:'trade',toTeamId:'CSK',offerPlayerIds:[],requestPlayerIds:[requested.id]}));
+  assert.ok(await f.send(guest,{type:'answerTrade',id:'old-offer',accept:true}));
+  assert.deepEqual(f.read().roomTeams, squads);
 });

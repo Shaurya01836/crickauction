@@ -2,7 +2,7 @@ const decode = value => Uint8Array.from(atob(value.replace(/-/g, '+').replace(/_
 let cachedKeys;
 let expires = 0;
 
-export async function verifyRoomToken(token, project) {
+export async function verifyFirebaseClaims(token, project) {
   if (!token || token.length > 8192) throw new Error('Invalid token');
   const [header, payload, signature, extra] = token.split('.');
   const parse = value => JSON.parse(new TextDecoder().decode(decode(value)));
@@ -24,6 +24,10 @@ export async function verifyRoomToken(token, project) {
   const algorithm = { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' };
   const key = await crypto.subtle.importKey('jwk', jwk, algorithm, false, ['verify']);
   if (!await crypto.subtle.verify(algorithm, key, decode(signature), new TextEncoder().encode(header + '.' + payload))) throw new Error('Invalid signature');
-  return claims.sub;
+  return claims;
+}
+
+export async function verifyRoomToken(token, project) {
+  return (await verifyFirebaseClaims(token, project)).sub;
 }
 

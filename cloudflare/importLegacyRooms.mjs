@@ -25,7 +25,7 @@ export function convertLegacyRoom(id, node) {
   const players = Object.values(room.players || {}).map(p => ({ ...p, isBot: !!p.isBot || p.id.startsWith('bot_'), isOnline: false }));
   return { ...room, id, server:'server-1', auctionType:mode, players, roomTeams, playerOrder, currentIndex, currentAuction:live,
     messages:entries(node.messages).map(([key,m]) => ({ ...m, id:key })).sort((a,b)=>a.timestamp-b.timestamp).slice(-50),
-    bannedPlayers:Object.values(room.bannedPlayers || node.banned_players || {}), tradeOffers:Object.values(node.tradeOffers || {}),
+    bannedPlayers:Object.values(room.bannedPlayers || node.banned_players || {}),
     cooldown:{}, botAt:null };
 }
 

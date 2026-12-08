@@ -107,6 +107,22 @@ export class AuctionRoomDO {
       }
       if (!before.id) return Response.json({ error: 'Room not found!' }, { status: 404 });
       if (before.bannedPlayers.includes(uid)) return Response.json({ error: 'You have been kicked from this room and cannot rejoin.' }, { status: 403 });
+      if (a?.type === 'acquire-ai' || a?.type === 'release-ai') {
+        if (before.hostId !== uid || before.status !== 'completed') {
+          return Response.json({ error: 'Only the host can rate a completed auction.' }, { status: 403 });
+        }
+        this.sql.exec('CREATE TABLE IF NOT EXISTS ai_lease (slot INTEGER PRIMARY KEY, owner TEXT NOT NULL, expires INTEGER NOT NULL)');
+        if (a.type === 'release-ai') {
+          this.sql.exec('DELETE FROM ai_lease WHERE slot = 1 AND owner = ?', a.leaseId);
+          return Response.json({ success: true });
+        }
+        const now = Date.now();
+        const acquired = [...this.sql.exec(
+          'INSERT INTO ai_lease VALUES (1, ?, ?) ON CONFLICT(slot) DO UPDATE SET owner = excluded.owner, expires = excluded.expires WHERE ai_lease.expires <= ? RETURNING slot',
+          a.leaseId, now + 120000, now,
+        )].length > 0;
+        return acquired ? Response.json({ success: true }) : Response.json({ error: 'Squad analysis is already in progress. Try again shortly.' }, { status: 409 });
+      }
       if (a?.type === 'summary') {
         const { id, hostId, hostName, status, auctionType, squadLimit, overseasLimit, players, settings } = before;
         return Response.json({ auction: { id, hostId, hostName, status, auctionType, squadLimit, overseasLimit, players, settings }, teams: before.roomTeams });

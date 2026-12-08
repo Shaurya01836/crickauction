@@ -24,6 +24,15 @@ export default defineConfig([
     },
     rules: {
       'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
+      'no-empty': ['error', { allowEmptyCatch: true }],
     },
+  },
+  {
+    files: ['scripts/**/*.js', 'tests/**/*.js'],
+    languageOptions: { globals: globals.node },
+  },
+  {
+    files: ['src/lib/directoryApi.js', 'src/lib/firebase.js'],
+    languageOptions: { globals: { process: 'readonly' } },
   },
 ])

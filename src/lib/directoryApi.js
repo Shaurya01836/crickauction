@@ -4,6 +4,8 @@
  * and resilient degradation under Cloudflare rate limits.
  */
 
+import { auth } from './firebase.js';
+
 const rawEnv =
   typeof import.meta !== 'undefined' && import.meta.env
     ? import.meta.env
@@ -227,52 +229,10 @@ export async function fetchAuctionRecord(roomId) {
   }
 }
 
-/** Write or claim an auction room code */
-export async function writeAuctionRecord(payload, server, mode = 'insert') {
-  const resolvedServer = server || 'server-1';
-  const body = {
-    ...payload,
-    server: resolvedServer,
-    mode,
-  };
-
-  try {
-    const res = await request('/api/auctions', {
-      method: 'POST',
-      body: JSON.stringify(body),
-    });
-    return { data: res, error: null };
-  } catch (err) {
-    return { data: null, error: err };
-  }
-}
-
-export async function insertAuctionRecord(payload, server) {
-  return writeAuctionRecord(payload, server, 'insert');
-}
-
-export async function upsertAuctionRecord(payload, server) {
-  return writeAuctionRecord(payload, server, 'upsert');
-}
-
-/** Patch auction status, players, or settings */
-export async function updateAuctionRecord(roomId, updates) {
-  if (!roomId) return { error: null };
-  try {
-    const res = await request(`/api/auctions/${encodeURIComponent(roomId)}`, {
-      method: 'PATCH',
-      body: JSON.stringify(updates),
-    });
-    // Invalidate room cache on local update
-    removeStorageCache(
-      typeof sessionStorage !== 'undefined' ? sessionStorage : null,
-      `crickauction_cache_room_${roomId}`,
-    );
-    return { data: res, error: null };
-  } catch (err) {
-    console.warn('[directoryApi] Failed to update auction', err);
-    return { data: null, error: err };
-  }
+async function signedInHeaders() {
+  await auth.authStateReady();
+  if (!auth.currentUser) throw new Error('Please sign in again.');
+  return { Authorization: `Bearer ${await auth.currentUser.getIdToken()}` };
 }
 
 /** Delete an auction room and all associated teams */
@@ -281,6 +241,7 @@ export async function deleteAuctionRecord(roomId) {
   try {
     await request(`/api/auctions/${encodeURIComponent(roomId)}`, {
       method: 'DELETE',
+      headers: await signedInHeaders(),
     });
     removeStorageCache(
       typeof sessionStorage !== 'undefined' ? sessionStorage : null,
@@ -297,21 +258,6 @@ export async function deleteAuctionRecord(roomId) {
 }
 
 const TEAMS_TTL_MS = 10 * 60 * 1000; // 10 minutes session cache (squads are immutable)
-
-/** Batch write team squads after auction completion */
-export async function flushTeamsData(teams) {
-  if (!teams || teams.length === 0) return { error: null };
-  try {
-    const res = await request('/api/teams/batch', {
-      method: 'POST',
-      body: JSON.stringify(teams),
-    });
-    return { data: res, error: null };
-  } catch (err) {
-    console.warn('[directoryApi] Failed to flush teams', err);
-    return { data: null, error: err };
-  }
-}
 
 /** Fetch teams for an auction with 10-minute session cache */
 export async function fetchTeamsForAuction(auctionId) {
@@ -403,7 +349,7 @@ export async function deleteUserHistoryEntry(teamDocId, userId = null) {
 /** Admin: fetch all auctions and aggregated stats */
 export async function fetchAdminAuctions() {
   try {
-    const res = await request('/api/admin/auctions');
+    const res = await request('/api/admin/auctions', { headers: await signedInHeaders() });
     return {
       totalCount: res.totalCount || 0,
       activeCount: res.activeCount || 0,
@@ -442,9 +388,10 @@ export async function generateAuctionAiRating(auctionId, payload) {
       body: JSON.stringify(payload),
       headers: {
         'X-CrickAuction-Client': 'crickauction-web',
+        ...await signedInHeaders(),
       },
     });
   } catch (err) {
-    return { success: false, error: err.message };
+    return { success: false, error: err.message, status: err.status };
   }
 }

@@ -1,7 +1,8 @@
 import { selectMatchmakingRoom } from '../src/lib/matchmaking.js';
-import { teamHistoryStatements } from './teamHistory.js';
 export { AuctionRoomDO } from './AuctionRoomDO.js';
 import { routeRoom } from './roomRoute.js';
+import { verifyFirebaseClaims, verifyRoomToken } from './roomAuth.js';
+import { isUserAdmin } from '../src/lib/adminAuth.js';
 /**
  * Cloudflare Worker API for CrickAuction Directory & History
  * Database: Cloudflare D1 (SQLite)
@@ -50,11 +51,6 @@ function parseJsonField(val, fallback = null) {
   } catch {
     return fallback;
   }
-}
-
-function stringifyJsonField(val) {
-  if (val === undefined || val === null) return null;
-  return typeof val === 'string' ? val : JSON.stringify(val);
 }
 
 // --- Rate Limiter (Sliding 60s Window per Client IP) ---
@@ -379,59 +375,75 @@ export default {
         }
 
         if (request.method === 'POST') {
+          if (!/^[A-Z0-9]{1,12}$/.test(id)) return json({ error: 'Invalid cloud auction code' }, 400);
+          let uid;
+          try {
+            uid = await verifyRoomToken(request.headers.get('Authorization')?.replace(/^Bearer /, ''), env.FIREBASE_PROJECT_ID);
+          } catch {
+            return json({ error: 'Please sign in again.' }, 401);
+          }
+          const room = env.AUCTION_ROOMS.getByName(id);
+          const leaseId = crypto.randomUUID();
+          const updateLease = (type) => room.fetch(`https://room.internal/${id}`, {
+            method: 'POST',
+            headers: { 'X-Room-User': uid },
+            body: JSON.stringify({ type, leaseId }),
+          });
           const body = await request.json();
           const { mode = 'Mega Auction', teams = [], force = false } = body;
-
-          // Verify auction exists and inspect cached analysis + authoritative teams
-          const existing = await env.DB.prepare(
-            `SELECT id, ai_analysis, settings FROM auctions WHERE id = ? LIMIT 1`
-          ).bind(id).first();
-
-          if (!existing) {
-            return json({ error: 'Auction not found' }, 404);
-          }
-
-          if (existing?.ai_analysis) {
-            const parsed = parseJsonField(existing.ai_analysis, null);
-            if (parsed && parsed.winner && parsed.winner.score !== undefined) {
-              const ageMs = Date.now() - (parsed.generatedAt || 0);
-              // 60-second cooldown per room prevents spamming or multiple concurrent member clicks
-              if (!force || ageMs < 60 * 1000) {
-                return json({
-                  success: true,
-                  cached: true,
-                  cooldown: Math.max(0, Math.ceil((60 * 1000 - ageMs) / 1000)),
-                  analysis: parsed,
-                });
-              }
-            }
-          }
-
           if (!Array.isArray(teams) || teams.length === 0 || teams.length > 12) {
             return json({ error: 'Invalid teams payload for evaluation' }, 400);
           }
+          const lease = await updateLease('acquire-ai');
+          if (!lease.ok) return json(await lease.json(), lease.status);
 
-          const storedSettings = parseJsonField(existing.settings, {});
-          if (Array.isArray(storedSettings?.finalTeams) && storedSettings.finalTeams.length > 0) {
-            const validTeamIds = new Set(storedSettings.finalTeams.map((ft) => String(ft.teamId || ft.team_id || '').toUpperCase()));
-            const hasUnknownTeam = teams.some((t) => !validTeamIds.has(String(t.teamId || '').toUpperCase()));
-            if (hasUnknownTeam) {
-              return json({ error: 'Submitted teams do not match auction record' }, 400);
+          try {
+            // Verify auction exists and inspect cached analysis + authoritative teams
+            const existing = await env.DB.prepare(
+              `SELECT id, ai_analysis, settings FROM auctions WHERE id = ? LIMIT 1`
+            ).bind(id).first();
+
+            if (!existing) {
+              return json({ error: 'Auction not found' }, 404);
             }
-          }
 
-          if (!env.GROQ_API_KEY) {
-            return json({ error: 'AI analysis service unconfigured' }, 503);
-          }
+            if (existing?.ai_analysis) {
+              const parsed = parseJsonField(existing.ai_analysis, null);
+              if (parsed && parsed.winner && parsed.winner.score !== undefined) {
+                const ageMs = Date.now() - (parsed.generatedAt || 0);
+                // 60-second cooldown per room prevents spamming or multiple concurrent member clicks
+                if (!force || ageMs < 60 * 1000) {
+                  return json({
+                    success: true,
+                    cached: true,
+                    cooldown: Math.max(0, Math.ceil((60 * 1000 - ageMs) / 1000)),
+                    analysis: parsed,
+                  });
+                }
+              }
+            }
 
-          // Keep the model prompt small. Older clients may still send roster.
-          const teamsContext = teams.map((t) => {
-            const roster = Array.isArray(t.playerNames) ? t.playerNames.join(', ') :
-              (t.roster || t.players || (t.topStars ? t.topStars.map(s => s.name).join(', ') : 'None'));
-            return `- [${t.teamId || t.teamName}] ${t.teamName || t.teamId} (Spent ₹${t.spent || 0}Cr, ${t.playerCount || 0} players):\n  Roster: ${roster}`;
-          }).join('\n');
+            const storedSettings = parseJsonField(existing.settings, {});
+            if (Array.isArray(storedSettings?.finalTeams) && storedSettings.finalTeams.length > 0) {
+              const validTeamIds = new Set(storedSettings.finalTeams.map((ft) => String(ft.teamId || ft.team_id || '').toUpperCase()));
+              const hasUnknownTeam = teams.some((t) => !validTeamIds.has(String(t.teamId || '').toUpperCase()));
+              if (hasUnknownTeam) {
+                return json({ error: 'Submitted teams do not match auction record' }, 400);
+              }
+            }
 
-          const prompt = `You are a world-class IPL cricket scout and analyst.
+            if (!env.GROQ_API_KEY) {
+              return json({ error: 'AI analysis service unconfigured' }, 503);
+            }
+
+            // Keep the model prompt small. Older clients may still send roster.
+            const teamsContext = teams.map((t) => {
+              const roster = Array.isArray(t.playerNames) ? t.playerNames.join(', ') :
+                (t.roster || t.players || (t.topStars ? t.topStars.map(s => s.name).join(', ') : 'None'));
+              return `- [${t.teamId || t.teamName}] ${t.teamName || t.teamId} (Spent ₹${t.spent || 0}Cr, ${t.playerCount || 0} players):\n  Roster: ${roster}`;
+            }).join('\n');
+
+            const prompt = `You are a world-class IPL cricket scout and analyst.
 Analyze the complete squads for each franchise in the context of this game mode: ${mode}.
 Evaluate every player's role, tactical specialization tags (e.g. Powerplay Bowler, Death Specialist, Middle-Overs Spinner, Finisher, Spin Basher, Powerplay Opener, Anchor), squad balance, phase coverage, and fit for this format.
 Give each squad a rating from 0 to 100 based on their readiness to win this format, and a 1-2 line punchy squad review calling out key tactical strengths or phase gaps.
@@ -459,55 +471,59 @@ Respond ONLY with valid JSON in this exact structure without markdown:
   ]
 }`;
 
-          try {
-            const groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-              method: 'POST',
-              headers: {
-                'Authorization': `Bearer ${env.GROQ_API_KEY}`,
-                'Content-Type': 'application/json',
-              },
-              body: JSON.stringify({
-                model: 'qwen/qwen3.8-27b',
-                messages: [
-                  { role: 'system', content: 'You are an IPL cricket auction scout engine. You output strictly raw JSON matching the schema.' },
-                  { role: 'user', content: prompt },
-                ],
-                response_format: { type: 'json_object' },
-                max_tokens: 800,
-                temperature: 0.5,
-              }),
-            });
+            try {
+              const groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+                method: 'POST',
+                signal: AbortSignal.timeout(25000),
+                headers: {
+                  'Authorization': `Bearer ${env.GROQ_API_KEY}`,
+                  'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                  model: 'qwen/qwen3.8-27b',
+                  messages: [
+                    { role: 'system', content: 'You are an IPL cricket auction scout engine. You output strictly raw JSON matching the schema.' },
+                    { role: 'user', content: prompt },
+                  ],
+                  response_format: { type: 'json_object' },
+                  max_tokens: 800,
+                  temperature: 0.5,
+                }),
+              });
 
-            if (!groqRes.ok) {
-              const errText = await groqRes.text();
-              console.warn('[groq-error]', groqRes.status, errText);
-              return json({ success: false, error: `AI rating error (${groqRes.status}): ${errText.slice(0, 300)}` }, 200);
-            }
-
-            const groqData = await groqRes.json();
-            const rawContent = groqData.choices?.[0]?.message?.content || '{}';
-            const parsed = parseJsonField(rawContent, null);
-
-            if (parsed && parsed.winner) {
-              parsed.generatedAt = Date.now();
-              // Persist to D1 (upsert so local solo rooms without an existing record also persist)
-              try {
-                await env.DB.prepare(
-                  `INSERT INTO auctions (id, status, ai_analysis, created_at)
-                   VALUES (?, 'completed', ?, unixepoch())
-                   ON CONFLICT(id) DO UPDATE SET ai_analysis = excluded.ai_analysis`
-                ).bind(id, JSON.stringify(parsed)).run();
-              } catch (dbErr) {
-                console.warn('[ai-d1-upsert-err]', dbErr);
+              if (!groqRes.ok) {
+                const errText = await groqRes.text();
+                console.warn('[groq-error]', groqRes.status, errText);
+                return json({ success: false, error: `AI rating error (${groqRes.status}): ${errText.slice(0, 300)}` }, 200);
               }
 
-              return json({ success: true, cached: false, analysis: parsed });
-            }
+              const groqData = await groqRes.json();
+              const rawContent = groqData.choices?.[0]?.message?.content || '{}';
+              const parsed = parseJsonField(rawContent, null);
 
-            return json({ success: false, error: 'Invalid analysis structure' }, 200);
-          } catch (aiErr) {
-            console.error('[ai-rating-error]', aiErr);
-            return json({ success: false, error: aiErr.message || 'AI rating failed' }, 200);
+              if (parsed && parsed.winner) {
+                parsed.generatedAt = Date.now();
+                // Persist to D1 (upsert so local solo rooms without an existing record also persist)
+                try {
+                  await env.DB.prepare(
+                    `INSERT INTO auctions (id, status, ai_analysis, created_at)
+                     VALUES (?, 'completed', ?, unixepoch())
+                     ON CONFLICT(id) DO UPDATE SET ai_analysis = excluded.ai_analysis`
+                  ).bind(id, JSON.stringify(parsed)).run();
+                } catch (dbErr) {
+                  console.warn('[ai-d1-upsert-err]', dbErr);
+                }
+
+                return json({ success: true, cached: false, analysis: parsed });
+              }
+
+              return json({ success: false, error: 'Invalid analysis structure' }, 200);
+            } catch (aiErr) {
+              console.error('[ai-rating-error]', aiErr);
+              return json({ success: false, error: aiErr.message || 'AI rating failed' }, 200);
+            }
+          } finally {
+            await updateLease('release-ai').catch(error => console.warn('[ai-lease-release-error]', error));
           }
         }
       }
@@ -535,161 +551,35 @@ Respond ONLY with valid JSON in this exact structure without markdown:
         });
       }
 
-      // --- 3. Create / Upsert Auction ---
-      if (request.method === 'POST' && path === '/api/auctions') {
-        const body = await request.json();
-        const {
-          id,
-          server = 'server-1',
-          auction_type = 'mega',
-          status = 'waiting',
-          is_public = 1,
-          host_online = 1,
-          squad_limit = 25,
-          overseas_limit = 8,
-          settings,
-          players,
-          banned_players,
-          mode = 'insert',
-        } = body;
-
-        if (!id) return json({ error: 'Missing id' }, 400);
-
-        if (mode === 'insert') {
-          // Check collision
-          const existing = await env.DB.prepare(
-            `SELECT id FROM auctions WHERE id = ? LIMIT 1`
-          ).bind(id).first();
-
-          if (existing) {
-            return json({ error: 'Room code already taken', code: 'ROOM_CODE_TAKEN' }, 409);
-          }
+      const isAuctionDeletion = request.method === 'DELETE' && path.startsWith('/api/auctions/');
+      const isAdminRoute = path === '/api/admin/auctions' || path === '/api/admin/reconcile-stats';
+      if (isAuctionDeletion || isAdminRoute) {
+        let claims;
+        try {
+          const bearer = request.headers.get('Authorization')?.match(/^Bearer (\S+)$/i)?.[1];
+          claims = await verifyFirebaseClaims(bearer, env.FIREBASE_PROJECT_ID);
+        } catch {
+          return json({ error: 'Please sign in again.' }, 401);
         }
-
-        const insertAuctionStmt = env.DB.prepare(
-          `INSERT INTO auctions (
-            id, server, auction_type, status, is_public, host_online, squad_limit, overseas_limit, settings, players, banned_players, created_at
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-          ON CONFLICT(id) DO UPDATE SET
-            server = excluded.server,
-            status = excluded.status,
-            is_public = excluded.is_public,
-            host_online = excluded.host_online,
-            settings = COALESCE(excluded.settings, auctions.settings),
-            players = COALESCE(excluded.players, auctions.players),
-            banned_players = COALESCE(excluded.banned_players, auctions.banned_players)`
-        ).bind(
-          id,
-          server,
-          auction_type,
-          status,
-          is_public ? 1 : 0,
-          host_online ? 1 : 0,
-          squad_limit,
-          overseas_limit,
-          stringifyJsonField(settings),
-          stringifyJsonField(players),
-          stringifyJsonField(banned_players),
-          Date.now()
-        );
-
-        if (mode === 'insert') {
-          await env.DB.batch([
-            insertAuctionStmt,
-            env.DB.prepare(
-              `UPDATE platform_stats SET total_count = total_count + 1, active_count = active_count + 1, updated_at = ? WHERE id = 'global'`
-            ).bind(Date.now()),
-          ]);
-        } else {
-          await insertAuctionStmt.run();
+        if (claims.email_verified !== true || !isUserAdmin(claims, env.ADMIN_EMAIL)) {
+          return json({ error: 'Administrator access required.' }, 403);
         }
-
-        return json({ success: true, id });
-      }
-
-      // --- 4. Patch Auction Status / Players ---
-      if (request.method === 'PATCH' && path.startsWith('/api/auctions/')) {
-        const id = path.replace('/api/auctions/', '').trim();
-        const body = await request.json();
-
-        const updates = [];
-        const bindings = [];
-
-        if (body.status !== undefined) {
-          updates.push('status = ?');
-          bindings.push(body.status);
-        }
-        if (body.host_online !== undefined) {
-          updates.push('host_online = ?');
-          bindings.push(body.host_online ? 1 : 0);
-        }
-        if (body.players !== undefined) {
-          updates.push('players = ?');
-          bindings.push(stringifyJsonField(body.players));
-        }
-        if (body.banned_players !== undefined) {
-          updates.push('banned_players = ?');
-          bindings.push(stringifyJsonField(body.banned_players));
-        }
-        if (body.settings !== undefined) {
-          updates.push('settings = ?');
-          bindings.push(stringifyJsonField(body.settings));
-        }
-
-        if (updates.length > 0) {
-          bindings.push(id);
-          const stmts = [
-            env.DB.prepare(`UPDATE auctions SET ${updates.join(', ')} WHERE id = ?`).bind(...bindings),
-          ];
-
-          if (body.status !== undefined) {
-            const current = await env.DB.prepare(`SELECT status FROM auctions WHERE id = ? LIMIT 1`).bind(id).first();
-            const prevStatus = current?.status || 'waiting';
-
-            // Only update active_count when status genuinely transitions to terminal (completed/cancelled)
-            if (body.status !== prevStatus && (body.status === 'completed' || body.status === 'cancelled')) {
-              if (prevStatus === 'active' || prevStatus === 'waiting' || prevStatus === 'paused') {
-                stmts.push(
-                  env.DB.prepare(
-                    `UPDATE platform_stats SET active_count = MAX(0, active_count - 1), updated_at = ? WHERE id = 'global'`
-                  ).bind(Date.now())
-                );
-              }
-            }
-          }
-
-          await env.DB.batch(stmts);
-        }
-
-        return json({ success: true, id });
       }
 
       // --- 5. Delete Auction (Cascades to Teams) ---
-      if (request.method === 'DELETE' && path.startsWith('/api/auctions/')) {
+      if (isAuctionDeletion) {
         const id = path.replace('/api/auctions/', '').trim();
         await env.DB.batch([
+          env.DB.prepare(
+            `UPDATE platform_stats SET active_count = MAX(0, active_count - 1)
+             WHERE id = 'global' AND EXISTS (
+               SELECT 1 FROM auctions WHERE id = ? AND status NOT IN ('completed', 'cancelled')
+             )`
+          ).bind(id),
           env.DB.prepare(`DELETE FROM teams WHERE auction_id = ?`).bind(id),
           env.DB.prepare(`DELETE FROM auctions WHERE id = ?`).bind(id),
-          env.DB.prepare(
-            `UPDATE platform_stats SET active_count = MAX(0, active_count - 1), updated_at = ? WHERE id = 'global'`
-          ).bind(Date.now()),
         ]);
         return json({ success: true, id });
-      }
-
-      // --- 6. Upsert Teams (Single or Batch) ---
-      if (request.method === 'POST' && (path === '/api/teams' || path === '/api/teams/batch')) {
-        const body = await request.json();
-        const items = Array.isArray(body) ? body : (body.teams ? body.teams : [body]);
-
-        // Server-side guard: filter out bot teams (only human profile history is stored in teams table)
-        const statements = teamHistoryStatements(env.DB, items);
-
-        if (statements.length > 0) {
-          await env.DB.batch(statements);
-        }
-
-        return json({ success: true, count: statements.length });
       }
 
       // --- 7. Get Teams for Auction ---
@@ -821,7 +711,7 @@ Respond ONLY with valid JSON in this exact structure without markdown:
       }
 
       // --- 10.1 Admin Reconcile Stats (Manual or Automation Trigger) ---
-      if ((request.method === 'POST' || request.method === 'GET') && path === '/api/admin/reconcile-stats') {
+      if (request.method === 'POST' && path === '/api/admin/reconcile-stats') {
         const count = await reconcileDailyStats(env);
         return json({ success: true, activeCount: count, message: 'Stats reconciled to midnight IST window' });
       }

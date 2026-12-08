@@ -138,6 +138,7 @@ const AuctionSummary = () => {
     if (!cardEl) return;
 
     setSharingTeamId(team.id);
+    const restoredPhotos = [];
 
     try {
       if (typeof confetti === 'function') {
@@ -153,6 +154,30 @@ const AuctionSummary = () => {
 
       const width = 800;
       const height = Math.max(cardEl.scrollHeight || 0, cardEl.offsetHeight || 0, 700);
+      await Promise.all([...cardEl.querySelectorAll('img[data-export-avatar]')].map(async img => {
+        const source = img.getAttribute('src');
+        if (!source || source.startsWith('data:')) return;
+        let embedded = img.dataset.exportAvatar;
+        try {
+          const response = await fetch(img.src, { signal: AbortSignal.timeout(6000) });
+          if (response.ok) {
+            const blob = await response.blob();
+            if (blob.type.startsWith('image/')) {
+              embedded = await new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(blob);
+              });
+            }
+          }
+        } catch {
+          // A failed photo fetch only affects this export.
+        }
+        if (img.getAttribute('src') !== source) return;
+        restoredPhotos.push({ img, source, embedded });
+        img.src = embedded;
+      }));
 
       // Generate crisp 2x PNG Blob & Data URL from element
       const dataUrl = await toPng(cardEl, {
@@ -184,6 +209,9 @@ const AuctionSummary = () => {
     } catch (e) {
       console.error('Error generating squad image:', e);
     } finally {
+      for (const { img, source, embedded } of restoredPhotos) {
+        if (img.getAttribute('src') === embedded) img.src = source;
+      }
       setSharingTeamId(null);
     }
   };
@@ -593,12 +621,13 @@ const AuctionSummary = () => {
                   const rawSquad = teamDoc?.squad;
                   const squadArr = Array.isArray(rawSquad) ? rawSquad : (rawSquad ? Object.values(rawSquad) : []);
                   const squad = squadArr.map(s => {
-                    const pid = typeof s === 'string' ? s : s.id;
-                    const bid = typeof s === 'string' ? null : (s.bid ?? null);
+                    const pid = typeof s === 'string' ? s : s?.id;
+                    const bid = typeof s === 'string' ? null : (s?.bid ?? null);
+                    const isRetained = Boolean(s?.isRetained);
                     const isTraded = typeof s === 'object' && s ? Boolean(s.isTraded) : false;
                     const tradedFrom = typeof s === 'object' && s ? (s.tradedFrom || null) : null;
                     const playerInfo = auctionPlayerById(pid, activeAuction);
-                    return { ...(playerInfo || {}), id: pid, name: playerInfo?.name || pid, bid, isTraded, tradedFrom };
+                    return { ...(playerInfo || {}), id: pid, name: playerInfo?.name || pid, bid, isRetained, isTraded, tradedFrom };
                   }).filter(p => p && p.id);
                   return { t, teamDoc, manager, squad };
                 }).filter(item => item.squad.length > 0);
@@ -612,6 +641,16 @@ const AuctionSummary = () => {
                     budgetRemaining: teamDoc?.budgetRemaining,
                     spent: teamDoc?.spent,
                   });
+                  const isMiniPoster = summaryMode === 'mini';
+                  const auctionBuys = isMiniPoster ? squad.filter(p => !p.isRetained && !p.isTraded) : [];
+                  const auctionSpend = auctionBuys.every(p => Number.isFinite(p.bid))
+                    ? auctionBuys.reduce((total, p) => total + p.bid, 0)
+                    : null;
+                  const posterSections = isMiniPoster ? [
+                    { label: 'Auction Buys', players: auctionBuys },
+                    { label: 'Traded In', players: squad.filter(p => !p.isRetained && p.isTraded) },
+                    { label: 'Retained Players', players: squad.filter(p => p.isRetained), compact: true },
+                  ] : SQUAD_ROLES.map(role => ({ label: `${role}s`, players: squad.filter(p => p.role === role) }));
 
                   return (
                     <React.Fragment key={t.id}>
@@ -934,6 +973,7 @@ const AuctionSummary = () => {
                                           src={p.image || getPlayerAvatar(p.name, p.country)}
                                           alt=""
                                           crossOrigin="anonymous"
+                                          data-export-avatar={getPlayerAvatar(p.name, p.country)}
                                           loading="eager"
                                           onError={(e) => { e.target.onerror = null; e.target.src = getPlayerAvatar(p?.name, p?.country); }}
                                           className="w-full h-full object-cover"
@@ -950,20 +990,23 @@ const AuctionSummary = () => {
                                   </div>
                                 ))}
                             </div>
-                          ) : SQUAD_ROLES.map((role) => {
-                            const rolePlayers = squad.filter((p) => p.role === role);
-                            if (rolePlayers.length === 0) return null;
+                          ) : posterSections.map(({ label, players, compact }) => {
+                            const isAuctionBuys = label === 'Auction Buys';
+                            if (!players.length && !isAuctionBuys) return null;
 
                             return (
-                              <div key={role} className="space-y-2">
+                              <div key={label} className="space-y-2">
                                 <div className="flex items-center gap-3">
-                                  <span className="text-[10px] font-pixel uppercase tracking-wider text-slate-300">{role}s</span>
+                                  <span className={`text-[10px] font-pixel uppercase tracking-wider ${isAuctionBuys ? 'text-emerald-300' : 'text-slate-300'}`}>{label}</span>
                                   <div className="flex-1 h-px bg-white/10" />
-                                  <span className="text-[8px] font-pixel uppercase tracking-wider text-slate-400">{rolePlayers.length} Members</span>
+                                  <span className="text-[8px] font-pixel uppercase tracking-wider text-slate-400">
+                                    {players.length} {isMiniPoster ? 'Players' : 'Members'}
+                                    {isAuctionBuys && auctionSpend !== null && ` · ${formatPurse(auctionSpend, summaryMode)} spent`}
+                                  </span>
                                 </div>
-                                <div className="grid grid-cols-2 gap-2">
-                                  {rolePlayers.map((p, idx) => {
-                                    const compactStats = getCompactPlayerStats(p);
+                                <div className={`grid gap-2 ${compact ? 'grid-cols-3' : 'grid-cols-2'}`}>
+                                  {players.map((p, idx) => {
+                                    const compactStats = compact ? [] : getCompactPlayerStats(p);
                                     return (
                                       <div key={p.id || idx} className="bg-white/[0.03] border border-white/10 p-2 rounded-xl flex items-center justify-between gap-2">
                                         <div className="flex items-center gap-2.5 min-w-0">
@@ -972,6 +1015,7 @@ const AuctionSummary = () => {
                                               src={p.image || getPlayerAvatar(p.name, p.country)}
                                               alt=""
                                               crossOrigin="anonymous"
+                                              data-export-avatar={getPlayerAvatar(p.name, p.country)}
                                               loading="eager"
                                               onError={(e) => { e.target.onerror = null; e.target.src = getPlayerAvatar(p?.name, p?.country); }}
                                               className="w-full h-full object-cover"
@@ -988,8 +1032,8 @@ const AuctionSummary = () => {
                                               {isOverseasPlayer(p) && <span className="text-[7px] font-pixel uppercase text-purple-400 shrink-0">✈ OS</span>}
                                             </div>
                                             <div className="flex items-center gap-1.5">
-                                              <span className="text-[8px] font-pixel uppercase tracking-wider text-slate-400">{p.type || p.role}</span>
-                                              {p.isTraded && (
+                                              <span className="text-[8px] font-pixel uppercase tracking-wider text-slate-400">{isMiniPoster ? p.role || p.type : p.type || p.role}</span>
+                                              {p.isTraded && (!isMiniPoster || !p.isRetained) && (
                                                 <span className="px-1 py-px rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[7px] font-pixel uppercase tracking-wider shrink-0">
                                                   Traded{p.tradedFrom ? ` • ${p.tradedFrom}` : ''}
                                                 </span>
@@ -1006,7 +1050,7 @@ const AuctionSummary = () => {
                                           <div className="text-[11px] font-black text-white tabular-nums">
                                             {p.bid == null ? '—' : formatPurse(p.bid, activeAuction?.auctionType)}
                                           </div>
-                                          {p.basePrice != null && (
+                                          {!compact && p.basePrice != null && (
                                             <div className="text-[8px] font-mono text-slate-500 tabular-nums">
                                               Base {formatPurse(p.basePrice, activeAuction?.auctionType)}
                                             </div>

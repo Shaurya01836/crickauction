@@ -223,6 +223,7 @@ const SquadRating = ({ roomTeams = [], currentAuction, auctionId: propAuctionId,
       // 3. Request evaluation (Cloud D1/Groq or resilient local tactical engine)
       let resolvedAnalysis = null;
       let remoteCooldown = 0;
+      let generationInProgress = false;
 
       const isLocalAuction = currentAuction?.server === 'local' || auctionId.startsWith('SOLO-');
       try {
@@ -242,13 +243,16 @@ const SquadRating = ({ roomTeams = [], currentAuction, auctionId: propAuctionId,
           resolvedAnalysis = genRes.analysis;
           remoteCooldown = genRes.cooldown || 60;
         }
+        generationInProgress = genRes?.status === 409;
       } catch (cloudErr) {
         console.warn('[SquadRating] Groq AI unavailable', cloudErr);
       }
 
       if (!resolvedAnalysis || !resolvedAnalysis.winner) {
         if (!isLocalAuction) {
-          setAiError('Groq AI analysis failed. Please try again later.');
+          setAiError(generationInProgress
+            ? 'Squad analysis is already in progress. Try again shortly.'
+            : 'Groq AI analysis failed. Please try again later.');
           return;
         }
         resolvedAnalysis = generateTacticalScoutAnalysis(eligibleTeams, mode, auctionType);
@@ -480,7 +484,7 @@ const SquadRating = ({ roomTeams = [], currentAuction, auctionId: propAuctionId,
       )}
 
       {/* Host Generation Callout */}
-      {ratingMode === 'ai' && !aiLoading && !aiAnalysis && !aiError && isHost && (
+      {ratingMode === 'ai' && !aiLoading && !aiAnalysis && isHost && (
         <motion.div
           initial={{ opacity: 0, y: -6 }}
           animate={{ opacity: 1, y: 0 }}

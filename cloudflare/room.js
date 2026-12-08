@@ -7,7 +7,6 @@ import { calculateCustomTeamState } from '../src/data/retentions.js';
 import { buildMega2025InitialTeams } from '../src/data/mega2025Players.js';
 import { getTeamsForMode, pickRandomBotName } from '../src/data/teams.js';
 import { MATCHMAKING_COUNTDOWN_MS, getNextMatchmakingHost } from '../src/lib/matchmaking.js';
-import { validateTradeOffer, applyTradeToTeams, evaluateBotTradeOffer } from '../src/lib/tradeEngine.js';
 import { formatPurse } from '../src/lib/auctionDisplay.js';
 
 const modes = new Map(Object.entries({
@@ -66,7 +65,7 @@ export function createRoom(id, uid, a, now) {
     squadLimit, overseasLimit, settings: { budget, bidTimer: 10, autoFillBots: false,
       ...(a.auctionType === 'mini' && { miniRoster: '2027-12-03' }) }, createdAt: now,
     playerOrder: generatePlayerOrder(a.auctionType), currentIndex: 0, currentAuction: { status: 'waiting' },
-    players: [], bannedPlayers: [], roomTeams: [], messages: [], tradeOffers: [], cooldown: {}, botAt: null };
+    players: [], bannedPlayers: [], roomTeams: [], messages: [], cooldown: {}, botAt: null };
   if (r.isMatchmaking) r.matchmakingEndsAt = now + MATCHMAKING_COUNTDOWN_MS;
   seat(r, uid, a.name, a.team || '', false, a.customRetainedIds);
   return r;
@@ -109,7 +108,7 @@ function finalize(r, now) {
   if (sold) {
     const index = r.roomTeams.findIndex(t => t.userId === live.highBidderId);
     const team = transactTeamSale(r.roomTeams[index], { roomId: r.id, playerId: player.id, bid: live.currentBid,
-      winnerId: live.highBidderId, winnerTeamId: live.highBidderTeamId, initialBudget: r.settings.budget });
+      winnerId: live.highBidderId, winnerTeamId: live.highBidderTeamId, initialBudget: r.settings.budget, auctionType: r.auctionType });
     r.roomTeams[index] = team;
     Object.assign(r.players.find(p => p.id === live.highBidderId), { spent: team.spent, squadCount: team.squad.length });
     log(r, now, player.name + ' SOLD to ' + live.highBidderName + ' for ' + formatPurse(live.currentBid, r.auctionType),
@@ -213,7 +212,6 @@ export function command(r, uid, a, now) {
     log(r, now, a.text, { userId: uid, userName: member.name, type: a.kind });
     return 'CHAT_MESSAGE';
   }
-  if (a.type === 'trade' || a.type === 'answerTrade') return trade(r, uid, a, now);
   if (a.type === 'bid') return bid(r, uid, a, now);
   if (a.type === 'pass') {
     requireRule(r.status === 'active' && member.team && live.playerId === a.expectedPlayerId && live.status === a.expectedStatus, 'Lot has changed.');
@@ -287,38 +285,4 @@ export function command(r, uid, a, now) {
     log(r, now, 'Auction RESUMED by Admin');
   } else throw new Error('Unknown room command.');
   return 'AUCTION_STATUS';
-}
-
-
-function trade(r, uid, a, now) {
-  requireRule(r.status === 'waiting' && r.auctionType === 'mini', 'The trade window is closed.');
-  let offer;
-  if (a.type === 'trade') {
-    const to = r.roomTeams.find(t => t.teamId === a.toTeamId);
-    requireRule(to && Array.isArray(a.offerPlayerIds) && Array.isArray(a.requestPlayerIds), 'Invalid trade.');
-    requireRule(!r.tradeOffers.some(o => o.from === uid && o.to === to.userId && o.status === 'pending'), 'A trade is already pending.');
-    offer = { id: crypto.randomUUID(), from: uid, to: to.userId, offerPlayerIds: a.offerPlayerIds, requestPlayerIds: a.requestPlayerIds, status: 'pending', timestamp: now };
-  } else {
-    offer = r.tradeOffers.find(o => o.id === a.id && o.status === 'pending');
-    requireRule(offer && offer.to === uid, 'This trade is no longer available.');
-    if (a.accept !== true) {
-      offer.status = 'declined';
-      return 'TRADE_UPDATE';
-    }
-  }
-  const fromTeam = r.roomTeams.find(t => t.userId === offer.from);
-  const toTeam = r.roomTeams.find(t => t.userId === offer.to);
-  const terms = validateTradeOffer({ ...r, ...offer, fromTeam, toTeam });
-  requireRule(terms.valid, terms.error);
-  if (a.type === 'trade') {
-    r.tradeOffers.push(offer);
-    if (!toTeam.userId.startsWith('bot_')) return 'TRADE_UPDATE';
-    if (!evaluateBotTradeOffer({ ...terms, botTeam: toTeam, squadLimit: r.squadLimit, initialBudget: r.settings.budget }).accepted) {
-      offer.status = 'declined';
-      return 'TRADE_UPDATE';
-    }
-  }
-  r.roomTeams = applyTradeToTeams(r.roomTeams, { ...terms, fromTeamId: fromTeam.teamId, toTeamId: toTeam.teamId, auctionType: r.auctionType });
-  offer.status = 'accepted';
-  return 'TRADE_UPDATE';
 }
