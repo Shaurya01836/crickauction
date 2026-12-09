@@ -82,7 +82,7 @@ export default function AuctionStats() {
         <div className="relative overflow-hidden rounded-[1.75rem] border border-white/10 bg-[#0c0d10] p-4 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.85)] sm:rounded-[2.2rem] sm:p-7">
           <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-white/[0.025] blur-3xl" />
           <h1 className="relative font-pixel text-[clamp(1.15rem,3.1vw,1.95rem)] uppercase tracking-tight text-white drop-shadow-[0_2px_12px_rgba(255,255,255,0.08)]">Auction Stats</h1>
-          <p className="mt-2 text-sm text-slate-400">Human managers in completed cloud auctions started in the last 7 days.</p>
+          <p className="mt-2 text-sm text-slate-400">What fans bought in the last 7 days of cloud auctions.</p>
           {snapshot?.updatedAt && (
             <p className="mt-1 text-xs text-slate-400">
               Last data change <time dateTime={new Date(snapshot.updatedAt).toISOString()}>{new Date(snapshot.updatedAt).toLocaleString()}</time>
@@ -92,7 +92,7 @@ export default function AuctionStats() {
 
         {status === 'loading' && (
           <div role="status" aria-label="Loading auction stats" className="space-y-4 sm:space-y-6 animate-pulse">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
+            <div className="grid grid-cols-3 gap-1.5 sm:gap-3">
               {[0, 1, 2].map((i) => (
                 <div key={i} className="h-24 rounded-2xl border border-white/10 bg-[#0c0d10]" />
               ))}
@@ -111,16 +111,16 @@ export default function AuctionStats() {
         {status === 'ready' && !totals?.auctions && <p>No auction stats are available for this window yet.</p>}
         {totals?.auctions > 0 && (
           <>
-            <dl className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
+            <dl className="grid grid-cols-3 gap-1.5 sm:gap-3">
               {[
                 ['Auctions', totals.auctions, BarChart3], ['Managers', totals.managers, Users], ['Players bought', totals.purchases, Gavel],
               ].map(([label, value, Icon]) => (
-                <div key={label} className="flex items-center justify-between rounded-2xl border border-white/10 bg-[#0c0d10] p-4 sm:p-5">
+                <div key={label} className="flex min-w-0 items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#0c0d10] p-2 sm:rounded-2xl sm:p-5">
                   <div>
                     <dt className="font-pixel text-[9px] uppercase tracking-wider text-slate-400">{label}</dt>
-                    <dd className="mt-1.5 text-2xl font-black tabular-nums text-white">{number.format(value)}</dd>
+                    <dd className="mt-1.5 text-lg font-black tabular-nums sm:text-2xl text-white">{number.format(value)}</dd>
                   </div>
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-slate-300">
+                  <div className="hidden h-10 w-10 shrink-0 items-center justify-center sm:flex rounded-xl border border-white/10 bg-white/[0.04] text-slate-300">
                     <Icon size={18} aria-hidden="true" />
                   </div>
                 </div>
@@ -128,8 +128,8 @@ export default function AuctionStats() {
             </dl>
             {mode && (
               <section className="space-y-4 rounded-[1.75rem] border border-white/10 bg-[#0c0d10] p-4 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.85)] sm:rounded-[2.2rem] sm:p-7">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
+                <div className="flex min-w-0 flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+                  <div className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:flex-wrap lg:overflow-visible lg:pb-0">
                     {modes.map((item) => {
                       const active = item.id === mode.id;
                       return (
@@ -152,7 +152,7 @@ export default function AuctionStats() {
                     <button
                       type="button"
                       onClick={() => setFranchiseMenuOpen((o) => !o)}
-                      className={`${fieldStyle} flex min-w-[170px] items-center justify-between gap-2 cursor-pointer touch-manipulation`}
+                      className={`${fieldStyle} flex w-full items-center lg:min-w-[170px] justify-between gap-2 cursor-pointer touch-manipulation`}
                     >
                       <span className="truncate">
                         {selectedFranchise ? `${selectedFranchise} · ${number.format(franchise?.picks || 0)} picks` : 'All franchises'}
@@ -160,7 +160,7 @@ export default function AuctionStats() {
                       <ChevronRight size={14} className={`text-slate-400 transition-transform ${franchiseMenuOpen ? 'rotate-90' : ''}`} />
                     </button>
                     {franchiseMenuOpen && (
-                      <div className="absolute right-0 z-30 mt-1.5 max-h-60 w-56 overflow-y-auto rounded-xl border border-white/15 bg-[#0e1015] p-1 shadow-2xl">
+                      <div className="absolute right-0 z-30 mt-1.5 max-h-60 w-full min-w-44 overflow-y-auto rounded-xl border border-white/15 bg-[#0e1015] p-1 shadow-2xl">
                         <button
                           type="button"
                           onClick={() => { setSelectedFranchise(''); setFranchiseMenuOpen(false); }}
@@ -186,53 +186,45 @@ export default function AuctionStats() {
                   {formatPurse(mode.spend, mode.id)} spent on buys in this mode · {formatPurse(mode.averageSpend, mode.id)} per squad
                 </p>
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
-                  <h2 className="font-pixel text-sm uppercase tracking-wider">Top 10 Most Bought</h2>
-                  <div role="group" aria-label="Sort the top ten players" className="flex flex-wrap gap-1 rounded-xl border border-white/10 bg-white/[0.04] p-1">
+                  <div>
+                    <h2 className="flex items-center gap-2 font-pixel text-sm uppercase tracking-wider">
+                      <span aria-hidden="true" className="h-2 w-2 rounded-full bg-lime-300/80" />
+                      Top Player Buys
+                    </h2>
+                    <p className="mt-1.5 text-xs text-slate-400">{modeNames[mode.id] || mode.id} &middot; {franchise?.name || franchise?.id || 'All franchises'}</p>
+                  </div>
+                  <div role="group" aria-label="Rank players by" className="inline-flex max-w-full items-center gap-0.5 rounded-lg border border-white/10 bg-black/20 p-0.5">
                     {rankings.map(({ id, label }) => (
-                      <button key={id} type="button" aria-pressed={rankBy === id} onClick={() => setRankBy(id)} className="min-h-9 rounded-lg px-2.5 text-[10px] font-bold text-slate-300 transition-colors hover:text-white aria-pressed:bg-white aria-pressed:text-black cursor-pointer touch-manipulation">
+                      <button key={id} type="button" aria-pressed={rankBy === id} onClick={() => setRankBy(id)} className="min-h-9 cursor-pointer touch-manipulation rounded-md px-2 text-[11px] font-medium text-slate-400 transition-colors hover:text-white aria-pressed:bg-lime-300/10 aria-pressed:text-lime-200 sm:min-h-8">
                         {label}
                       </button>
                     ))}
                   </div>
                 </div>
                 {players.length === 0 ? <p className="text-sm text-slate-400">No recorded purchases for this selection.</p> : (
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:gap-4">
+                  <ol className="divide-y divide-white/10 border-y border-white/10">
                     {players.map((player, index) => (
-                      <div
-                        key={player.id}
-                        className="relative flex items-center gap-3 lg:gap-4 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] p-3 lg:p-4"
-                      >
-                        <div
-                          aria-hidden="true"
-                          className="absolute bottom-0 left-0 h-0.5 bg-white/30"
-                          style={{ width: `${(player[rankBy] / players[0][rankBy]) * 100}%` }}
-                        />
-                        <div className="relative h-16 w-16 lg:h-20 lg:w-20 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-black/50">
-                          <PlayerPortrait player={player} className="h-full w-full object-cover object-top" />
-                          <span className="absolute left-1 top-1 rounded bg-black/75 px-1.5 py-0.5 text-[9px] font-black tabular-nums text-white">
-                            #{index + 1}
-                          </span>
+                      <li key={player.id} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1.5 py-3 sm:grid-cols-[auto_minmax(0,1fr)_minmax(15rem,45%)]">
+                        <div className="row-span-2 flex items-center gap-2 sm:row-span-1">
+                          <span className={`w-4 text-center text-xs tabular-nums ${index === 0 ? 'font-bold text-lime-200' : 'text-slate-400'}`}>{index + 1}</span>
+                          <PlayerPortrait player={player} className="h-12 w-12 rounded-lg bg-white/5 object-cover object-top" />
                         </div>
-                        <div className="min-w-0 flex-1">
-                          <h3 className="truncate text-sm lg:text-base font-bold text-white">{player.name}</h3>
-                          <dl className="mt-2 lg:mt-2.5 grid grid-cols-3 gap-1.5 lg:gap-2 text-[11px] lg:text-xs tabular-nums">
-                            <div className="rounded-lg border border-white/[0.06] bg-white/[0.03] px-2 py-1.5">
-                              <dt className="text-[9px] uppercase tracking-wider text-slate-400">Buys</dt>
-                              <dd className="font-bold text-white">{number.format(player.count)}</dd>
+                        <h3 className="min-w-0 break-words text-sm font-semibold sm:text-base">{player.name}</h3>
+                        <dl className="col-start-2 grid grid-cols-3 gap-2 sm:col-start-3">
+                          {[
+                            ['count', 'Buys', number.format(player.count)],
+                            ['average', 'Avg. price', formatPurse(player.average, mode.id)],
+                            ['highest', 'Top price', formatPurse(player.highest, mode.id)],
+                          ].map(([id, label, value]) => (
+                            <div key={id} className="flex min-w-0 flex-col-reverse gap-0.5">
+                              <dt className="text-[10px] leading-tight text-slate-400">{label}</dt>
+                              <dd className={rankBy === id ? 'break-words text-xs font-bold leading-tight tabular-nums text-lime-200 sm:text-sm' : 'break-words text-xs font-medium leading-tight tabular-nums text-slate-300 sm:text-sm'}>{value}</dd>
                             </div>
-                            <div className="rounded-lg border border-white/[0.06] bg-white/[0.03] px-2 py-1.5">
-                              <dt className="text-[9px] uppercase tracking-wider text-slate-400">Avg</dt>
-                              <dd className="font-bold text-slate-200">{formatPurse(player.average, mode.id)}</dd>
-                            </div>
-                            <div className="rounded-lg border border-white/[0.06] bg-white/[0.03] px-2 py-1.5">
-                              <dt className="text-[9px] uppercase tracking-wider text-slate-400">High</dt>
-                              <dd className="font-bold text-slate-200">{formatPurse(player.highest, mode.id)}</dd>
-                            </div>
-                          </dl>
-                        </div>
-                      </div>
+                          ))}
+                        </dl>
+                      </li>
                     ))}
-                  </div>
+                  </ol>
                 )}
               </section>
             )}

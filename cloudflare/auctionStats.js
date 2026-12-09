@@ -1,6 +1,5 @@
 import { auctionPlayerById } from '../src/lib/auctionRules.js';
 
-export const AUCTION_STATS_CRON = '0 */6 * * *';
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const AUCTIONS_PER_PAGE = 100;
 

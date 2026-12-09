@@ -1,5 +1,5 @@
 import { selectMatchmakingRoom } from '../src/lib/matchmaking.js';
-import { AUCTION_STATS_CRON, rebuildAuctionStats } from './auctionStats.js';
+import { rebuildAuctionStats } from './auctionStats.js';
 export { AuctionRoomDO } from './AuctionRoomDO.js';
 import { routeRoom } from './roomRoute.js';
 import { verifyFirebaseClaims, verifyRoomToken } from './roomAuth.js';
@@ -740,10 +740,8 @@ Respond ONLY with valid JSON in this exact structure without markdown:
 
   // --- Cloudflare Cron Scheduled Trigger (Every day at 05:00 IST / 23:30 UTC) ---
   async scheduled(event, env, ctx) {
-    if (event.cron === AUCTION_STATS_CRON) {
-      ctx.waitUntil(rebuildAuctionStats(env.DB, event.scheduledTime));
-    } else {
-      ctx.waitUntil(reconcileDailyStats(env));
-    }
+    if (event.cron !== '30 23 * * *') return;
+    ctx.waitUntil(reconcileDailyStats(env));
+    ctx.waitUntil(rebuildAuctionStats(env.DB, event.scheduledTime));
   },
 };

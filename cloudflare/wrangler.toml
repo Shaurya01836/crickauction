@@ -15,7 +15,7 @@ database_id = "4ca10b3a-3ca8-46dd-937d-bc9a13b39ac1"
 
 # Automated Quiet-Window Reset (23:30 UTC = 05:00:00 IST every day)
 [triggers]
-crons = ["30 23 * * *", "0 */6 * * *"]
+crons = ["30 23 * * *"]
 
 
 
