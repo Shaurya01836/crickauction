@@ -6,6 +6,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { AuctionRoomDO } from '../cloudflare/AuctionRoomDO.js';
 import { getPlayerByOrderIndex } from '../src/lib/auctionRules.js';
 import { isOverseasPlayer } from '../src/lib/auctionDisplay.js';
+import { auctionReactions, reactionCooldownMs } from '../src/lib/auctionReactions.js';
 
 function fixture() {
   const sqlite = new DatabaseSync(':memory:');
@@ -52,6 +53,29 @@ async function lobby(isPublic = false) {
   assert.equal((await f.http('guest',{type:'join',name:'Guest',team:'CSK'})).status,200);
   return f;
 }
+test('arena reactions broadcast once without writing room state or touching the alarm', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: 10000 });
+  const f = await lobby();
+  const reaction = { type: 'reaction', emoji: Object.keys(auctionReactions)[0] };
+  assert.match(await f.send(f.host, reaction), /Only active/);
+  await f.send(f.host, { type: 'start' });
+  f.restore();
+  const spectator = f.socket('spectator');
+  const writes = f.stateWrites();
+  const deadline = f.ctx.deadline;
+  assert.match(await f.send(spectator, reaction), /Only active/);
+  assert.match(await f.send(f.host, { ...reaction, emoji: 'toString' }), /Invalid reaction/);
+  assert.equal(await f.send(f.host, reaction), undefined);
+  assert.match(await f.send(f.host, reaction), /Wait before/);
+  for (const ws of [f.host, f.guest, spectator]) {
+    assert.deepEqual(ws.events.filter(e => e.type === 'ROOM_REACTION'), [{ type: 'ROOM_REACTION', emoji: reaction.emoji }]);
+  }
+  t.mock.timers.tick(reactionCooldownMs);
+  assert.equal(await f.send(f.host, reaction), undefined);
+  assert.equal(f.stateWrites(), writes);
+  assert.equal(f.ctx.deadline, deadline);
+});
+
 test('AI generation is restricted to the completed room host and locks survive a restart', async t => {
   t.mock.timers.enable({ apis: ['Date'], now: 10000 });
   const f = await lobby();

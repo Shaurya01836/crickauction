@@ -8,6 +8,7 @@ import { useAuction } from '../contexts/AuctionContext';
 import { useAuth } from '../contexts/AuthContext';
 import { IPL_PLAYERS } from '../data/players';
 import { computeExtendedTimerEndsAt } from '../lib/auctionTransactions';
+import { auctionReactions } from '../lib/auctionReactions';
 import {
    History,
    AlertCircle,
@@ -32,7 +33,7 @@ import {
    SkipForward,
    Loader2
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 
 import { TEAMS, getTeamsForMode, findTeamById } from '../data/teams';
 import TextChat from '../components/TextChat';
@@ -1944,6 +1945,9 @@ const AuctionRoom = () => {
                                              );
                                           })()}
 
+                                          {!isSoloVsBots && currentAuction?.status === 'active' && (
+                                             <ArenaReaction key={id} roomId={id} />
+                                          )}
                                           <div className="flex gap-2 sm:gap-3 md:gap-3">
                                              {/* Pass / Next Lot Button (Every Human Manager during bidding; Host during celebration) */}
                                              {!spectateMode && (displayAuctionState?.status === 'bidding' || isAdmin) && (
@@ -2172,7 +2176,7 @@ const AuctionRoom = () => {
                            exit={{ opacity: 0, y: -10 }}
                            className="flex-1 flex flex-col min-h-0 h-full w-full overflow-hidden"
                         >
-                           <TextChat roomId={id} />
+                           <TextChat roomId={id} canReact={!spectateMode && Boolean(team) && currentAuction?.status === 'active'} />
                         </motion.div>
                      ) : null}
                   </AnimatePresence>
@@ -2509,7 +2513,7 @@ const AuctionRoom = () => {
                      </div>
                      <div className="space-y-3 overflow-y-auto pr-1 custom-scrollbar max-h-[calc(90vh-100px)] touch-pan-y">
                         {(currentAuction.players || []).map((player) => (
-                           <div key={player.id} className="bg-white/[0.02] border border-white/10 p-4 rounded-2xl flex items-center justify-between group">
+                           <div key={player.id} className="bg-white/[0.02] border border-white/10 p-3 sm:p-4 rounded-2xl flex items-center justify-between gap-2">
                               <div className="flex items-center gap-4">
                                  <div className={`w-12 h-12 rounded-2xl bg-white/5 border border-white/10 p-1.5 flex items-center justify-center`}>
                                     <img src={findTeamById(player.team)?.logo} alt="Player Team Logo" className="w-full h-full object-contain" />
@@ -2517,7 +2521,7 @@ const AuctionRoom = () => {
                                  <div><h5 className="text-sm font-black uppercase flex items-center gap-2">{player.name}{player.isHost && <span className="px-1.5 py-0.5 bg-white/10 text-slate-300 border border-white/10 font-pixel text-[8px] rounded-md">HOST</span>}</h5><p className="text-[10px] font-bold text-gray-500 uppercase">{findTeamById(player.team)?.name || player.team || player.teamName}</p></div>
                               </div>
                               {!player.isHost && (
-                                 <button onClick={async () => { if (window.confirm(`Are you sure you want to kick ${player.name}?`)) { try { await kickPlayer(id, player); } catch { setError('Failed to remove that manager. Please try again.'); setTimeout(() => setError(''), 3000); } } }} className="px-4 py-2 bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white rounded-xl text-[10px] font-black uppercase tracking-widest transition-all opacity-0 group-hover:opacity-100 cursor-pointer">Kick Player</button>
+                                 <button onClick={async () => { if (window.confirm(`Are you sure you want to kick ${player.name}?`)) { try { await kickPlayer(id, player); } catch { setError('Failed to remove that manager. Please try again.'); setTimeout(() => setError(''), 3000); } } }} className="min-h-11 shrink-0 px-2.5 sm:px-4 bg-red-500/10 hover:bg-red-500 text-red-400 hover:text-white rounded-xl text-[10px] font-black uppercase tracking-wide transition-colors cursor-pointer">Kick Player</button>
                               )}
                            </div>
                         ))}
@@ -2682,5 +2686,39 @@ const ActivityResultCard = ({ msg, player, mode }) => {
       </div>
    );
 };
+
+function ArenaReaction({ roomId }) {
+   const { roomReaction } = useAuction();
+   const reduceMotion = useReducedMotion();
+   const [expired, setExpired] = useState(null);
+   const reaction = roomReaction?.roomId === roomId ? roomReaction : null;
+   const visible = reaction && reaction !== expired && reaction.expiresAt > Date.now();
+
+   useEffect(() => {
+      if (!reaction) return;
+      const timer = setTimeout(() => setExpired(reaction), Math.max(0, reaction.expiresAt - Date.now()));
+      return () => clearTimeout(timer);
+   }, [reaction]);
+
+   return (
+      <>
+         <span role="status" className="sr-only">
+            {visible ? auctionReactions[reaction.emoji] : null}
+         </span>
+         {visible && (
+            <motion.span
+               key={`${reaction.expiresAt}-${reaction.emoji}`}
+               aria-hidden="true"
+               className="pointer-events-none absolute bottom-full right-3 z-10 text-3xl leading-none drop-shadow-lg sm:text-4xl"
+               initial={reduceMotion ? false : { opacity: 0, y: 4, scale: 0.55 }}
+               animate={reduceMotion ? { opacity: 1 } : { opacity: [0, 1, 1, 0], y: [4, -8, -24, -46], scale: [0.55, 1.15, 1, 0.9] }}
+               transition={reduceMotion ? { duration: 0 } : { duration: 1.9, times: [0, 0.15, 0.65, 1], ease: 'easeOut' }}
+            >
+               {reaction.emoji}
+            </motion.span>
+         )}
+      </>
+   );
+}
 
 export default AuctionRoom;

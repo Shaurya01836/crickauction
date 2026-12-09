@@ -32,6 +32,7 @@ export const AuctionProvider = ({ children }) => {
   const localSoloLockReleaseRef = React.useRef(null);
   const localSoloStealFnRef = React.useRef(null);
   const socket = React.useRef(null);
+  const [roomReaction, setRoomReaction] = React.useState(null);
   const getSyncedTime = useCallback(() => socket.current?.now() ?? Date.now(), []);
   const updateLocalSoloState = useCallback((action) => {
     if (soloStateManagerRef.current) {
@@ -228,11 +229,12 @@ export const AuctionProvider = ({ children }) => {
         if (reason?.includes('Kicked')) setCurrentAuction(prev => ({ ...prev, id, bannedPlayers: [uid] }));
         else setCurrentAuction(null);
       } else reportConnectionTrouble();
-    }, onSnapshot);
+    }, onSnapshot, emoji => setRoomReaction({ roomId: id, emoji, expiresAt: Date.now() + 2000 }));
     socket.current = connection;
     return () => {
       connection.close();
       socket.current = null;
+      setRoomReaction(null);
       setCurrentAuction(null);
       setRoomTeams([]);
       setTeam(null);
@@ -297,6 +299,8 @@ export const AuctionProvider = ({ children }) => {
     resumeAuction,
     endAuction,
     sendMessage,
+    roomReaction,
+    sendReaction: (id, emoji) => send(id, { type: 'reaction', emoji }),
     messages,
     addBotTeam,
     removeBotTeam,

@@ -34,7 +34,7 @@ export function joinOnFirstSnapshot(uid, join) {
     if (!room.players.some(player => player.id === uid) && !room.bannedPlayers.includes(uid)) join();
   };
 }
-export function openRoom(id, onState, onClose, onSnapshot) {
+export function openRoom(id, onState, onClose, onSnapshot, onReaction) {
   const url = roomUrl(id, true);
   let ws, timer, room, closed = false, tries = 0, offset = 0;
   const pending = new Map();
@@ -60,6 +60,8 @@ export function openRoom(id, onState, onClose, onSnapshot) {
           pending.delete(msg.requestId);
           if (msg.error) p?.reject(new Error(msg.error));
           else p?.resolve();
+        } else if (msg.type === 'ROOM_REACTION') {
+          onReaction?.(msg.emoji);
         } else if (msg.type === 'ROOM_SNAPSHOT') {
           tries = 0;
           offset = msg.serverNow - (Date.now() + start) / 2;

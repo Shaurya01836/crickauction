@@ -2,13 +2,14 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useAuction } from '../contexts/AuctionContext';
 import { useAuth } from '../contexts/AuthContext';
 import { Send, MessageSquare, ChevronUp, ChevronDown, Image as ImageIcon } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
+import { auctionReactions, reactionCooldownMs } from '../lib/auctionReactions';
 import { shouldStickToBottom } from '../lib/auctionDisplay';
 
 
 const GIPHY_API_KEY = import.meta.env.VITE_GIPHY_API_KEY;
 
-const TextChat = ({ roomId, isCollapsed, onToggleCollapse }) => {
+const TextChat = ({ roomId, isCollapsed, onToggleCollapse, canReact }) => {
    const { messages, sendMessage } = useAuction();
    const { user } = useAuth();
    const [text, setText] = useState('');
@@ -94,6 +95,11 @@ const TextChat = ({ roomId, isCollapsed, onToggleCollapse }) => {
             : `https://api.giphy.com/v1/gifs/trending?api_key=${GIPHY_API_KEY}&limit=16&rating=g`;
 
          const res = await fetch(url);
+         if (res.status === 429) {
+            setSearchedGifs([]);
+            setGifError('GIF searches have reached the hourly limit. Try again later. Text chat still works.');
+            return;
+         }
          if (!res.ok) {
             throw new Error(`Giphy request failed with status ${res.status}`);
          }
@@ -200,6 +206,8 @@ const TextChat = ({ roomId, isCollapsed, onToggleCollapse }) => {
                   )}
                </div>
 
+               {canReact && <QuickReactions roomId={roomId} />}
+
                {/* Message Input Box */}
                {chatError && (
                   <p role="alert" className="px-3 pt-2 text-[9px] compact:text-[8px] font-bold text-red-400">{chatError}</p>
@@ -268,9 +276,11 @@ const TextChat = ({ roomId, isCollapsed, onToggleCollapse }) => {
                            <div className="col-span-4 flex items-center justify-center py-8 opacity-50">
                               <span className="text-[9px] font-black text-white uppercase tracking-widest animate-pulse">Searching Giphy...</span>
                            </div>
+                        ) : gifError ? (
+                           <p role="status" className="col-span-4 self-center px-2 py-3 text-center text-xs text-slate-200">{gifError}</p>
                         ) : searchedGifs.length === 0 ? (
                            <div className="col-span-4 flex items-center justify-center py-8 opacity-50">
-                              <span className="text-[9px] font-black text-white uppercase tracking-widest">{gifError || 'No GIFs Found'}</span>
+                              <span className="text-[9px] font-black text-white uppercase tracking-widest">No GIFs Found</span>
                            </div>
                         ) : (
                            searchedGifs.map((gif) => (
@@ -308,3 +318,41 @@ const TextChat = ({ roomId, isCollapsed, onToggleCollapse }) => {
 };
 
 export default TextChat;
+
+function QuickReactions({ roomId }) {
+   const { sendReaction } = useAuction();
+   const reduceMotion = useReducedMotion();
+   const [cooldown, setCooldown] = useState(null);
+   const [sendFailed, setSendFailed] = useState(false);
+
+   useEffect(() => {
+      if (!cooldown) return;
+      const timer = setTimeout(() => setCooldown(null), reactionCooldownMs);
+      return () => clearTimeout(timer);
+   }, [cooldown]);
+
+   return (
+      <div className="flex shrink-0 items-center gap-2 border-t border-white/5 px-3 py-1.5">
+         <div role="group" aria-label="Quick reactions" className="flex items-center gap-1">
+            {Object.entries(auctionReactions).map(([emoji, label]) => (
+               <button key={emoji} type="button" aria-label={label} disabled={Boolean(cooldown)}
+                  className={`relative grid h-9 w-9 place-items-center overflow-hidden rounded-lg border text-base transition-[background-color,transform] motion-safe:active:scale-90 ${cooldown === emoji && !sendFailed ? 'border-slate-300/50 bg-slate-400/20' : 'border-white/10 bg-white/5 enabled:hover:bg-white/10 disabled:opacity-50'}`}
+                  onClick={() => {
+                     setCooldown(emoji);
+                     setSendFailed(false);
+                     void sendReaction(roomId, emoji).catch(() => setSendFailed(true));
+                  }}>
+                  {emoji}
+                  {cooldown === emoji && !sendFailed && (
+                     <motion.span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-0.5 origin-left bg-slate-300"
+                        initial={reduceMotion ? false : { scaleX: 1 }}
+                        animate={{ scaleX: reduceMotion ? 1 : 0 }}
+                        transition={{ duration: reduceMotion ? 0 : reactionCooldownMs / 1000, ease: 'linear' }} />
+                  )}
+               </button>
+            ))}
+         </div>
+         {cooldown && sendFailed && <span role="status" className="text-xs text-slate-400">Reaction unavailable</span>}
+      </div>
+   );
+}

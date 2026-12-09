@@ -1,4 +1,5 @@
 import { teamHistoryStatements } from './teamHistory.js';
+import { auctionReactions, reactionCooldownMs } from '../src/lib/auctionReactions.js';
 import { createRoom, presence, command, alarmRoom, nextDeadline, scheduleBot } from './room.js';
 
 function changes(before, after, path, ops) {
@@ -171,6 +172,22 @@ export class AuctionRoomDO {
       const uid = ws.deserializeAttachment().uid;
       if (before.bannedPlayers.includes(uid)) return ws.close(4003, 'Kicked from room');
       if (a.type === 'resync') return this.snapshot(ws, before);
+      if (a.type === 'reaction') {
+        if (before.status !== 'active' || !before.players.some(p => p.id === uid && p.team && !p.isBot)) {
+          throw new Error('Only active room managers can react.');
+        }
+        if (typeof a.emoji !== 'string' || !Object.hasOwn(auctionReactions, a.emoji)) throw new Error('Invalid reaction.');
+        const now = Date.now();
+        const cooldowns = this.reactionCooldowns ??= new Map();
+        if ((cooldowns.get(uid) ?? -Infinity) > now) throw new Error('Wait before reacting again.');
+        cooldowns.set(uid, now + reactionCooldownMs);
+        const message = JSON.stringify({ type: 'ROOM_REACTION', emoji: a.emoji });
+        for (const peer of this.ctx.getWebSockets()) {
+          if (peer.readyState !== 1 || before.bannedPlayers.includes(peer.deserializeAttachment()?.uid)) continue;
+          try { peer.send(message); } catch { /* A peer may have disconnected. */ }
+        }
+        return ws.send(JSON.stringify({ type: 'ACK', requestId }));
+      }
       const r = structuredClone(before);
       const type = command(r, uid, a, Date.now());
       if (type) await this.save(before, r, type);
