@@ -21,6 +21,9 @@ const TermsConditions = lazy(() => import('./pages/TermsConditions'))
 const PhotoCredits    = lazy(() => import('./pages/PhotoCredits'))
 const AdminPanel      = lazy(() => import('./pages/AdminPanel'))
 const Profile         = lazy(() => import('./pages/Profile'))
+const MiniGamesLanding = lazy(() => import('./features/mini-games/shared/pages/MiniGamesLandingPage'))
+const CricketGridPage  = lazy(() => import('./features/mini-games/cricket-grid/pages/CricketGridPage'))
+const HigherOrLowerPage = lazy(() => import('./features/mini-games/higher-or-lower/pages/HigherOrLowerPage'))
 const promoModules    = import.meta.env.DEV ? import.meta.glob('./pages/PromoGenerator.jsx') : {}
 const PromoGenerator  = promoModules['./pages/PromoGenerator.jsx'] ? lazy(promoModules['./pages/PromoGenerator.jsx']) : null
 const NotFound        = lazy(() => import('./pages/NotFound'))
@@ -55,6 +58,9 @@ function App() {
                   {/* LandingPage is eagerly loaded — it IS the first paint */}
                   <Route path="/" element={<LandingPage />} />
                   <Route path="/stats" element={<Suspense fallback={<PageFallback />}><AuctionStats /></Suspense>} />
+                  <Route path="/mini-games" element={<Suspense fallback={<PageFallback />}><MiniGamesLanding /></Suspense>} />
+                  <Route path="/mini-games/cricket-grid" element={<Suspense fallback={<PageFallback />}><CricketGridPage /></Suspense>} />
+                  <Route path="/mini-games/higher-or-lower" element={<Suspense fallback={<PageFallback />}><HigherOrLowerPage /></Suspense>} />
 
                   {/* All other routes are code-split into separate chunks */}
                   <Route path="/admin" element={

@@ -56,6 +56,7 @@ import {
   Cloud,
   Shield,
   ArrowLeftRight,
+  ArrowRight,
 } from "lucide-react";
 import { calculateCustomTeamState } from "../data/retentions";
 import { applyTradeToTeams } from "../lib/tradeEngine";
@@ -1233,6 +1234,49 @@ const LandingPage = () => {
                           })}
                         </div>
                       </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* 2b. Solo Mini Games Strip */}
+                <div>
+                  <div className="flex items-center justify-between mb-1.5 ml-0.5">
+                    <h2 className="text-[10px] sm:text-[11px] font-black uppercase text-gray-400 tracking-wider">
+                      Mini Games
+                    </h2>
+                    <Link
+                      to="/mini-games"
+                      className="text-[9px] font-bold uppercase tracking-wider text-slate-400 hover:text-white transition-colors"
+                    >
+                      All Games →
+                    </Link>
+                  </div>
+                  <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
+                    {[
+                      { to: "/mini-games/cricket-grid", title: "Cricket Grid", meta: "3×3 Puzzle", tag: "Unlimited" },
+                      { to: "/mini-games/higher-or-lower", title: "Higher or Lower", meta: "IPL Stats", tag: "Unlimited" },
+                    ].map((g) => (
+                      <Link
+                        key={g.to}
+                        to={g.to}
+                        className="relative overflow-hidden group/mode rounded-xl p-2 sm:p-2.5 transition-all duration-200 text-left bg-white/[0.02] border border-white/5 hover:bg-white/[0.06] hover:border-white/15 active:scale-[0.98] touch-manipulation"
+                      >
+                        <div className="flex items-center justify-between gap-1.5 mb-1">
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <span className="text-[9.5px] sm:text-[10px] xl:text-[11px] font-black uppercase tracking-tight text-gray-200 group-hover/mode:text-white truncate">
+                              {g.title}
+                            </span>
+                            <span className="text-[6.5px] font-pixel uppercase tracking-widest px-1.5 py-0.5 rounded-full shrink-0 border bg-emerald-500/10 text-emerald-300 border-emerald-500/25">
+                              NEW
+                            </span>
+                          </div>
+                          <ArrowRight size={11} className="text-gray-500 group-hover/mode:text-white shrink-0" />
+                        </div>
+                        <div className="flex items-center justify-between text-[7.5px] sm:text-[8px] font-bold text-gray-400 uppercase tracking-tight">
+                          <span>{g.meta}</span>
+                          <span className="text-gray-500">{g.tag}</span>
+                        </div>
+                      </Link>
                     ))}
                   </div>
                 </div>

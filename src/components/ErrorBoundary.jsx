@@ -65,9 +65,9 @@ class ErrorBoundary extends React.Component {
               </button>
             </div>
 
-            {import.meta.env.DEV && this.state.error && (
+            {this.state.error && (
               <div className="mt-8 text-left border-t border-white/10 pt-6">
-                <details className="group">
+                <details open className="group">
                   <summary className="text-[11px] font-mono text-slate-500 uppercase tracking-wider cursor-pointer hover:text-slate-300 transition-colors list-none flex items-center gap-2 select-none">
                     <span className="w-1.5 h-1.5 rounded-full bg-slate-500 group-open:bg-white" />
                     Technical details
