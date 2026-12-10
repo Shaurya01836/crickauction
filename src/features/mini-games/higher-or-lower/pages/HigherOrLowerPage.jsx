@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Clock, Flame, RotateCcw, Trophy } from 'lucide-react';
 import PageBackground from '../../../../components/PageBackground.jsx';
-import { AuctionMobileBannerAd, AuctionRoomAd, AuctionSidebarActivityAd, DEFAULT_AUCTION_ROOM_SLOT, DEFAULT_SIDEBAR_ACTIVITY_SLOT } from '../../../../components/AdSlot.jsx';
+import { AuctionMobileBannerAd, AuctionRoomAd, DEFAULT_AUCTION_ROOM_SLOT, DEFAULT_SIDEBAR_ACTIVITY_SLOT } from '../../../../components/AdSlot.jsx';
 import useDocumentTitle from '../../../../hooks/useDocumentTitle.js';
 import MiniGameHeader from '../../shared/components/MiniGameHeader.jsx';
 import { MiniGameError, MiniGameLoading } from '../../shared/components/GameStatusStates.jsx';
@@ -33,9 +33,9 @@ export default function HigherOrLowerPage() {
       <PageBackground showArt={false} />
       <MiniGameHeader title="Higher or Lower" />
 
-      <main className="relative z-10 mx-auto max-w-[1440px] px-3 py-3 sm:px-6 sm:py-7 xl:grid xl:grid-cols-[220px_minmax(0,1fr)_220px] xl:items-start xl:gap-6">
-        <aside className="hidden xl:block sticky top-20 rounded-2xl border border-white/10 bg-[#0c0d10] p-3">
-          <AuctionSidebarActivityAd slot={import.meta.env.VITE_ADSENSE_SIDEBAR_ACTIVITY_SLOT || DEFAULT_SIDEBAR_ACTIVITY_SLOT} />
+      <main className="relative z-10 mx-auto max-w-[1560px] px-3 py-3 sm:px-6 sm:py-7 xl:grid xl:grid-cols-[300px_minmax(0,1fr)_300px] xl:items-start xl:gap-6">
+        <aside className="hidden xl:block sticky top-20 min-h-[280px] rounded-2xl border border-white/10 bg-[#0c0d10] p-2">
+          <AuctionRoomAd slot={import.meta.env.VITE_ADSENSE_SIDEBAR_ACTIVITY_SLOT || DEFAULT_SIDEBAR_ACTIVITY_SLOT} />
         </aside>
 
         <div className="mx-auto w-full max-w-4xl min-w-0 space-y-2.5 sm:space-y-5">
@@ -149,8 +149,8 @@ export default function HigherOrLowerPage() {
         )}
         </div>
 
-        <aside className="hidden xl:block sticky top-20 rounded-2xl border border-white/10 bg-[#0c0d10] p-3">
-          <AuctionSidebarActivityAd slot={import.meta.env.VITE_ADSENSE_SIDEBAR_ACTIVITY_SLOT || DEFAULT_SIDEBAR_ACTIVITY_SLOT} />
+        <aside className="hidden xl:block sticky top-20 min-h-[280px] rounded-2xl border border-white/10 bg-[#0c0d10] p-2">
+          <AuctionRoomAd slot={import.meta.env.VITE_ADSENSE_SIDEBAR_ACTIVITY_SLOT || DEFAULT_SIDEBAR_ACTIVITY_SLOT} />
         </aside>
       </main>
     </div>

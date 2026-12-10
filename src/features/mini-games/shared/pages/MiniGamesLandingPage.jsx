@@ -1,7 +1,5 @@
-import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import PageBackground from '../../../../components/PageBackground.jsx';
-import { AuctionMobileBannerAd, AuctionRoomAd, DEFAULT_AUCTION_ROOM_SLOT } from '../../../../components/AdSlot.jsx';
 import useDocumentTitle from '../../../../hooks/useDocumentTitle.js';
 import MiniGameHeader from '../components/MiniGameHeader.jsx';
 import { CricketGridStage, HigherOrLowerStage } from '../components/MiniGameArt.jsx';
@@ -33,10 +31,6 @@ export default function MiniGamesLandingPage() {
     'Solo Cricket Mini Games — Cricket Grid & Higher or Lower | CrickAuction',
     'Play solo IPL trivia mini games: 3×3 Cricket Grid and Higher or Lower with verified Cricsheet IPL statistics.'
   );
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (_) {}
-  }, []);
 
   const gridBest = readStorageJson('ca_mg_cricket_grid_v1', { stats: { bestScore: 0 } })?.stats?.bestScore || 0;
   const holBest = readStorageJson('ca_mg_higher_lower_v1', { stats: { bestStreak: 0 } })?.stats?.bestStreak || 0;
@@ -104,13 +98,6 @@ export default function MiniGamesLandingPage() {
             </Link>
           ))}
         </section>
-
-        <div className="pt-1 sm:hidden">
-          <AuctionMobileBannerAd />
-        </div>
-        <div className="hidden pt-2 sm:block">
-          <AuctionRoomAd slot={import.meta.env.VITE_ADSENSE_AUCTION_ROOM_SLOT || DEFAULT_AUCTION_ROOM_SLOT} />
-        </div>
       </main>
     </div>
   );
