@@ -434,6 +434,3 @@ export const computeSquadDepartmentBalance = (playersWithInfo = [], isDisqualifi
     tacticalCoverage,
   };
 };
-
-export const computeBalancedSquadRating = computeSquadDepartmentBalance;
-

@@ -51,12 +51,10 @@ import { ALL_PLAYERS, auctionPlayerById, bandSetLabel, getNextBidAmount, generat
 import {
    computeTeamSpent,
    countOverseas,
-   formatCrores,
    formatPurse,
    getPlayerAvatar,
    getActivityResultPlayer,
    isOverseasPlayer,
-   r2,
    toFiniteNumber,
 } from '../lib/auctionDisplay';
 
@@ -87,9 +85,7 @@ const AuctionRoom = () => {
       messages,
       updateRoomSettings,
       kickPlayer,
-      passCurrentLot,
       votePassLot,
-      skipCurrentPlayerSolo,
       fastForwardAuctionSolo,
       getSyncedTime,
       soloLockStatus,
@@ -301,7 +297,6 @@ const AuctionRoom = () => {
    };
 
    const configuredBidTimer = toFiniteNumber(currentAuction?.settings?.bidTimer, 10);
-   const isTimerPaused = displayAuctionState?.status === 'paused';
 
    const roomMode = currentAuction?.auctionType || currentAuction?.type || 'mega';
    const modeTeams = useMemo(() => getTeamsForMode(roomMode), [roomMode]);
@@ -927,7 +922,7 @@ const AuctionRoom = () => {
                scalar: 1.1,
                disableForReducedMotion: true
             });
-            const t1 = setTimeout(() => {
+            setTimeout(() => {
                confetti({
                   particleCount: 35,
                   angle: 60,

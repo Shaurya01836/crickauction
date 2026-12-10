@@ -4,7 +4,6 @@ import { detectAdBlocker, isAdScriptBlocked, markAdScriptBlocked } from '../lib/
 const DEFAULT_CLIENT_ID = 'ca-pub-2952599241278941';
 const DEFAULT_LANDING_SLOT_1 = '6078587405';
 const DEFAULT_LANDING_SLOT_2 = '2911895830';
-export const DEFAULT_LANDING_MULTIPLEX_SLOT = '6078587405';
 export const DEFAULT_AUCTION_ROOM_SLOT = '6494103537';
 export const DEFAULT_AUCTION_ROOM_MOBILE_SLOT = '8939145929';
 export const DEFAULT_SIDEBAR_ACTIVITY_SLOT = '2911895830';
@@ -451,16 +450,6 @@ export const LandingDisplayBannerAd = ({
       </div>
     </section>
   );
-};
-
-export const MultiplexAdSlot = LandingDisplayBannerAd;
-
-export const AuctionSummaryAd = ({
-  slot = import.meta.env.VITE_ADSENSE_AUCTION_SUMMARY_SLOT || import.meta.env.VITE_ADSENSE_LANDING_MULTIPLEX_SLOT || DEFAULT_LANDING_MULTIPLEX_SLOT,
-  className = '',
-  label = 'Sponsored Links'
-}) => {
-  return <MultiplexAdSlot slot={slot} className={className} label={label} />;
 };
 
 export const AuctionSummaryInFeedAd = ({

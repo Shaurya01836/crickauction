@@ -92,11 +92,3 @@ export const DEV_NOTE_CONFIG = {
   ],
   feedbackBtnText: 'Send feedback',
 };
-
-export const SKIP_EXPLAINER_CONFIG = {
-  title: "Why There's No Skip Button",
-  tagline: "Admin could skip key players and rig the auction. Here's what would happen:",
-  honestLine: 'Thinking about: vote-to-skip by majority of franchise owners. Want it? Tell me.',
-  feedbackBtnText: 'Vote for Vote-to-Skip',
-};
-

@@ -24,7 +24,6 @@ import {
   DEFAULT_AUCTION_SERVER,
   AUCTION_SERVERS,
   SERVER_LOCAL,
-  getAuctionServer,
   getServerMeta,
   normalizeServer,
   withServerParam,

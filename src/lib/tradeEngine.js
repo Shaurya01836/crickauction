@@ -1,5 +1,5 @@
 import { ALL_PLAYERS } from './auctionRules.js';
-import { countOverseas, isOverseasPlayer, r2, r4, toFiniteNumber } from './auctionDisplay.js';
+import { countOverseas, r2, r4, toFiniteNumber } from './auctionDisplay.js';
 import { computeBotValuation } from './botEngine.js';
 import { getTeamBotName } from '../data/teams.js';
 

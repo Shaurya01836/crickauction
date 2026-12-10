@@ -151,7 +151,6 @@ export default function Profile() {
   const { user } = useAuth();
   const [filter, setFilter] = useState('all');
   const [remoteHistory, setRemoteHistory] = useState([]);
-  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -159,13 +158,9 @@ export default function Profile() {
       setRemoteHistory([]);
       return;
     }
-    setLoading(true);
     fetchUserHistory(user.uid)
       .then((list) => {
         if (!cancelled) setRemoteHistory(Array.isArray(list) ? list : []);
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
       });
     return () => {
       cancelled = true;

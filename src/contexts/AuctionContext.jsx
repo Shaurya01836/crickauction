@@ -260,7 +260,6 @@ export const AuctionProvider = ({ children }) => {
     return send(id, { type: 'pass', expectedPlayerId: live?.playerId, expectedStatus: live?.status });
   };
   const votePassLot = passCurrentLot;
-  const skipCurrentPlayerSolo = passCurrentLot;
   const fastForwardAuctionSolo = id => local(id) && updateLocalSoloState({ type: 'FAST_FORWARD', now: Date.now() });
   const startAuction = id => send(id, { type: 'start' });
   const kickPlayer = (id, p) => send(id, { type: 'kick', target: p.id });
@@ -305,9 +304,7 @@ export const AuctionProvider = ({ children }) => {
     addBotTeam,
     removeBotTeam,
     fillEmptyTeamsWithBots,
-    passCurrentLot,
     votePassLot,
-    skipCurrentPlayerSolo,
     fastForwardAuctionSolo,
     getSyncedTime,
     soloLockStatus,

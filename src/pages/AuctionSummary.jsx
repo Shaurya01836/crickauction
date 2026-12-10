@@ -1,6 +1,6 @@
 import { roomRequest } from '../lib/roomSocket';
 import React, { useState, useMemo, useEffect } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { useAuction } from '../contexts/AuctionContext';
 import { useAuth } from '../contexts/AuthContext';
 import { useQuota } from '../contexts/QuotaContext';
@@ -38,7 +38,6 @@ import { isLocalRoom, loadLocalSoloRoom, localAuctionReducer, saveLocalSoloRoom 
 import {
   computeTeamSpent,
   countOverseas,
-  formatCrores,
   formatPurse,
   getPlayerAvatar,
   isOverseasPlayer,
@@ -78,7 +77,6 @@ function getCompactPlayerStats(player) {
 const AuctionSummary = () => {
   const { id } = useParams();
   useDocumentTitle(`Auction Summary #${id || ''} | CrickAuction`, 'Final squad rosters and auction summary.', true);
-  const navigate = useNavigate();
   const { server, ready: serverReady } = useRoomServer(id);
   const { currentAuction, roomTeams } = useAuction();
   const { user } = useAuth();
@@ -98,7 +96,6 @@ const AuctionSummary = () => {
   const [selectedXIByTeam, setSelectedXIByTeam] = useState({});
   const [summaryLoading, setSummaryLoading] = useState(true);
   const [summaryError, setSummaryError] = useState(null);
-  const [summaryReloadKey, setSummaryReloadKey] = useState(0);
 
   const teamCardRefs = React.useRef({});
 
@@ -335,7 +332,7 @@ const AuctionSummary = () => {
     fetchSummaryFromPersistentStore();
 
     return () => { isMounted = false; };
-  }, [id, summaryReloadKey]);
+  }, [id]);
 
   const activeAuction = (currentAuction && currentAuction.id === id) ? currentAuction : dbAuction;
   const activeTeams = tradedTeams || ((roomTeams && roomTeams.length > 0 && currentAuction?.id === id) ? roomTeams : dbTeams);

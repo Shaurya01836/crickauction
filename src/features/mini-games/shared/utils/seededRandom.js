@@ -6,21 +6,6 @@ export function getIstDateKey(nowMs = Date.now()) {
   return ist.toISOString().slice(0, 10);
 }
 
-/** Returns milliseconds remaining until next midnight IST. */
-export function getMsUntilNextIstMidnight(nowMs = Date.now()) {
-  const istNow = nowMs + IST_OFFSET_MS;
-  const dayMs = 24 * 60 * 60 * 1000;
-  return dayMs - (istNow % dayMs);
-}
-
-export function formatCountdown(ms) {
-  const totalSec = Math.max(0, Math.floor(ms / 1000));
-  const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
-  const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
-  const s = String(totalSec % 60).padStart(2, '0');
-  return `${h}:${m}:${s}`;
-}
-
 export function hashSeed(input) {
   let h = 2166136261;
   const str = String(input);

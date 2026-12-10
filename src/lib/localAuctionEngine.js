@@ -1101,46 +1101,6 @@ export function listLocalSoloRooms() {
 }
 
 /**
- * Rows for Supabase when a device-local auction ends. Mirrors the cloud flush
- * (auction + one team row per franchise) so the summary survives this device.
- */
-export function buildSoloPersistPayload(state) {
-  if (!state?.id) return null;
-  const roomId = state.id;
-  const teams = state.roomTeams || state.teams || [];
-  const budget = toFiniteNumber(state.settings?.budget, 120);
-
-  return {
-    auction: {
-      id: roomId,
-      host_id: state.hostId || '',
-      host_name: state.hostName || 'Manager',
-      is_public: false,
-      status: state.status || 'completed',
-      auction_type: state.auctionType || 'mega',
-      players: state.players || [],
-      settings: { ...(state.settings || {}), server: 'local', finalTeams: teams },
-      banned_players: [],
-      overseas_limit: toFiniteNumber(state.overseasLimit, 8),
-      squad_limit: toFiniteNumber(state.squadLimit, 25),
-    },
-    // Only persist genuine human player teams to the teams table (for user history)
-    teams: teams
-      .filter((t) => t.userId && !String(t.userId).startsWith('bot_'))
-      .map((t) => ({
-        id: `${roomId}_${t.userId}`,
-        auction_id: roomId,
-        user_id: t.userId || '',
-        team_id: t.teamId || '',
-        team_name: t.teamName || 'Unknown',
-        budget_remaining: toFiniteNumber(t.budgetRemaining, budget),
-        spent: toFiniteNumber(t.spent, 0),
-        squad: t.squad || [],
-      })),
-  };
-}
-
-/**
  * Two-tab lease lock: Web Locks API with fallback heartbeat lease (5000ms).
  * Supports lock stealing (takeover) and onSteal notifications.
  */
@@ -1158,14 +1118,6 @@ export async function acquireSoloRoomLock(roomId, tabId = Math.random().toString
       // BroadcastChannel unavailable
     }
   }
-
-  const broadcastTakeover = () => {
-    try {
-      channel?.postMessage({ type: 'takeover', tabId });
-    } catch {
-      // Ignore
-    }
-  };
 
   if (typeof navigator !== 'undefined' && navigator.locks?.request) {
     try {
@@ -1190,7 +1142,7 @@ export async function acquireSoloRoomLock(roomId, tabId = Math.random().toString
                   ch.close();
                 } catch {}
                 return await new Promise((resSteal) => {
-                  navigator.locks.request(lockName, { steal: true }, async (stolenLock) => {
+                  navigator.locks.request(lockName, { steal: true }, async () => {
                     const stolenCh = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(`crickauction_solo_tab_${roomId}`) : null;
                     if (stolenCh && onSteal) {
                       stolenCh.onmessage = (e) => {

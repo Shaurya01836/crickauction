@@ -20,7 +20,3 @@ export async function loadIplMiniGamesData() {
   return inflightPromise;
 }
 
-export function clearMiniGamesDataCache() {
-  cachedDataset = null;
-}
-

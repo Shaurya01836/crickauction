@@ -138,31 +138,6 @@ export async function getPublicRooms(force = false) {
 }
 
 /**
- * BGMI-style franchise-aware matchmaking: finds an open waiting room where
- * preferredTeam is still unclaimed, or signals { action: 'create' }.
- */
-export async function findMatchmakingRoom({
-  mode = 'mega',
-  preferredTeam = null,
-  userId = null,
-  preferredServer = null,
-  excludeServers = [],
-} = {}) {
-  try {
-    return await request('/api/matchmake', {
-      method: 'POST',
-      body: JSON.stringify({ mode, preferredTeam, userId, preferredServer, excludeServers }),
-      headers: {
-        'X-CrickAuction-Client': 'crickauction-web',
-      },
-    });
-  } catch (err) {
-    console.warn('[directoryApi] Matchmake fallback to create', err);
-    return { action: 'create' };
-  }
-}
-
-/**
  * Lightweight platform stats.
  * Uses consolidated cache from getPublicRooms or queries /api/stats (cached 60s).
  */
@@ -332,24 +307,6 @@ export async function fetchUserHistory(userId) {
 }
 
 /** Delete an individual team / history entry */
-export async function deleteUserHistoryEntry(teamDocId, userId = null) {
-  if (!teamDocId) return { error: null };
-  try {
-    await request(`/api/teams/${encodeURIComponent(teamDocId)}`, {
-      method: 'DELETE',
-    });
-    if (userId) {
-      removeStorageCache(
-        typeof localStorage !== 'undefined' ? localStorage : null,
-        `crickauction_cache_history_${userId}`,
-      );
-    }
-    return { error: null };
-  } catch (err) {
-    return { error: err };
-  }
-}
-
 /** Admin: fetch all auctions and aggregated stats */
 export async function fetchAdminAuctions() {
   try {

@@ -69,18 +69,3 @@ export const UNREACHABLE = 'unreachable';
  */
 export const resolveProblemReason = (current, sawCapacityWarning) =>
   current ?? (sawCapacityWarning ? CAPACITY : UNREACHABLE);
-
-/**
- * Whether a session that has produced no data yet should be reported as a
- * connection problem.
- *
- * A connected socket, or any snapshot that arrived at all, proves the database
- * is reachable — so a slow or empty load is not a connection failure. That last
- * part matters: a room that does not exist answers with an empty snapshot, and
- * must not be reported as "the server is unreachable".
- *
- * @param {{ socketConnected: boolean, auctionLoaded: boolean }} session
- * @returns {boolean}
- */
-export const shouldReportConnectionTrouble = ({ socketConnected, auctionLoaded }) =>
-  !socketConnected && !auctionLoaded;
