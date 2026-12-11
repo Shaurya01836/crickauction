@@ -383,6 +383,7 @@ const AuctionSummary = () => {
 
   // Derived Data
   const allSoldPlayers = useMemo(() => {
+    const isMiniMode = activeAuction?.auctionType === 'mini';
     return (activeTeams || []).flatMap(rt => {
       const rawSquad = rt.squad;
       const squadArr = Array.isArray(rawSquad) ? rawSquad : (rawSquad ? Object.values(rawSquad) : []);
@@ -391,21 +392,25 @@ const AuctionSummary = () => {
         // Legacy string entries have no bid information: keep it unknown (null)
         // instead of fabricating a 0 value.
         const bidVal = typeof s === 'string' ? null : (s.bid ?? null);
+        const isRetained = typeof s === 'object' && s ? Boolean(s.isRetained) : false;
+        const isTraded = typeof s === 'object' && s ? Boolean(s.isTraded) : false;
         const teamInfo = findTeamById(rt.teamId);
         const pInfo = auctionPlayerById(pid, activeAuction);
         return { 
           ...pInfo, 
           id: pid,
           name: pInfo?.name || pid,
-          bidVal, 
+          bidVal,
+          isRetained,
+          isTraded,
           teamName: teamInfo?.name, 
           teamId: rt.teamId, 
           teamColor: teamInfo?.color,
           teamTextColor: teamInfo?.textColor
         };
-      }).filter(p => p && p.id);
+      }).filter(p => p && p.id && (!isMiniMode || (!p.isRetained && !p.isTraded)));
     }).sort((a, b) => toFiniteNumber(b.bidVal, -1) - toFiniteNumber(a.bidVal, -1));
-  }, [activeTeams]);
+  }, [activeTeams, activeAuction]);
 
   const topPlayers = allSoldPlayers.slice(0, 5);
 

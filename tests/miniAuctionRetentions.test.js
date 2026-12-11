@@ -158,7 +158,7 @@ test('Gurnoor Singh Brar (p_1174) and Smaran Ravichandran (p_1183) duplicates ar
   const miniOrder = generatePlayerOrder('mini');
   const hasBrar = miniOrder.some(idx => miniPlayerPool[idx].id === 'p_1174' || miniPlayerPool[idx].name.toLowerCase().includes('gurnoor'));
   const hasSmaran = miniOrder.some(idx => miniPlayerPool[idx].id === 'p_1183' || miniPlayerPool[idx].name.toLowerCase().includes('smaran'));
-  assert.equal(hasBrar, false, 'Retained GT player Gurnoor Brar must NOT appear in Mini Auction');
+  assert.equal(hasBrar, false, 'Retained PBKS player Gurnoor Brar must NOT appear in Mini Auction');
   assert.equal(hasSmaran, false, 'Retained SRH player Smaran Ravichandran must NOT appear in Mini Auction');
 });
 
@@ -268,11 +268,11 @@ test('localAuctionEngine: INIT_AUCTION in mini mode initializes authentic squads
   assert.equal(miTeam.squad.length, 16, 'MI starting squad must have 16 retained players');
 
   const pbksTeam = state.roomTeams.find((t) => t.teamId === 'PBKS');
-  assert.equal(pbksTeam.budgetRemaining, 25.60, 'PBKS starting purse must be 25.60 Cr');
+  assert.equal(pbksTeam.budgetRemaining, 24.60, 'PBKS starting purse must be 24.60 Cr');
   assert.equal(pbksTeam.squad.length, 18, 'PBKS starting squad must have 18 retained players');
 
   const gtTeam = state.roomTeams.find((t) => t.teamId === 'GT');
-  assert.equal(gtTeam.budgetRemaining, 8.75, 'GT starting purse must be 8.75 Cr');
+  assert.equal(gtTeam.budgetRemaining, 9.05, 'GT starting purse must be 9.05 Cr');
   assert.equal(gtTeam.squad.length, 22, 'GT starting squad must have 22 retained players');
 
   // Verify first live lot is from the unassigned open pool

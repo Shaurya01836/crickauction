@@ -4513,10 +4513,10 @@ export const IPL_PLAYERS = [
       "econ": 13.33
     },
     "rating": 66,
-    "team": "PBKS",
-    "retentionPrice": 0.3,
+    "team": "GT",
+    "retentionPrice": 1,
     "isRetained": true,
-    "isTraded": false,
+    "isTraded": true,
     "traits": [
       "Pace All-Rounder",
       "Finisher"
@@ -10210,10 +10210,10 @@ export const IPL_PLAYERS = [
       "avg": 25.5,
       "bb": "3/29"
     },
-    "team": "GT",
+    "team": "PBKS",
     "retentionPrice": 1.3,
     "isRetained": true,
-    "isTraded": false,
+    "isTraded": true,
     "traits": [
       "Middle-Overs Enforcer",
       "Express Pace"

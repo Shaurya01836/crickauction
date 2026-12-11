@@ -306,8 +306,8 @@ export const IPL_2027_RETENTIONS = {
   },
   "GT": {
     "name": "GT",
-    "totalSpent": 121.25,
-    "remainingPurse": 8.75,
+    "totalSpent": 120.95,
+    "remainingPurse": 9.05,
     "players": [
       {
         "id": "p_125",
@@ -422,12 +422,12 @@ export const IPL_2027_RETENTIONS = {
         "isTraded": false
       },
       {
-        "id": "p_1174",
-        "name": "Gurnoor Singh Brar",
-        "role": "Bowler",
-        "price": 1.3,
+        "id": "p_258",
+        "name": "Suryansh Shedge",
+        "role": "All-Rounder",
+        "price": 1,
         "isOverseas": false,
-        "isTraded": false
+        "isTraded": true
       },
       {
         "id": "p_236",
@@ -920,8 +920,8 @@ export const IPL_2027_RETENTIONS = {
   },
   "PBKS": {
     "name": "PBKS",
-    "totalSpent": 104.4,
-    "remainingPurse": 25.6,
+    "totalSpent": 105.4,
+    "remainingPurse": 24.6,
     "players": [
       {
         "id": "p_135",
@@ -1060,12 +1060,12 @@ export const IPL_2027_RETENTIONS = {
         "isTraded": false
       },
       {
-        "id": "p_258",
-        "name": "Suryansh Shedge",
-        "role": "All-Rounder",
-        "price": 0.3,
+        "id": "p_1174",
+        "name": "Gurnoor Singh Brar",
+        "role": "Bowler",
+        "price": 1.3,
         "isOverseas": false,
-        "isTraded": false
+        "isTraded": true
       }
     ]
   },
