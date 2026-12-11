@@ -38,6 +38,7 @@ export function openRoom(id, onState, onClose, onSnapshot, onReaction) {
   const url = roomUrl(id, true);
   let ws, timer, room, closed = false, tries = 0, offset = 0;
   const pending = new Map();
+  let generation = 0;
   function disconnected(reason, terminal) {
     for (const p of pending.values()) p.reject(new Error('Disconnected. Check the latest room state.'));
     pending.clear();
@@ -47,13 +48,14 @@ export function openRoom(id, onState, onClose, onSnapshot, onReaction) {
     if (!terminal) timer = setTimeout(connect, Math.min(15000, 400 * 2 ** tries++) + Math.random() * 250);
   }
   async function connect() {
+    const attempt = ++generation;
     try {
       const jwt = await token();
-      if (closed) return;
+      if (closed || attempt !== generation) return;
       const start = Date.now();
-      ws = new WebSocket(url, ['auction', jwt]);
-      ws.onmessage = ({data}) => {
-        if (closed) return;
+      const socket = ws = new WebSocket(url, ['auction', jwt]);
+      socket.onmessage = ({data}) => {
+        if (closed || socket !== ws) return;
         const msg = JSON.parse(data);
         if (msg.type === 'ACK') {
           const p = pending.get(msg.requestId);
@@ -76,11 +78,25 @@ export function openRoom(id, onState, onClose, onSnapshot, onReaction) {
           onState(room);
         }
       };
-      ws.onclose = e => disconnected(e.reason, [4003,4004].includes(e.code));
-    } catch (e) { disconnected(e.message, false); }
+      socket.onclose = e => {
+        if (closed || socket !== ws) return;
+        ws = undefined;
+        disconnected(e.reason, [4003,4004].includes(e.code));
+      };
+    } catch (e) {
+      if (!closed && attempt === generation) disconnected(e.message, false);
+    }
   }
-  const hide = () => { closed = true; clearTimeout(timer); ws?.close(); };
-  const show = e => { if (e.persisted) { closed = false; connect(); } };
+  const hide = () => {
+    closed = true;
+    generation++;
+    clearTimeout(timer);
+    const previous = ws;
+    ws = undefined;
+    previous?.close();
+    disconnected();
+  };
+  const show = e => { if (e.persisted && closed) { closed = false; connect(); } };
   window.addEventListener('pagehide', hide);
   window.addEventListener('pageshow', show);
   connect();
@@ -97,10 +113,7 @@ export function openRoom(id, onState, onClose, onSnapshot, onReaction) {
     close() {
       window.removeEventListener('pagehide', hide);
       window.removeEventListener('pageshow', show);
-      closed = true;
-      clearTimeout(timer);
-      ws?.close();
-      disconnected();
+      hide();
     },
   };
 }
