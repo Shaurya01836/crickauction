@@ -11,7 +11,9 @@ import { auctionReactions, reactionCooldownMs } from '../src/lib/auctionReaction
 function fixture() {
   const sqlite = new DatabaseSync(':memory:');
   const sockets = [];
+  const directoryStatements = [];
   const ctx = {
+    acceptWebSocket(ws) { sockets.push(ws); },
     getWebSockets: uid => sockets.filter(s => !uid || s.uid === uid),
     storage: { sql: { exec: (sql,...args) => sqlite.prepare(sql).all(...args) },
       transactionSync(fn) { sqlite.exec('BEGIN'); try { fn(); sqlite.exec('COMMIT'); } catch (e) { sqlite.exec('ROLLBACK'); throw e; } },
@@ -21,6 +23,7 @@ function fixture() {
   directory.exec(readFileSync(new URL('../cloudflare/schema.sql', import.meta.url), 'utf8'));
   const env = { DB: {
     prepare(sql) {
+      directoryStatements.push(sql);
       const stmt = directory.prepare(sql);
       return { all: () => stmt.all(), bind: (...args) => ({ all: () => stmt.all(...args) }) };
     },
@@ -42,7 +45,7 @@ function fixture() {
     await room.webSocketMessage(ws, JSON.stringify({...action,requestId}));
     return ws.events.find(e => e.requestId === requestId)?.error;
   }
-  return {ctx, directory, socket, http, send, stateWrites, read: () => room.read(), get room() {return room;}, restore() {room = new AuctionRoomDO(ctx,env);} };
+  return {ctx, directory, directoryStatements, socket, http, send, stateWrites, read: () => room.read(), get room() {return room;}, restore() {room = new AuctionRoomDO(ctx,env);} };
 }
 async function lobby(isPublic = false) {
   const f = fixture();
@@ -428,6 +431,218 @@ test('only the last host socket disconnect pauses a live lot and reconnect prese
   await f.http('host',{type:'join'});
   assert.equal(f.ctx.deadline, deadline);
 });
+for (const outcome of ['sold', 'unsold', 'final']) {
+  test(`unattended ${outcome} lot settles once and mirrors the correct status after restart`, async t => {
+    t.mock.timers.enable({ apis: ['Date'], now: 10000 });
+    const f = await lobby();
+    if (outcome === 'final') f.room.put('playerOrder', f.read().playerOrder.slice(0, 1));
+    await f.send(f.host, { type: 'start' });
+    await f.room.alarm();
+    const status = () => f.directory.prepare('SELECT status FROM auctions').get().status;
+    const tickAlarm = async () => {
+      t.mock.timers.tick(f.ctx.deadline - Date.now());
+      await f.room.alarm();
+    };
+    assert.equal(status(), 'active');
+    const firstPlayer = f.read().currentAuction.playerId;
+    const initialTeams = structuredClone(f.read().roomTeams);
+    if (outcome !== 'unsold') {
+      assert.equal(await f.send(f.host, { type: 'bid', expectedPlayerId: firstPlayer }), undefined);
+    }
+    const winningBid = f.read().currentAuction.currentBid;
+    await tickAlarm();
+    const settled = f.read();
+    assert.equal(settled.currentAuction.status, outcome === 'unsold' ? 'unsold' : 'sold');
+    assert.equal(settled.currentIndex, 0);
+    assert.equal(settled.currentAuction.playerId, firstPlayer);
+    assert.equal(settled.botAt, null);
+    if (outcome === 'unsold') {
+      assert.deepEqual(settled.roomTeams, initialTeams);
+    } else {
+      assert.equal(settled.roomTeams[0].squad.at(-1).id, firstPlayer);
+      assert.equal(settled.roomTeams[0].budgetRemaining, initialTeams[0].budgetRemaining - winningBid);
+    }
+    const settledTeams = structuredClone(settled.roomTeams);
+    const announcementDeadline = f.ctx.deadline;
+    await f.room.webSocketClose(f.host);
+    await f.room.webSocketClose(f.guest);
+    assert.equal(f.ctx.deadline, announcementDeadline);
+    assert.equal(status(), 'active');
+    f.restore();
+    await tickAlarm();
+    const inactive = f.read();
+    assert.deepEqual(inactive.roomTeams, settledTeams);
+    assert.equal(inactive.botAt, null);
+    assert.equal(f.ctx.deadline, null);
+    if (outcome === 'final') {
+      assert.equal(inactive.status, 'completed');
+      assert.equal(status(), 'completed');
+      assert.equal(inactive.currentIndex, 0);
+      assert.equal(inactive.currentAuction.playerId, firstPlayer);
+      assert.equal(f.directory.prepare('SELECT COUNT(*) AS n FROM teams').get().n, 2);
+      return;
+    }
+    assert.equal(status(), 'paused');
+    assert.equal(inactive.currentAuction.status, 'paused');
+    assert.equal(inactive.currentIndex, 1);
+    assert.notEqual(inactive.currentAuction.playerId, firstPlayer);
+    assert.equal(inactive.currentAuction.remainingMs, inactive.settings.bidTimer * 1000);
+    f.socket('host');
+    await f.http('host', { type: 'join' });
+    assert.equal(f.read().currentAuction.status, 'bidding');
+    assert.equal(f.read().currentAuction.playerId, inactive.currentAuction.playerId);
+    assert.equal(f.read().currentAuction.timerEndsAt, Date.now() + inactive.currentAuction.remainingMs);
+    await tickAlarm();
+    assert.equal(status(), 'active');
+    assert.deepEqual(f.read().roomTeams, settledTeams);
+    assert.equal(f.ctx.deadline, f.read().currentAuction.timerEndsAt);
+  });
+}
+
+test('a failed pause mirror remains recoverable after Durable Object restart', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: 10000 });
+  const f = await lobby();
+  await f.send(f.host, { type: 'addBot', team: 'RCB' });
+  await f.send(f.host, { type: 'start' });
+  await f.room.alarm();
+  const active = structuredClone(f.read());
+  assert.ok(active.botAt);
+  await f.room.webSocketClose(f.guest);
+  await f.room.webSocketClose(f.host);
+  const paused = structuredClone(f.read());
+  const status = () => f.directory.prepare('SELECT status FROM auctions').get().status;
+  assert.equal(paused.currentAuction.status, 'paused');
+  assert.equal(paused.botAt, null);
+  assert.equal(status(), 'active');
+  t.mock.method(f.room, 'mirror').mock.mockImplementationOnce(async () => { throw new Error('D1 unavailable'); });
+  await assert.rejects(f.room.alarm(), /D1 unavailable/);
+  assert.equal(f.read().dirty, paused.dirty);
+  assert.equal(f.ctx.deadline, Date.now() + 5000);
+  f.restore();
+  t.mock.timers.tick(5000);
+  await f.room.alarm();
+  assert.equal(status(), 'paused');
+  assert.equal(f.read().dirty, null);
+  assert.equal(f.ctx.deadline, null);
+  assert.deepEqual(f.read().currentAuction, paused.currentAuction);
+  assert.deepEqual(f.read().roomTeams, active.roomTeams);
+  f.socket('host');
+  await f.http('host', { type: 'join' });
+  assert.equal(f.read().currentAuction.playerId, active.currentAuction.playerId);
+  assert.equal(f.read().currentIndex, active.currentIndex);
+  assert.equal(f.read().currentAuction.timerEndsAt, Date.now() + paused.currentAuction.remainingMs);
+  assert.ok(f.read().botAt);
+  await f.room.alarm();
+  assert.equal(status(), 'active');
+  assert.equal(f.ctx.deadline, f.read().botAt);
+});
+
+test('reconnecting while a paused directory snapshot is in flight preserves the newer status after restart', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: 10000 });
+  const f = await lobby();
+  await f.send(f.host, { type: 'start' });
+  await f.room.alarm();
+  const active = structuredClone(f.read());
+  t.mock.timers.tick(2000);
+  await f.room.webSocketClose(f.guest);
+  await f.room.webSocketClose(f.host);
+  const paused = f.read();
+  assert.equal(paused.currentAuction.remainingMs, 13000);
+  assert.equal(paused.botAt, null);
+  const mirror = f.room.mirror.bind(f.room);
+  let release;
+  t.mock.method(f.room, 'mirror').mock.mockImplementationOnce(state =>
+    new Promise(resolve => { release = resolve; }).then(() => mirror(state)));
+  const syncing = f.room.alarm();
+  while (!release) await Promise.resolve();
+  f.socket('host');
+  await f.http('host', { type: 'join' });
+  release();
+  await syncing;
+  const status = () => f.directory.prepare('SELECT status FROM auctions').get().status;
+  assert.equal(status(), 'paused');
+  assert.equal(f.read().currentAuction.status, 'bidding');
+  assert.ok(f.read().dirty);
+  assert.ok(f.ctx.deadline <= f.read().currentAuction.timerEndsAt);
+  f.restore();
+  await f.room.alarm();
+  assert.equal(status(), 'active');
+  assert.equal(f.read().dirty, null);
+  assert.equal(f.read().currentIndex, active.currentIndex);
+  assert.equal(f.read().currentAuction.playerId, active.currentAuction.playerId);
+  assert.equal(f.read().currentAuction.timerEndsAt, Date.now() + 13000);
+  assert.equal(f.ctx.deadline, f.read().currentAuction.timerEndsAt);
+  assert.deepEqual(f.read().roomTeams, active.roomTeams);
+});
+
+test('an archived directory row blocks join and summary even when legacy data is staged', async () => {
+  const f = fixture();
+  f.directory.prepare(`INSERT INTO auctions(id, status, created_at) VALUES ('ABC123', 'archived', 10000)`).run();
+  f.directory.prepare("INSERT INTO legacy_room_parts VALUES ('ABC123', 0, 1, ?)").run('{"id":"ABC123","status":"waiting"}');
+  for (const action of [{ type: 'join', name: 'Manager' }, { type: 'summary' }]) {
+    const response = await f.http('host', action);
+    assert.equal(response.status, 410);
+    assert.equal((await response.json()).code, 'ROOM_ARCHIVED');
+  }
+  assert.deepEqual(f.read(), {});
+  assert.equal(f.stateWrites(), 0);
+  assert.ok(f.ctx.deadline == null);
+  assert.equal(f.directory.prepare('SELECT status FROM auctions').get().status, 'archived');
+  assert.equal(f.directory.prepare('SELECT COUNT(*) AS count FROM legacy_room_parts').get().count, 1);
+});
+
+test('archived socket closes terminally while existing room connections require no directory lookups', async t => {
+  const accepted = [];
+  const originalPair = globalThis.WebSocketPair;
+  const originalResponse = globalThis.Response;
+  globalThis.WebSocketPair = class {
+    constructor() {
+      this.client = {};
+      this.server = {
+        send() {}, deserializeAttachment() { return this.data; },
+        serializeAttachment(data) { this.data = data; },
+        close(code, reason) { accepted.push({ code, reason }); },
+      };
+    }
+  };
+  globalThis.Response = class extends originalResponse {
+    constructor(body, options) {
+      super(body, options?.status === 101 ? { ...options, status: 200 } : options);
+      if (options?.status === 101) Object.defineProperty(this, 'status', { value: 101 });
+    }
+  };
+  t.after(() => {
+    globalThis.WebSocketPair = originalPair;
+    globalThis.Response = originalResponse;
+  });
+  const connect = f => f.room.fetch(new Request('https://room/ws/room/ABC123', { headers: { 'X-Room-User': 'host' } }));
+
+  const archived = fixture();
+  archived.directory.prepare("INSERT INTO auctions(id, status, created_at) VALUES ('ABC123', 'archived', 10000)").run();
+  archived.directory.prepare("INSERT INTO legacy_room_parts VALUES ('ABC123', 0, 1, '{}')").run();
+  assert.equal((await connect(archived)).status, 101);
+  assert.deepEqual(accepted, [{ code: 4004, reason: 'Auction archived' }]);
+  assert.equal(archived.stateWrites(), 0);
+  assert.equal(archived.directoryStatements.length, 2);
+
+  const fresh = fixture();
+  assert.equal((await fresh.http('host', { type: 'create', name: 'Host', team: 'MI', auctionType: 'mega' })).status, 200);
+  assert.equal(fresh.directoryStatements.length, 0);
+  const active = await lobby();
+  await active.send(active.host, { type: 'start' });
+  assert.equal(active.directoryStatements.length, 0);
+  active.restore();
+  assert.equal((await connect(active)).status, 101);
+  assert.equal((await active.http('guest', { type: 'join' })).status, 200);
+  assert.equal((await active.http('host', { type: 'summary' })).status, 200);
+  await active.send(active.host, { type: 'pause' });
+  assert.equal(active.read().currentAuction.status, 'paused');
+  assert.equal((await connect(active)).status, 101);
+  assert.equal(active.read().currentAuction.status, 'paused');
+  assert.equal(active.directoryStatements.length, 0);
+  assert.equal(accepted.length, 1);
+});
+
 test('cloud Mini rejects trade commands without changing squads', async () => {
   const f = fixture();
   await f.http('host',{type:'create',team:'MI',auctionType:'mini'});

@@ -200,6 +200,7 @@ const AdminPanel = () => {
 
   // Directory Data
   const [directoryAuctions, setDirectoryAuctions] = useState([]);
+  const [archivedAuctions, setArchivedAuctions] = useState(null);
   const [directoryTotalAuctionsCount, setDirectoryTotalAuctionsCount] = useState(0);
   const [directoryActiveCount, setDirectoryActiveCount] = useState(0);
   const [directoryCompletedCount, setDirectoryCompletedCount] = useState(0);
@@ -491,9 +492,21 @@ const AdminPanel = () => {
     }
   }, [totalFeedbackPages, feedbackPage]);
 
+  useEffect(() => {
+    if (!isAdmin || auctionStatusFilter !== 'archived' || archivedAuctions !== null) return;
+    let cancelled = false;
+    void fetchAdminAuctions(true).then(result => {
+      if (cancelled) return;
+      if (result.error) setError('Could not load archived auctions.');
+      else setArchivedAuctions(result.auctions);
+    });
+    return () => { cancelled = true; };
+  }, [isAdmin, auctionStatusFilter, archivedAuctions]);
+
   // Filtered Directory Auctions
   const filteredAuctions = useMemo(() => {
-    return directoryAuctions.filter((a) => {
+    const source = auctionStatusFilter === 'archived' ? archivedAuctions ?? [] : directoryAuctions;
+    return source.filter((a) => {
       const matchesSearch =
         !auctionSearch.trim() ||
         (a.title && a.title.toLowerCase().includes(auctionSearch.toLowerCase())) ||
@@ -505,7 +518,7 @@ const AdminPanel = () => {
 
       return matchesSearch && matchesStatus;
     });
-  }, [directoryAuctions, auctionSearch, auctionStatusFilter]);
+  }, [directoryAuctions, archivedAuctions, auctionSearch, auctionStatusFilter]);
 
   // Paginated Auctions
   const totalAuctionPages = Math.max(1, Math.ceil(filteredAuctions.length / AUCTIONS_PER_PAGE));

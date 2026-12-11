@@ -12,6 +12,7 @@ const getStatusBadgeStyle = (status) => {
     case 'paused':
       return 'bg-amber-500/10 border-amber-500/20 text-amber-400';
     case 'waiting':
+    case 'archived':
       return 'bg-slate-500/10 border-slate-500/20 text-slate-400';
     case 'active':
     default:
@@ -52,7 +53,7 @@ const AuctionsTab = ({
         </div>
 
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
-          {['all', 'waiting', 'active', 'paused', 'completed'].map((st) => (
+          {['all', 'waiting', 'active', 'paused', 'completed', 'archived'].map((st) => (
             <button
               key={st}
               onClick={() => setAuctionStatusFilter(st)}
@@ -122,8 +123,9 @@ const AuctionsTab = ({
                     </Link>
 
                     <button
+                      disabled={auc.status === 'archived'}
                       onClick={() => setDeleteTarget({ type: 'auction', id: auc.id, title: auc.title || auc.room_code })}
-                      className="p-1.5 rounded-xl bg-white/5 hover:bg-red-500/20 border border-white/10 hover:border-red-500/30 text-gray-400 hover:text-red-400 transition-all cursor-pointer"
+                      className="p-1.5 rounded-xl bg-white/5 hover:bg-red-500/20 border border-white/10 hover:border-red-500/30 text-gray-400 hover:text-red-400 transition-all cursor-pointer disabled:opacity-30 disabled:cursor-default"
                       title="Delete Room Record"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -183,6 +185,7 @@ const AuctionsTab = ({
                         </Link>
 
                         <button
+                          disabled={auc.status === 'archived'}
                           onClick={() => setDeleteTarget({ type: 'auction', id: auc.id, title: auc.title || auc.room_code })}
                           className="inline-flex items-center p-1.5 rounded-xl bg-white/5 hover:bg-red-500/20 border border-white/10 hover:border-red-500/30 text-gray-400 hover:text-red-400 transition-all cursor-pointer"
                           title="Delete Room Record"

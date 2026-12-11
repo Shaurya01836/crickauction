@@ -24,6 +24,7 @@ export const AuctionProvider = ({ children }) => {
   const [roomTeams, setRoomTeams] = useState([]);
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [archivedRoomId, setArchivedRoomId] = useState(null);
   const [soloLockStatus, setSoloLockStatus] = useState('active'); // 'active' | 'blocked' | 'taken_over'
   const isSoloLockHeldRef = React.useRef(false);
   const soloBotLoopRef = React.useRef(null);
@@ -215,6 +216,7 @@ export const AuctionProvider = ({ children }) => {
   const joinAuction = useCallback((id, uid, hint, onSnapshot) => {
     if (!uid) return () => {};
     if (isLocalRoom(id, hint, Boolean(loadLocalSoloRoom(id)))) return joinLocalSoloAuction(id, uid);
+    setArchivedRoomId(null);
     setLoading(true);
     const connection = openRoom(id, room => {
       clearConnectionAlert();
@@ -226,6 +228,7 @@ export const AuctionProvider = ({ children }) => {
     }, (reason, terminal) => {
       if (terminal) {
         setLoading(false);
+        if (reason === 'Auction archived') setArchivedRoomId(id);
         if (reason?.includes('Kicked')) setCurrentAuction(prev => ({ ...prev, id, bannedPlayers: [uid] }));
         else setCurrentAuction(null);
       } else reportConnectionTrouble();
@@ -234,6 +237,7 @@ export const AuctionProvider = ({ children }) => {
     return () => {
       connection.close();
       socket.current = null;
+      setArchivedRoomId(null);
       setRoomReaction(null);
       setCurrentAuction(null);
       setRoomTeams([]);
@@ -288,6 +292,7 @@ export const AuctionProvider = ({ children }) => {
     leaveLobby: id => send(id, { type: 'leave' }),
     kickPlayer,
     joinAuction,
+    archivedRoomId,
     placeBid,
     updatePlayerTeam,
     updateRoomSettings,

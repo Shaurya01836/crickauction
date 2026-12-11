@@ -526,9 +526,12 @@ Respond ONLY with valid JSON in this exact structure without markdown:
       // --- 5. Delete Auction (Cascades to Teams) ---
       if (isAuctionDeletion) {
         const id = path.replace('/api/auctions/', '').trim();
+        const row = await env.DB.prepare('SELECT status FROM auctions WHERE id = ?').bind(id).first();
+        if (row?.status === 'archived') return json({ error: 'Archived auctions are preserved.' }, 409);
         await env.DB.batch([
-          env.DB.prepare(`DELETE FROM teams WHERE auction_id = ?`).bind(id),
-          env.DB.prepare(`DELETE FROM auctions WHERE id = ?`).bind(id),
+          env.DB.prepare(`DELETE FROM teams WHERE auction_id = ? AND NOT EXISTS
+            (SELECT 1 FROM auctions WHERE id = ? AND status = 'archived')`).bind(id, id),
+          env.DB.prepare(`DELETE FROM auctions WHERE id = ? AND status IS NOT 'archived'`).bind(id),
         ]);
         return json({ success: true, id });
       }
@@ -644,6 +647,12 @@ Respond ONLY with valid JSON in this exact structure without markdown:
 
       // --- 10. Admin Auctions & Stats ---
       if (request.method === 'GET' && path === '/api/admin/auctions') {
+        if (url.searchParams.get('status') === 'archived') {
+          const list = await env.DB.prepare(
+            "SELECT id, server, auction_type, status, created_at FROM auctions WHERE status = 'archived' ORDER BY created_at DESC"
+          ).all();
+          return json({ auctions: list.results || [] });
+        }
         const [statsRes, listRes] = await env.DB.batch([
           env.DB.prepare(`SELECT status, COUNT(*) AS count FROM auctions GROUP BY status`),
           env.DB.prepare(`SELECT id, server, auction_type, status, created_at FROM auctions ORDER BY created_at DESC LIMIT 100`),

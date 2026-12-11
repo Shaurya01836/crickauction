@@ -309,9 +309,10 @@ export async function fetchUserHistory(userId) {
 
 /** Delete an individual team / history entry */
 /** Admin: fetch all auctions and aggregated stats */
-export async function fetchAdminAuctions() {
+export async function fetchAdminAuctions(archivedOnly = false) {
   try {
-    const res = await request('/api/admin/auctions', { headers: await signedInHeaders() });
+    const path = archivedOnly ? '/api/admin/auctions?status=archived' : '/api/admin/auctions';
+    const res = await request(path, { headers: await signedInHeaders() });
     return {
       totalCount: res.totalCount || 0,
       activeCount: res.activeCount || 0,

@@ -38,6 +38,7 @@ import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { TEAMS, getTeamsForMode, findTeamById } from '../data/teams';
 import TextChat from '../components/TextChat';
 import PageLoader from '../components/PageLoader';
+import ArchivedAuctionNotice from '../components/ArchivedAuctionNotice';
 import PageBackground from '../components/PageBackground';
 import ConfirmDialog from '../components/ConfirmDialog';
 import AuctionCountdown from '../components/AuctionCountdown';
@@ -72,6 +73,7 @@ const AuctionRoom = () => {
    const { server, ready: serverReady } = useRoomServer(id);
    const {
       currentAuction,
+      archivedRoomId,
       team: contextTeam,
       roomTeams,
       loading,
@@ -1135,6 +1137,7 @@ const AuctionRoom = () => {
       return <PageLoader text="Authenticating..." />;
    }
 
+   if (archivedRoomId === id) return <ArchivedAuctionNotice />;
    if (!serverReady || loading || !currentAuction || currentAuction.id !== id) {
       const isLocalAuction = server === SERVER_LOCAL || isLocalRoom(id, server) || (typeof id === 'string' && id.startsWith('SOLO-'));
       if (serverReady && !loading && isLocalAuction && (!currentAuction || currentAuction.id !== id) && !loadLocalSoloRoom(id)) {

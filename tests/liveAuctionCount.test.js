@@ -12,6 +12,7 @@ test('live auction count uses the status index and shares the cache with public 
     ('LIVE1', 'active', 0, 0, 0),
     ('LIVE2', 'active', 1, 1, 0),
     ('WAIT1', 'waiting', 1, 1, unixepoch()*1000),
+    ('ARCH1', 'archived', 1, 1, unixepoch()*1000),
     ('PAUSE1', 'paused', 1, 1, 0),
     ('DONE1', 'completed', 1, 0, 0),
     ('CANCEL1', 'cancelled', 1, 0, 0)`);
@@ -46,6 +47,7 @@ test('live auction count uses the status index and shares the cache with public 
   assert.equal(rooms.activeCount, 2);
   assert.deepEqual(rooms.data.map(room => room.id), ['WAIT1']);
   assert.equal(countQueries, 1);
+  assert.equal(db.prepare('SELECT COUNT(*) AS count FROM auctions').get().count, 7);
 
   db.exec("UPDATE auctions SET status='completed' WHERE id='LIVE1'");
   assert.deepEqual(await (await get('/api/stats')).json(), { activeCount: 2 });

@@ -31,6 +31,7 @@ import { formatCrores, formatPurse, toFiniteNumber } from '../lib/auctionDisplay
 import TextChat from '../components/TextChat';
 import Footer from '../components/Footer';
 import PageLoader from '../components/PageLoader';
+import ArchivedAuctionNotice from '../components/ArchivedAuctionNotice';
 import PageBackground from '../components/PageBackground';
 import useRoomServer from '../hooks/useRoomServer';
 import { SERVER_LOCAL, withServerParam } from '../lib/auctionServers';
@@ -63,7 +64,7 @@ const Lobby = () => {
   useDocumentTitle(`Lobby ${id ? `#${id}` : ''} | CrickAuction`, 'Live franchise team selection and auction hub.', true);
   const { server, ready: serverReady } = useRoomServer(id);
   const { user, loginWithGoogle, loginAsGuest, loading: authLoading } = useAuth();
-  const { joinAuction, leaveLobby, currentAuction, loading: auctionLoading, messages, kickPlayer, updatePlayerTeam, startAuction, resetMatchmakingTimer, joinRoomDb, removeBotTeam, fillEmptyTeamsWithBots } = useAuction();
+  const { joinAuction, leaveLobby, currentAuction, archivedRoomId, loading: auctionLoading, messages, kickPlayer, updatePlayerTeam, startAuction, resetMatchmakingTimer, joinRoomDb, removeBotTeam, fillEmptyTeamsWithBots } = useAuction();
   const navigate = useNavigate();
 
   const [activeTab, setActiveTab] = useState('players');
@@ -500,6 +501,7 @@ const Lobby = () => {
     );
   }
 
+  if (archivedRoomId === id) return <ArchivedAuctionNotice />;
   if (!serverReady || auctionLoading) {
     return <PageLoader text="Connecting to Lobby..." />;
   }

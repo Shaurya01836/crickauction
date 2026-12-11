@@ -31,6 +31,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import SquadRating from '../components/SquadRating';
 import TradeModal from '../components/TradeModal';
 import PageLoader from '../components/PageLoader';
+import ArchivedAuctionNotice from '../components/ArchivedAuctionNotice';
 import { AuctionSummaryInFeedAd } from '../components/AdSlot';
 import useRoomServer from '../hooks/useRoomServer';
 import useDocumentTitle from '../hooks/useDocumentTitle';
@@ -259,7 +260,7 @@ const AuctionSummary = () => {
 
         // 1. Persistent Directory store
         const aData = await fetchAuctionRecord(id);
-        if ((!aData || aData.status !== 'completed') && user?.uid) {
+        if (aData?.status !== 'archived' && aData?.status !== 'completed' && user?.uid) {
           const snapshot = await roomRequest(id, { type: 'summary' }).catch(() => null);
           if (snapshot && isMounted) {
             setDbAuction(snapshot.auction);
@@ -408,6 +409,7 @@ const AuctionSummary = () => {
 
   const topPlayers = allSoldPlayers.slice(0, 5);
 
+  if (activeAuction?.status === 'archived' && !activeTeams?.length) return <ArchivedAuctionNotice />;
   if (!activeAuction && summaryError) {
     const isDeviceNotFound = summaryError === 'device_not_found' || (typeof id === 'string' && id.startsWith('SOLO-')) || server === 'local';
     return (
@@ -448,6 +450,11 @@ const AuctionSummary = () => {
       </div>
 
       <div className="relative z-10 w-full max-w-7xl mx-auto px-3 sm:px-4 py-6 sm:py-8 md:py-12">
+        {activeAuction?.status === 'archived' && (
+          <p className="mb-4 rounded-xl border border-white/10 p-3 text-sm text-slate-300">
+            This auction is archived. Saved squad records are shown below.
+          </p>
+        )}
         
         {/* Header Section */}
         <motion.header 

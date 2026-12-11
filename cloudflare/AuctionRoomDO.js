@@ -94,6 +94,7 @@ export class AuctionRoomDO {
     let before = this.read();
     try {
       if (!before.id && a?.type !== 'create') before = await this.restoreLegacy(id);
+      if (a && before.archived) return Response.json({ error: 'This auction is archived and unavailable.', code: 'ROOM_ARCHIVED' }, { status: 410 });
       if (a?.type === 'create') {
         if (before.id) return Response.json({ error: 'Room code is taken.', code: 'ROOM_CODE_TAKEN' }, { status: 409 });
         const r = createRoom(id, uid, a, Date.now());
@@ -103,7 +104,7 @@ export class AuctionRoomDO {
       if (!a && (!before.id || before.bannedPlayers.includes(uid))) {
         const [client, ws] = Object.values(new globalThis.WebSocketPair());
         this.ctx.acceptWebSocket(ws);
-        ws.close(before.id ? 4003 : 4004, before.id ? 'Kicked from room' : 'Room not found');
+        ws.close(before.id ? 4003 : 4004, before.id ? 'Kicked from room' : before.archived ? 'Auction archived' : 'Room not found');
         return new Response(null, { status: 101, webSocket: client, headers: { 'Sec-WebSocket-Protocol': 'auction' } });
       }
       if (!before.id) return Response.json({ error: 'Room not found!' }, { status: 404 });
@@ -151,10 +152,12 @@ export class AuctionRoomDO {
     const db = this.env.DB;
     const [parts, records] = await db.batch([
       db.prepare('SELECT data,total FROM legacy_room_parts WHERE id=? ORDER BY part').bind(id),
-      db.prepare('SELECT created_at FROM auctions WHERE id=?').bind(id),
+      db.prepare('SELECT created_at, status FROM auctions WHERE id=?').bind(id),
     ]);
     const current = this.read();
-    if (current.id || !parts.results.length || parts.results.length !== parts.results[0].total) return current;
+    if (current.id) return current;
+    if (records.results[0]?.status === 'archived') return { archived: true };
+    if (!parts.results.length || parts.results.length !== parts.results[0].total) return current;
     const room = JSON.parse(parts.results.map(row => row.data).join(''));
     room.createdAt = records.results[0]?.created_at || Date.now();
     room.legacyImport = true;
