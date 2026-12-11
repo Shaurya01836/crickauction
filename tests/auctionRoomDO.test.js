@@ -371,8 +371,10 @@ test('staged legacy room retains its code, roster, purse and paused lot after re
   assert.equal(migrated.directory.prepare('SELECT count(*) AS n FROM legacy_room_parts').get().n,0);
 });
 
-test('directory retry preserves counters and history and still repairs changed data', async () => {
+test('directory retry preserves history and still repairs changed data without updating the legacy counter', async () => {
   const f = await lobby();
+  const legacyCounter = () => f.directory.prepare('SELECT * FROM platform_stats').all();
+  const originalCounter = legacyCounter();
   await f.send(f.host, {type:'start'});
   await f.send(f.host, {type:'end'});
   await f.room.alarm();
@@ -387,6 +389,7 @@ test('directory retry preserves counters and history and still repairs changed d
   assert.equal(count() - changed, 2);
   assert.ok(f.directory.prepare('SELECT settings FROM auctions').get().settings);
   assert.notEqual(f.directory.prepare("SELECT team_name FROM teams WHERE user_id='guest'").get().team_name, 'stale');
+  assert.deepEqual(legacyCounter(), originalCounter);
 });
 
 test('pass votes reset on new bids and the current leader must consent', async () => {

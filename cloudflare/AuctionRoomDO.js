@@ -236,14 +236,9 @@ export class AuctionRoomDO {
     const terminal = ['completed','cancelled'].includes(status);
     const settings = r.status === 'completed' ? { ...r.settings, finalTeams: r.roomTeams } : r.settings;
     const stmts = [
-      db.prepare(`INSERT OR IGNORE INTO platform_stats(id) VALUES ('global')`),
-      db.prepare(`UPDATE platform_stats SET total_count=total_count+1,active_count=active_count+1
-        WHERE id='global' AND NOT EXISTS (SELECT 1 FROM auctions WHERE id=?)`).bind(r.id),
       db.prepare(`INSERT OR IGNORE INTO auctions(id,auction_type,is_public,squad_limit,overseas_limit,created_at) VALUES(?,?,?,?,?,?)`)
         .bind(r.id,r.auctionType,+r.isPublic,r.squadLimit,r.overseasLimit,r.createdAt),
     ];
-    if (terminal) stmts.push(db.prepare(`UPDATE platform_stats SET active_count=MAX(0,active_count-1)
-      WHERE id='global' AND EXISTS(SELECT 1 FROM auctions WHERE id=? AND status NOT IN ('completed','cancelled'))`).bind(r.id));
     stmts.push(db.prepare(`UPDATE auctions SET (status,host_online,players,settings,banned_players) =
         (v.status,v.online,v.players,v.settings,v.banned)
       FROM (SELECT ? AS status, ? AS online, ? AS players, ? AS settings, ? AS banned) AS v

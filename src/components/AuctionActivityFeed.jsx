@@ -56,13 +56,10 @@ const generateMockNotification = (existingIds = new Set()) => {
   };
 };
 
-export default function AuctionActivityFeed({ activeCount = 0, stats = null }) {
+export default function AuctionActivityFeed({ stats = null }) {
   const [notifications, setNotifications] = useState([]);
 
-  const liveRooms =
-    stats?.activeCount !== undefined && stats?.activeCount !== null
-      ? stats.activeCount
-      : (activeCount !== undefined && activeCount !== null ? activeCount : 0);
+  const liveRooms = stats?.activeCount;
 
   const clientId = import.meta.env.VITE_ADSENSE_CLIENT_ID || DEFAULT_CLIENT_ID;
   const adSlot =
@@ -119,13 +116,13 @@ export default function AuctionActivityFeed({ activeCount = 0, stats = null }) {
         </h2>
         
         {/* Dynamic Activity Stats Badge */}
-        <div className="flex items-center gap-2 sm:gap-2.5 mt-2.5 select-none">
+        {Number.isInteger(liveRooms) && <div className="flex items-center gap-2 sm:gap-2.5 mt-2.5 select-none">
           <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
             <span className="text-[9px] sm:text-[10px] font-pixel uppercase tracking-widest leading-none">
-              {liveRooms} Live
+              {liveRooms} live {liveRooms === 1 ? 'auction' : 'auctions'}
             </span>
           </div>
-        </div>
+        </div>}
 
         {/* Divider Line */}
         <div className="w-full h-px bg-white/10 my-3.5" />

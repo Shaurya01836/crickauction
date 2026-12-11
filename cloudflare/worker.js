@@ -94,52 +94,11 @@ function checkRateLimit(ip, category = 'read') {
   return { allowed: true };
 }
 
-/**
- * Epoch timestamp of the most recent 05:00:00 IST (23:30:00 UTC) daily reset boundary.
- */
-function getStartOfTodayIST() {
-  const now = new Date();
-  const resetOffsetMs = 0.5 * 60 * 60 * 1000; // 05:00 IST = 23:30 UTC (midnight in UTC+0:30)
-  const istTime = new Date(now.getTime() + resetOffsetMs);
-  istTime.setUTCHours(0, 0, 0, 0);
-  return istTime.getTime() - resetOffsetMs;
-}
-
-/**
- * Reconciles platform stats at midnight.
- * HYPER-OPTIMIZED FOR CLOUDFLARE D1 FREE TIER:
- * - Exactly 1 single-row write (updates only platform_stats 'global' row).
- * - Index-only count read (queries only today's created rooms, scanning ~0-20 rows).
- * - Never modifies historical auction rows to avoid burning write quota.
- */
-async function reconcileDailyStats(env) {
-  const startOfTodayIST = getStartOfTodayIST();
-  const now = Date.now();
-
-  try {
-    // 1. Read count of active rooms created today using the (status, created_at) index
-    const countRow = await env.DB.prepare(
-      `SELECT COUNT(*) as active_today 
-       FROM auctions 
-       WHERE status IN ('waiting', 'active', 'paused') AND created_at >= ?`
-    ).bind(startOfTodayIST).first();
-
-    const activeCount = countRow?.active_today ?? 0;
-
-    // 2. Exactly 1 row write to update platform_stats
-    await env.DB.prepare(
-      `INSERT INTO platform_stats (id, total_count, active_count, updated_at)
-       VALUES ('global', 0, ?, ?)
-       ON CONFLICT(id) DO UPDATE SET
-         active_count = excluded.active_count,
-         updated_at = excluded.updated_at`
-    ).bind(activeCount, now).run();
-
-    return activeCount;
-  } catch (err) {
-    console.error('[reconcileDailyStats-error]', err);
-    return 0;
-  }
+async function countLiveAuctions(db) {
+  const row = await db.prepare(
+    "SELECT COUNT(*) AS active_count FROM auctions WHERE status = 'active'"
+  ).first();
+  return row.active_count;
 }
 
 export default {
@@ -248,6 +207,18 @@ export default {
 
     try {
 
+      const getLiveAuctionStats = async () => {
+        const key = new Request(new URL('/api/stats?count=active', url.origin));
+        const cached = await caches.default.match(key);
+        if (cached) return withCors(cached);
+        const activeCount = await countLiveAuctions(env.DB);
+        const response = json({ activeCount }, 200, {
+          'Cache-Control': 'public, max-age=30, s-maxage=120',
+        });
+        ctx.waitUntil(caches.default.put(key, response.clone()));
+        return response;
+      };
+
       if (request.method === 'GET' && path === '/api/auction-stats') {
         const key = new Request(new URL('/api/auction-stats', url.origin));
         const cached = await caches.default.match(key);
@@ -271,23 +242,18 @@ export default {
 
         // Active waiting rooms created in the last 20 minutes with online admin/host
         const twentyMinutesAgo = Date.now() - 20 * 60 * 1000;
-        const startOfTodayIST = getStartOfTodayIST();
-        const [roomsRes, statsRow] = await Promise.all([
+        const [roomsRes, stats] = await Promise.all([
           env.DB.prepare(
             `SELECT id, server, auction_type, squad_limit, overseas_limit, settings, players, host_online, created_at 
              FROM auctions 
              WHERE is_public = 1 AND status = 'waiting' AND host_online = 1 AND created_at >= ? 
              ORDER BY created_at DESC LIMIT 20`
           ).bind(twentyMinutesAgo).all(),
-          env.DB.prepare(
-            `SELECT active_count, updated_at FROM platform_stats WHERE id = 'global' LIMIT 1`
-          ).first().catch(() => null),
+          getLiveAuctionStats().then(response => response.json()).catch(err => {
+            console.error('[live-auction-count-error]', err);
+            return {};
+          }),
         ]);
-
-        let liveActiveCount = statsRow?.active_count ?? 0;
-        if (!statsRow?.updated_at || statsRow.updated_at < startOfTodayIST) {
-          liveActiveCount = await reconcileDailyStats(env);
-        }
 
         const formatted = (roomsRes.results || []).map((r) => {
           const players = parseJsonField(r.players, []);
@@ -305,40 +271,16 @@ export default {
           };
         });
 
-        const response = json({ data: formatted, activeCount: liveActiveCount }, 200, {
+        const response = json({ data: formatted, ...stats }, 200, {
           'Cache-Control': 'public, max-age=20, s-maxage=30, stale-while-revalidate=60',
         });
         ctx.waitUntil(cache.put(cacheKey, response.clone()));
         return response;
       }
 
-      // --- 1.1 Fast Platform Stats (Single-Row Read, Edge-Cached 30s) ---
+      // --- 1.1 Live auction count ---
       if (request.method === 'GET' && path === '/api/stats') {
-        const cache = caches.default;
-        const cacheUrl = new URL(url.origin + '/api/stats');
-        const cacheKey = new Request(cacheUrl.toString(), { method: 'GET' });
-        let cached = await cache.match(cacheKey);
-        if (cached) return withCors(cached);
-
-        const startOfTodayIST = getStartOfTodayIST();
-        const row = await env.DB.prepare(
-          `SELECT active_count, updated_at FROM platform_stats WHERE id = 'global' LIMIT 1`
-        ).first();
-
-        let activeCount = row?.active_count || 0;
-        if (!row?.updated_at || row.updated_at < startOfTodayIST) {
-          activeCount = await reconcileDailyStats(env);
-        }
-
-        const data = {
-          activeCount: Math.max(0, activeCount),
-        };
-
-        const response = json(data, 200, {
-          'Cache-Control': 'public, max-age=45, s-maxage=60, stale-while-revalidate=120',
-        });
-        ctx.waitUntil(cache.put(cacheKey, response.clone()));
-        return response;
+        return await getLiveAuctionStats();
       }
 
       // --- 1.2 BGMI-Style Franchise-Aware Matchmaking ---
@@ -585,12 +527,6 @@ Respond ONLY with valid JSON in this exact structure without markdown:
       if (isAuctionDeletion) {
         const id = path.replace('/api/auctions/', '').trim();
         await env.DB.batch([
-          env.DB.prepare(
-            `UPDATE platform_stats SET active_count = MAX(0, active_count - 1)
-             WHERE id = 'global' AND EXISTS (
-               SELECT 1 FROM auctions WHERE id = ? AND status NOT IN ('completed', 'cancelled')
-             )`
-          ).bind(id),
           env.DB.prepare(`DELETE FROM teams WHERE auction_id = ?`).bind(id),
           env.DB.prepare(`DELETE FROM auctions WHERE id = ?`).bind(id),
         ]);
@@ -706,29 +642,26 @@ Respond ONLY with valid JSON in this exact structure without markdown:
         return json({ error: 'Deleting auction history is disabled to preserve career ratings and badges.' }, 403);
       }
 
-      // --- 10. Admin Auctions & Stats (Single-Row Stats Read) ---
+      // --- 10. Admin Auctions & Stats ---
       if (request.method === 'GET' && path === '/api/admin/auctions') {
         const [statsRes, listRes] = await env.DB.batch([
-          env.DB.prepare(`SELECT total_count, active_count FROM platform_stats WHERE id = 'global' LIMIT 1`),
+          env.DB.prepare(`SELECT status, COUNT(*) AS count FROM auctions GROUP BY status`),
           env.DB.prepare(`SELECT id, server, auction_type, status, created_at FROM auctions ORDER BY created_at DESC LIMIT 100`),
         ]);
 
-        const stats = statsRes.results?.[0] || {};
-        const totalCount = stats.total_count || 0;
-        const activeCount = stats.active_count || 0;
+        const counts = Object.fromEntries((statsRes.results || []).map(row => [row.status, row.count]));
 
         return json({
-          totalCount,
-          activeCount,
-          completedCount: Math.max(0, totalCount - activeCount),
+          totalCount: Object.values(counts).reduce((sum, count) => sum + count, 0),
+          activeCount: counts.active ?? 0,
+          completedCount: counts.completed ?? 0,
           auctions: listRes.results || [],
         });
       }
 
-      // --- 10.1 Admin Reconcile Stats (Manual or Automation Trigger) ---
+      // --- 10.1 Legacy admin refresh endpoint ---
       if (request.method === 'POST' && path === '/api/admin/reconcile-stats') {
-        const count = await reconcileDailyStats(env);
-        return json({ success: true, activeCount: count, message: 'Stats reconciled to midnight IST window' });
+        return json({ success: true, activeCount: await countLiveAuctions(env.DB) });
       }
 
       return json({ error: 'Endpoint not found' }, 404);
@@ -741,7 +674,6 @@ Respond ONLY with valid JSON in this exact structure without markdown:
   // --- Cloudflare Cron Scheduled Trigger (Every day at 05:00 IST / 23:30 UTC) ---
   async scheduled(event, env, ctx) {
     if (event.cron !== '30 23 * * *') return;
-    ctx.waitUntil(reconcileDailyStats(env));
     ctx.waitUntil(rebuildAuctionStats(env.DB, event.scheduledTime));
   },
 };

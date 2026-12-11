@@ -379,10 +379,7 @@ const LandingPage = () => {
   const selectedServer = DEFAULT_AUCTION_SERVER;
 
   // Aggregated platform stats
-  const [auctionStats, setAuctionStats] = useState({
-    activeCount: 0,
-    totalRecent: 0,
-  });
+  const [auctionStats, setAuctionStats] = useState(null);
 
   // History state
   const [historyData, setHistoryData] = useState([]);
@@ -428,27 +425,13 @@ const LandingPage = () => {
   }, []);
 
   // Client-side cache for platform stats (5-minute TTL to eliminate egress)
-  const statsCacheRef = useRef({ data: null, timestamp: 0 });
-
-  const fetchAuctionStats = useCallback(async (force = false) => {
-    const now = Date.now();
-    if (!force && statsCacheRef.current.data && now - statsCacheRef.current.timestamp < 300000) {
-      setAuctionStats(statsCacheRef.current.data);
-      return;
-    }
-
-    try {
-      const stats = await fetchPlatformStats(force);
-      statsCacheRef.current = { data: stats, timestamp: Date.now() };
-      setAuctionStats(stats);
-    } catch (err) {
-      console.warn('[LandingPage] Failed to fetch platform stats', err);
-    }
-  }, []);
-
   useEffect(() => {
-    fetchAuctionStats();
-  }, [fetchAuctionStats]);
+    let cancelled = false;
+    void fetchPlatformStats().then(stats => {
+      if (!cancelled) setAuctionStats(stats);
+    });
+    return () => { cancelled = true; };
+  }, []);
 
   // Fetch auction history directly from Directory API
   const historyRequestRef = useRef(false);

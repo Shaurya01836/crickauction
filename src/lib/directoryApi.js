@@ -92,8 +92,8 @@ async function request(endpoint, options = {}) {
 
 const PUBLIC_ROOMS_TTL_MS = 20 * 1000; // 20s in-session cache
 const PUBLIC_ROOMS_KEY = 'crickauction_cache_public_rooms';
-const PLATFORM_STATS_TTL_MS = 60 * 1000; // 60s in-session cache
-const PLATFORM_STATS_KEY = 'crickauction_cache_platform_stats';
+const PLATFORM_STATS_TTL_MS = 30 * 1000;
+const PLATFORM_STATS_KEY = 'crickauction_cache_live_auction_count';
 
 /**
  * Get live public rooms & active count in one flight.
@@ -118,7 +118,7 @@ export async function getPublicRooms(force = false) {
     );
 
     // If activeCount is returned in consolidated response, update stats cache too!
-    if (res.activeCount !== undefined) {
+    if (Number.isInteger(res.activeCount)) {
       writeStorageCache(
         typeof sessionStorage !== 'undefined' ? sessionStorage : null,
         PLATFORM_STATS_KEY,
@@ -139,7 +139,7 @@ export async function getPublicRooms(force = false) {
 
 /**
  * Lightweight platform stats.
- * Uses consolidated cache from getPublicRooms or queries /api/stats (cached 60s).
+ * Reuses the in-session count from getPublicRooms or queries /api/stats.
  */
 export async function fetchPlatformStats(force = false) {
   if (!force) {
@@ -152,8 +152,9 @@ export async function fetchPlatformStats(force = false) {
   }
   try {
     const res = await request('/api/stats');
+    if (!Number.isInteger(res.activeCount)) return null;
     const data = {
-      activeCount: res.activeCount || 0,
+      activeCount: res.activeCount,
     };
     writeStorageCache(
       typeof sessionStorage !== 'undefined' ? sessionStorage : null,
@@ -166,9 +167,9 @@ export async function fetchPlatformStats(force = false) {
     const fallback = readStorageCache(
       typeof sessionStorage !== 'undefined' ? sessionStorage : null,
       PLATFORM_STATS_KEY,
-      Infinity,
+      PLATFORM_STATS_TTL_MS,
     );
-    return fallback || { activeCount: 0 };
+    return fallback;
   }
 }
 
