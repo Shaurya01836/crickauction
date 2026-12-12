@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { Check, ChevronRight, Crown, Flame, Home, Lock, Medal, Trophy } from 'lucide-react';
+
+import { Check, ChevronRight, Crown, Flame, Home, Lock, Medal, Pencil, Trophy } from 'lucide-react';
 import PageBackground from '../components/PageBackground';
 import { useAuth } from '../contexts/AuthContext';
 import { fetchUserHistory } from '../lib/directoryApi';
@@ -11,6 +11,9 @@ import useDocumentTitle from '../hooks/useDocumentTitle';
 
 const MODE_LABELS = {
   mega: 'Mega Auction',
+  mega2025: 'IPL Mega 2025',
+  vintage: 'IPL Vintage',
+  legends: 'Legends',
   mini: 'Mini Auction',
   sprint11: 'Playing 11',
   sprint5: 'Fab 5',
@@ -127,8 +130,8 @@ function DisplayNameEditor({ user }) {
   return (
     <div className="text-xs text-slate-300">
       {draft === null ? (
-        <button type="button" className="underline hover:text-white" onClick={() => { setDraft(user.displayName || ''); setMessage(''); }}>
-          Edit display name
+        <button type="button" className="inline-flex min-h-8 items-center gap-1.5 text-emerald-200 hover:underline" onClick={() => { setDraft(user.displayName || ''); setMessage(''); }}>
+          <Pencil size={13} aria-hidden="true" /> Edit display name
         </button>
       ) : (
         <form onSubmit={save} className="space-y-2 rounded-xl border border-white/10 bg-[#0c0d10] p-3">
@@ -136,7 +139,7 @@ function DisplayNameEditor({ user }) {
           <input id="profile-name" className="w-full rounded border border-white/10 bg-black/40 px-2 py-1.5 text-white" value={draft} onChange={e => setDraft(e.target.value)} disabled={saving} required aria-describedby="profile-name-help" autoFocus />
           <p id="profile-name-help">Use 2–24 characters. Your name applies to future lobbies and auctions. You can edit it once every 7 days on this browser.</p>
           <div className="flex gap-3">
-            <button type="submit" disabled={saving} className="rounded bg-white px-3 py-1 text-black disabled:opacity-50">{saving ? 'Saving…' : 'Save'}</button>
+            <button type="submit" disabled={saving} className="rounded-lg bg-emerald-200 px-4 py-2 text-black disabled:opacity-50">{saving ? 'Saving…' : 'Save'}</button>
             <button type="button" disabled={saving} onClick={() => { setDraft(null); setMessage(''); }}>Cancel</button>
           </div>
         </form>
@@ -150,17 +153,14 @@ export default function Profile() {
   useDocumentTitle('Manager Profile & League Stats | CrickAuction');
   const { user } = useAuth();
   const [filter, setFilter] = useState('all');
-  const [remoteHistory, setRemoteHistory] = useState([]);
+  const [remoteHistory, setRemoteHistory] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
-    if (!user?.uid) {
-      setRemoteHistory([]);
-      return;
-    }
+    if (!user?.uid) return;
     fetchUserHistory(user.uid)
       .then((list) => {
-        if (!cancelled) setRemoteHistory(Array.isArray(list) ? list : []);
+        if (!cancelled) setRemoteHistory({ uid: user.uid, rows: Array.isArray(list) ? list : [] });
       });
     return () => {
       cancelled = true;
@@ -168,33 +168,26 @@ export default function Profile() {
   }, [user?.uid]);
 
   const stats = useMemo(
-    () => buildUserProfileStats(user?.uid, remoteHistory, filter),
+    () => buildUserProfileStats(user?.uid, remoteHistory && remoteHistory.uid === user?.uid ? remoteHistory.rows : [], filter),
     [user?.uid, remoteHistory, filter],
   );
 
   const tier = stats.tier;
 
   return (
-    <div className="relative min-h-screen bg-transparent text-white overflow-x-hidden">
+    <div className="relative min-h-screen bg-transparent text-white overflow-x-clip">
       <PageBackground showArt={false} />
 
-      {/* Atmospheric ambient glows (THEME.md Section 3) */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden z-0">
-        <div className="absolute -top-24 left-1/4 w-96 h-96 bg-white/[0.02] blur-[120px] rounded-full" />
-        <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-slate-500/[0.02] blur-[120px] rounded-full" />
-      </div>
-
-      {/* Sticky Navbar (consistent with GameGuide & Legal pages) */}
       <header className="sticky top-0 z-50 bg-black/70 backdrop-blur-md border-b border-white/10 px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 text-xs font-medium tracking-wide min-w-0">
-          <Link to="/" className="text-gray-400 hover:text-white transition-colors flex items-center gap-1.5 shrink-0">
+          <Link to="/" aria-label="Home" className="text-gray-400 hover:text-white transition-colors flex items-center gap-1.5 shrink-0">
             <Home size={14} />
-            <span>Home</span>
+            <span className="hidden sm:inline">Home</span>
           </Link>
           <ChevronRight size={14} className="text-gray-600 shrink-0" />
           <span className="hidden sm:inline text-gray-500 shrink-0">Account</span>
           <ChevronRight size={14} className="hidden sm:inline text-gray-600 shrink-0" />
-          <span className="text-white truncate">Manager Profile</span>
+          <span className="text-white"><span className="hidden sm:inline">Manager </span>Profile</span>
         </div>
 
         <div className="flex items-center gap-1 p-1 rounded-xl bg-white/[0.04] border border-white/10 shrink-0">
@@ -206,10 +199,11 @@ export default function Profile() {
             <button
               key={tab.id}
               type="button"
+              aria-pressed={filter === tab.id}
               onClick={() => setFilter(tab.id)}
-              className={`px-2.5 sm:px-3 py-1 rounded-lg text-[9px] font-pixel uppercase tracking-wider transition-all cursor-pointer active:scale-[0.98] touch-manipulation ${
+              className={`px-2 sm:px-4 min-h-9 rounded-lg text-xs font-semibold transition-colors cursor-pointer active:scale-[0.98] touch-manipulation ${
                 filter === tab.id
-                  ? 'bg-white text-black shadow-[0_2px_10px_rgba(255,255,255,0.12)]'
+                  ? 'bg-emerald-200 text-emerald-950'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -219,18 +213,8 @@ export default function Profile() {
         </div>
       </header>
 
-      <div className="relative z-10 max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-8 space-y-4 sm:space-y-6">
-
-        {/* Hero Manager Dossier (Level 1 Main Container) */}
-        <motion.section
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-          className="relative overflow-hidden transform-gpu rounded-[1.75rem] sm:rounded-[2.2rem] lg:rounded-[2.5rem] bg-[#0c0d10] border border-white/10 p-4 sm:p-7 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.85)]"
-        >
-          {/* Subtle top-right atmospheric sheen */}
-          <div className="pointer-events-none absolute -top-20 -right-20 w-72 h-72 rounded-full bg-white/[0.025] blur-3xl" />
-
+      <main className="relative z-10 max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-8 space-y-4 sm:space-y-6">
+        <section className="rounded-3xl border border-white/10 bg-[#0c0d10] p-4 sm:p-7">
           <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
             {/* Left (7 cols): Franchise Pass Identity + Avatar with Overlapping Tier Medallion */}
             <div className="lg:col-span-7 flex items-center gap-4 sm:gap-5 min-w-0">
@@ -257,20 +241,20 @@ export default function Profile() {
 
               <div className="min-w-0 flex-1 space-y-1.5">
                 <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                  <span className="font-pixel text-[8px] uppercase tracking-wider px-2 py-0.5 rounded bg-white/5 border border-white/10 text-slate-400">
-                    {user?.isAnonymous ? 'Guest Pass' : user ? 'Verified Manager' : 'Solo Pass'}
+                  <span className="text-xs text-slate-300">
+                    {user?.isAnonymous ? 'Guest' : user ? 'Manager' : 'Solo'}
                   </span>
-                  <span className={`font-pixel text-[8px] sm:text-[9px] uppercase tracking-wider px-2 py-0.5 rounded border ${tier.badgeBg}`}>
+                  <span className={`text-xs font-bold px-2 py-0.5 rounded-lg border ${tier.badgeBg}`}>
                     {tier.name}
                   </span>
                 </div>
 
-                <h1 className="font-pixel text-[clamp(1.15rem,3.1vw,1.95rem)] uppercase tracking-tight text-white truncate drop-shadow-[0_2px_12px_rgba(255,255,255,0.08)]">
+                <h1 className="font-pixel text-[clamp(1.15rem,3.1vw,1.95rem)] leading-tight tracking-tight text-white [overflow-wrap:anywhere]">
                   {user?.displayName || 'Local Manager'}
                 </h1>
                 {user?.providerData?.some(p => p.providerId === 'google.com') && <DisplayNameEditor key={user.uid} user={user} />}
 
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-mono text-slate-400">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-300">
                   <span>{stats.rankedCount} ranked auctions</span>
                 </div>
               </div>
@@ -280,7 +264,7 @@ export default function Profile() {
             <div className="lg:col-span-5 w-full rounded-2xl bg-black/45 border border-white/10 p-3.5 sm:p-4">
               <div className="flex items-baseline justify-between gap-2">
                 <div>
-                  <div className="font-pixel text-[8px] sm:text-[9px] uppercase tracking-wider text-slate-400">
+                  <div className="text-sm font-bold text-white">
                     League Points
                   </div>
                   <div className="text-[11px] text-slate-300 mt-0.5">
@@ -304,43 +288,58 @@ export default function Profile() {
 
               <div className="mt-2.5 w-full h-2.5 rounded-full bg-white/[0.06] border border-white/10 overflow-hidden p-[2px]">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-slate-300 via-white to-emerald-400 shadow-[0_0_12px_rgba(255,255,255,0.28)] transition-all duration-500"
-                  style={{ width: `${stats.leaguePoints > 0 ? Math.max(4, tier.progressPct) : 0}%` }}
+                  className="h-full rounded-full bg-gradient-to-r from-teal-500 to-emerald-200 shadow-[0_0_12px_rgba(255,255,255,0.28)] transition-all duration-500"
+                  style={{ width: `${stats.leaguePoints > 0 ? tier.progressPct : 0}%` }}
                 />
               </div>
 
-              <div className="text-[10px] text-slate-500 mt-2 font-mono">
-                1st +25 • 2nd +18 • 3rd +15 • 4th +12 • 5th+ +5 pts
+              <div className="text-[11px] text-slate-400 mt-3">
+                1st +25 · 2nd +18 · 3rd +15 · 4th +12 · Others +5
               </div>
             </div>
           </div>
 
-          {/* All Badges (Unlocked & Locked) */}
+          <dl className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+            {[
+              ['Titles', stats.wins1st, stats.rankedCount + ' ranked', Crown, 'text-amber-300'],
+              ['Podiums', stats.top3Finishes, (stats.rankedCount ? Math.round(stats.top3Finishes * 100 / stats.rankedCount) : 0) + '% top 3', Trophy, 'text-violet-300'],
+              ['Playoffs', stats.top4Finishes, stats.top4Rate + '% top 4', Medal, 'text-emerald-300'],
+              ['Peak rating', stats.bestRating || '—', 'Average ' + (stats.avgRating || '—'), Flame, 'text-orange-300'],
+            ].map(([label, value, detail, Icon, color]) => (
+              <div key={label} className="rounded-2xl border border-white/10 bg-black/20 p-3 sm:p-4">
+                <dt className="flex items-center gap-2 text-xs font-medium text-slate-300 sm:text-sm">
+                  {React.createElement(Icon, { size: 16, className: color, 'aria-hidden': true })}{label}
+                </dt>
+                <dd className="mt-2 text-2xl font-bold tabular-nums sm:text-3xl">{value}</dd>
+                <dd className="mt-1 text-xs text-slate-400">{detail}</dd>
+              </div>
+            ))}
+          </dl>
           <div className="mt-5 pt-4 border-t border-white/10">
             <div className="flex items-center justify-between mb-2.5">
-              <span className="font-pixel text-[9px] uppercase tracking-wider text-slate-300">
+              <span className="text-sm font-bold text-white">
                 League Badges
               </span>
               <span className="font-mono text-[10px] text-slate-400">
                 {LEAGUE_TIERS.filter((t) => stats.leaguePoints >= t.min).length} / {LEAGUE_TIERS.length} unlocked
               </span>
             </div>
-            <div className="flex overflow-x-auto pb-1.5 snap-x sm:grid sm:grid-cols-5 sm:overflow-visible sm:pb-0 gap-2 sm:gap-2.5">
+            <div className="grid grid-cols-5 gap-1 sm:gap-3">
               {LEAGUE_TIERS.map((t) => {
                 const unlocked = stats.leaguePoints >= t.min;
                 const isCurrent = tier.name === t.name;
                 return (
                   <div
                     key={t.name}
-                    className={`relative min-w-[112px] sm:min-w-0 shrink-0 snap-start rounded-xl p-2.5 sm:p-3 border flex flex-col items-center text-center transition-all ${
+                    className={`relative min-w-0 rounded-xl py-2 sm:p-3 border flex flex-col items-center text-center transition-all ${
                       isCurrent
-                        ? 'bg-white/[0.07] border-white/25 shadow-[0_4px_20px_rgba(0,0,0,0.45)]'
+                        ? 'bg-emerald-300/10 border-emerald-300/50'
                         : unlocked
                         ? 'bg-[#0e1015]/95 border-white/10'
-                        : 'bg-black/35 border-white/[0.05] opacity-55'
+                        : 'bg-black/20 border-transparent'
                     }`}
                   >
-                    <span className="absolute top-2 right-2">
+                    <span className="absolute top-2 right-2 hidden sm:block">
                       {unlocked ? (
                         <Check size={11} className="text-emerald-400" />
                       ) : (
@@ -349,13 +348,14 @@ export default function Profile() {
                     </span>
                     <TierCrestSvg
                       tierName={t.name}
-                      className={`w-10 h-10 sm:w-11 sm:h-11 ${unlocked ? '' : 'grayscale opacity-70'}`}
+                      className={`w-10 h-10 sm:w-11 sm:h-11 ${unlocked ? '' : 'saturate-50 opacity-70'}`}
                     />
-                    <div className="mt-1.5 font-pixel text-[8px] sm:text-[9px] uppercase tracking-wider text-white truncate max-w-full">
-                      {t.name}
+                    <div className="mt-1.5 flex min-h-6 items-center text-[clamp(8px,2.45vw,12px)] font-semibold leading-tight text-white">
+                      <span className="sm:hidden">{t.short}</span>
+                      <span className="hidden sm:inline">{t.name}</span>
                     </div>
-                    <div className="text-[10px] font-mono text-slate-400 mt-0.5">
-                      {isCurrent ? 'Active' : unlocked ? 'Unlocked' : `${t.min} pts`}
+                    <div className="text-[9px] sm:text-xs tabular-nums text-slate-400 mt-0.5">
+                      {isCurrent ? 'Active' : unlocked ? 'Earned' : `${t.min} pts`}
                     </div>
                   </div>
                 );
@@ -363,80 +363,19 @@ export default function Profile() {
             </div>
           </div>
 
-          {/* 4-Card KPI Strip (Level 2 Elevated Tickets) */}
-          <div className="mt-5 grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
-            {[
-              {
-                eyebrow: 'Titles (1st)',
-                value: stats.wins1st,
-                sub: `of ${stats.rankedCount} ranked`,
-                icon: Crown,
-                barPct: stats.rankedCount > 0 ? Math.round((stats.wins1st / stats.rankedCount) * 100) : 0,
-                tilt: 'lg:hover:-rotate-1',
-              },
-              {
-                eyebrow: 'Top 3 Podium',
-                value: stats.top3Finishes,
-                sub: `${stats.rankedCount > 0 ? Math.round((stats.top3Finishes / stats.rankedCount) * 100) : 0}% podium rate`,
-                icon: Trophy,
-                barPct: stats.rankedCount > 0 ? Math.round((stats.top3Finishes / stats.rankedCount) * 100) : 0,
-                tilt: 'lg:hover:rotate-1',
-              },
-              {
-                eyebrow: 'Top 4 Playoffs',
-                value: stats.top4Finishes,
-                sub: `${stats.top4Rate}% playoff rate`,
-                icon: Medal,
-                barPct: stats.top4Rate,
-                tilt: 'lg:hover:-rotate-1',
-              },
-              {
-                eyebrow: 'Peak Rating',
-                value: stats.bestRating > 0 ? stats.bestRating : '—',
-                sub: `Avg: ${stats.avgRating > 0 ? stats.avgRating : '—'}`,
-                icon: Flame,
-                barPct: stats.bestRating,
-                tilt: 'lg:hover:rotate-1',
-              },
-            ].map((card) => {
-              const Icon = card.icon;
-              return (
-                <div
-                  key={card.eyebrow}
-                  className={`group rounded-2xl bg-[#0e1015]/95 border border-white/[0.06] hover:bg-white/[0.05] hover:border-white/15 p-3.5 sm:p-4 transform-gpu transition-all duration-200 active:scale-[0.98] lg:hover:-translate-y-0.5 ${card.tilt}`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-pixel text-[8px] sm:text-[9px] uppercase tracking-wider px-2 py-0.5 rounded bg-white/5 border border-white/10 text-slate-300">
-                      {card.eyebrow}
-                    </span>
-                    <Icon size={14} className="text-slate-400 group-hover:text-white transition-colors shrink-0" />
-                  </div>
-                  <div className="mt-2.5 text-2xl sm:text-3xl font-black font-mono text-white tracking-tight">
-                    {card.value}
-                  </div>
-                  <div className="text-[11px] text-slate-400 mt-0.5">{card.sub}</div>
-                  <div className="mt-2.5 h-1 w-full rounded-full bg-white/[0.05] overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-white/70 transition-all duration-500"
-                      style={{ width: `${Math.min(100, Math.max(0, card.barPct))}%` }}
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </motion.section>
+        </section>
+
 
         {/* 12-Column Split Section (THEME.md Section 6) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
           {/* Mode Breakdown (Left 5 cols) */}
           <section className="lg:col-span-5 rounded-[1.75rem] sm:rounded-[2.2rem] bg-[#0c0d10] border border-white/10 p-4 sm:p-6 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.85)] space-y-3.5">
             <div className="flex items-center justify-between">
-              <h2 className="font-pixel text-[10px] sm:text-xs uppercase tracking-wider text-white">
-                Mode Mastery
+              <h2 className="font-pixel text-base sm:text-lg tracking-tight text-white">
+                By auction mode
               </h2>
               <span className="font-pixel text-[8px] uppercase tracking-wider px-2 py-0.5 rounded bg-white/5 border border-white/10 text-slate-400">
-                {stats.modeBreakdown.length} Active
+                {stats.modeBreakdown.length} played
               </span>
             </div>
 
@@ -451,13 +390,13 @@ export default function Profile() {
                   return (
                     <div
                       key={m.mode}
-                      className="rounded-xl bg-[#0e1015]/95 border border-white/[0.05] hover:bg-white/[0.05] hover:border-white/10 p-3.5 transform-gpu transition-all duration-200 active:scale-[0.98]"
+                      className="border-t border-white/10 py-3"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-bold text-white">{MODE_LABELS[m.mode] || m.mode}</span>
+                        <span className="text-sm font-bold text-white">{MODE_LABELS[m.mode] || m.mode}</span>
                         <span className="font-mono text-[10px] text-slate-400">{m.played} played</span>
                       </div>
-                      <div className="mt-2 flex flex-wrap items-center gap-2 text-[10px] font-mono">
+                      <div className="mt-2 flex flex-wrap items-center gap-2 text-xs tabular-nums">
                         <span className="px-2 py-0.5 rounded bg-white/5 border border-white/10 text-slate-200">
                           1st: <strong>{m.wins1st}</strong>
                         </span>
@@ -481,11 +420,11 @@ export default function Profile() {
           {/* Recent Completed Finishes (Right 7 cols) */}
           <section className="lg:col-span-7 rounded-[1.75rem] sm:rounded-[2.2rem] bg-[#0c0d10] border border-white/10 p-4 sm:p-6 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.85)] space-y-3.5">
             <div className="flex items-center justify-between">
-              <h2 className="font-pixel text-[10px] sm:text-xs uppercase tracking-wider text-white">
+              <h2 className="font-pixel text-base sm:text-lg tracking-tight text-white">
                 Recent Finishes
               </h2>
               <span className="font-pixel text-[8px] uppercase tracking-wider px-2 py-0.5 rounded bg-white/5 border border-white/10 text-slate-400">
-                Last {stats.recentFinishes.length}
+                {stats.recentFinishes.length} results
               </span>
             </div>
 
@@ -502,27 +441,27 @@ export default function Profile() {
                 </Link>
               </div>
             ) : (
-              <div className="space-y-2 max-h-[420px] overflow-y-auto pr-1 custom-scrollbar">
+              <div className="divide-y divide-white/10">
                 {stats.recentFinishes.map((item) => {
                   const meta = findTeamById(item.teamId);
                   return (
                     <Link
                       key={item.roomId}
                       to={item.isLocal ? `/summary/${item.roomId}?server=local` : `/summary/${item.roomId}`}
-                      className="group flex items-center justify-between gap-3 px-3.5 py-3 rounded-xl bg-[#0e1015]/95 hover:bg-white/[0.06] border border-white/[0.05] hover:border-white/15 transform-gpu transition-all duration-200 active:scale-[0.98]"
+                      className="group flex items-center justify-between gap-2 px-1 py-3 hover:bg-white/[0.04] transition-colors"
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <span
                           className="w-9 h-9 rounded-xl flex items-center justify-center text-[10px] font-black shrink-0 border border-white/15 text-white"
                           style={{ backgroundColor: meta?.color ? `${meta.color}2e` : 'rgba(255,255,255,0.06)' }}
                         >
-                          {item.teamId || 'TM'}
+                          {meta?.logo ? <img src={meta.logo} alt="" className="size-7 object-contain" /> : item.teamId || 'TM'}
                         </span>
                         <div className="min-w-0">
-                          <div className="text-xs font-bold text-white truncate">
+                          <div className="text-sm font-semibold text-white truncate">
                             {item.teamName || item.teamId} • {MODE_LABELS[item.mode] || item.mode}
                           </div>
-                          <div className="text-[10px] text-slate-400 mt-0.5">
+                          <div className="text-xs text-slate-400 mt-0.5">
                             {item.isLocal ? 'Solo' : 'Cloud'} • {item.squadCount} players • Rating {item.rating}
                           </div>
                         </div>
@@ -530,8 +469,8 @@ export default function Profile() {
 
                       <div className="flex items-center gap-2.5 shrink-0">
                         <div className="text-right">
-                          <div className={`text-[10px] sm:text-xs font-pixel ${
-                            item.rank === 1 ? 'text-white' : item.rank && item.rank <= 3 ? 'text-emerald-300' : 'text-slate-300'
+                          <div className={`text-xs sm:text-sm font-bold tabular-nums ${
+                            item.rank === 1 ? 'text-amber-300' : item.rank && item.rank <= 3 ? 'text-emerald-300' : 'text-slate-300'
                           }`}>
                             {item.rank ? `#${item.rank} / ${item.totalTeams}` : 'Done'}
                           </div>
@@ -548,7 +487,7 @@ export default function Profile() {
             )}
           </section>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

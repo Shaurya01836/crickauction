@@ -17,10 +17,7 @@ import PageBackground from '../components/PageBackground';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 
 const AboutUs = () => {
-  useDocumentTitle(
-    'About Us | CrickAuction — The Premier IPL Auction Simulator',
-    'Learn about CrickAuction, our platform mission, AI bot valuation engine, realtime architecture, and engineering standards.'
-  );
+  useDocumentTitle();
 
   useEffect(() => {
     window.scrollTo(0, 0);

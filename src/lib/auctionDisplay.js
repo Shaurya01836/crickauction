@@ -207,6 +207,7 @@ const NATIONALITY_JERSEY_COLORS = {
   ZIM: { primary: '#dc2626', shade: '#b91c1c', accent: '#facc15', text: '#ffffff' },
   NED: { primary: '#ea580c', shade: '#c2410c', accent: '#1e3a8a', text: '#ffffff' },
   SCO: { primary: '#312e81', shade: '#1e1b4b', accent: '#e2e8f0', text: '#ffffff' },
+  USA: { primary: '#142953', shade: '#091733', accent: '#ef4444', text: '#ffffff' },
   DEFAULT: { primary: '#2563eb', shade: '#1d4ed8', accent: '#94a3b8', text: '#f8fafc' },
 };
 
@@ -244,15 +245,42 @@ export const getPlayerAvatar = (name = 'Player', country = '') => {
   const shortMapped = SHORT_JERSEY_NAMES[cleanName.toLowerCase()];
   const rawLabel = shortMapped || (first.length > 9 && last.length <= 9 ? last : first);
   const label = rawLabel.slice(0, 9).toUpperCase();
-  const fontSize = label.length <= 3 ? 11 : label.length <= 5 ? 8.5 : label.length <= 7 ? 6.8 : 5.5;
+  const printWidth = Math.min(41, label.length * 6.4);
+  const printName = label.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
   const rawCode = typeof country === 'string' ? country.trim().toUpperCase() : '';
   const code = COUNTRY_TO_CODE[rawCode] || rawCode;
   const kit = NATIONALITY_JERSEY_COLORS[code] || NATIONALITY_JERSEY_COLORS.DEFAULT;
 
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><clipPath id="j"><path d="M33 16 L43 16 L44 20 L56 20 L57 16 L67 16 L90 33 L80 50 L73 44 L73 86 L27 86 L27 44 L20 50 L10 33 Z"/></clipPath><pattern id="m" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 6 L6 0 M-1 1 L1 -1 M5 7 L7 5" stroke="#ffffff" stroke-width="0.7" opacity="0.1"/></pattern></defs><g clip-path="url(#j)"><rect width="100" height="100" fill="${kit.primary}"/><rect x="50" y="0" width="50" height="100" fill="${kit.shade}" opacity="0.45"/><polygon points="27,86 73,26 73,42 38,86" fill="#ffffff" opacity="0.08"/><rect width="100" height="100" fill="url(#m)"/><path d="M33 16 L43 16 L43 21 L17 42 L10 33 Z" fill="${kit.accent}"/><path d="M41 16 L44 21 L56 21 L59 16" fill="none" stroke="${kit.accent}" stroke-width="2.2" stroke-linejoin="round"/><line x1="12" y1="36" x2="21" y2="49" stroke="${kit.accent}" stroke-width="2.5"/><line x1="88" y1="36" x2="79" y2="49" stroke="${kit.accent}" stroke-width="2.5"/></g><text x="50" y="59" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif" font-weight="900" font-size="${fontSize}" letter-spacing="0.2" fill="${kit.text}" text-anchor="middle" dominant-baseline="middle">${label}</text></svg>`;
-
-  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 100 100">
+    <defs>
+      <linearGradient id="folds">
+        <stop stop-opacity=".45"/><stop offset=".12" stop-color="white" stop-opacity=".11"/>
+        <stop offset=".2" stop-opacity=".12"/><stop offset=".45" stop-color="white" stop-opacity=".06"/>
+        <stop offset=".72" stop-opacity=".09"/><stop offset=".85" stop-color="white" stop-opacity=".09"/>
+        <stop offset="1" stop-opacity=".5"/>
+      </linearGradient>
+      <pattern id="mesh" width="1.6" height="1.8" patternUnits="userSpaceOnUse">
+        <path d="M0 0h.6M.8 .9h.6" stroke-opacity=".16" stroke="black" stroke-width=".5"/>
+      </pattern>
+      <path id="body" d="M39 12Q29 14 24 18L25 43Q28 57 24 87Q50 91 76 87Q72 57 75 43L76 18L61 12Z"/>
+      <g id="side">
+        <path d="M36 13L23 18Q19 20 6 39L21 49L26 42Q25 24 36 13" fill="${kit.primary}"/>
+        <path d="M36 13L23 18Q19 20 6 39L21 49L26 42Q25 24 36 13" fill="url(#folds)"/>
+        <path d="M7 37L22 47M22 20L34 15" stroke="${kit.accent}" stroke-width="2.5"/>
+        <path d="M18 29L26 42L32 52L26 48L26 69L29 84L24 87L25 41Z" fill="${kit.shade}" opacity=".65"/>
+        <path d="M9 35L23 44" fill="none" stroke="white" stroke-opacity=".35" stroke-width=".5"/>
+      </g>
+    </defs>
+    <use xlink:href="#body" fill="${kit.primary}"/>
+    <use xlink:href="#body" fill="url(#folds)"/>
+    <use xlink:href="#side"/><use xlink:href="#side" transform="translate(100 0) scale(-1 1)"/>
+    <path d="M25 85Q50 89 75 85" stroke="black" opacity=".32" stroke-width=".6" stroke-dasharray="1 .5" fill="none"/>
+    <use xlink:href="#body" fill="url(#mesh)"/>
+    <path d="M38 12Q50 8 62 12Q50 27 38 12" fill="${kit.shade}"/>
+    <path d="M38 12Q50 27 62 12" fill="none" stroke="${kit.accent}" stroke-width="3"/>
+    <text x="50" y="44" text-anchor="middle" font-family="Impact, Haettenschweiler, 'Arial Black', sans-serif" font-weight="normal" font-size="${label.length > 7 ? 10 : 12}" letter-spacing=".55" textLength="${printWidth}" lengthAdjust="spacingAndGlyphs" fill="${kit.text}" stroke="#000" stroke-opacity=".25" stroke-width=".55" paint-order="stroke">${printName}</text>
+  </svg>`.replace(/\n\s*/g, '');  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 };
 
 /**

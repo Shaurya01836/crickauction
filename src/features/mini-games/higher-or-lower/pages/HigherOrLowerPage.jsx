@@ -11,10 +11,7 @@ import { useHigherOrLower } from '../hooks/useHigherOrLower.js';
 import ComparisonPlayerCard from '../components/ComparisonPlayerCard.jsx';
 
 export default function HigherOrLowerPage() {
-  useDocumentTitle(
-    'IPL Higher or Lower — Cricket Stats Game | CrickAuction',
-    'Compare verified IPL career stats: Runs, Wickets, Sixes, Strike Rate, Economy and more.'
-  );
+  useDocumentTitle();
 
   const { status, meta, players, error } = useMiniGamesData();
   const game = useHigherOrLower(players);

@@ -31,7 +31,8 @@ dist-ssr
 *.sw?
 tmp/
 ipl_stats_career.csv
-scripts/
+/scripts/*
+!/scripts/publicPages.js
 
 # Agent tooling
 .agents/

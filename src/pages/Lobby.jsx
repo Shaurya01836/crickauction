@@ -22,7 +22,7 @@ import {
   Clock,
   Wallet
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion as Motion, AnimatePresence } from 'framer-motion';
 
 import { TEAMS, getTeamsForMode, findTeamById } from '../data/teams';
 import { IPL_2027_RETENTIONS } from '../data/retentions';
@@ -365,9 +365,14 @@ const Lobby = () => {
     }
   };
 
-  const copyLink = () => {
+  const copyLink = async () => {
     const link = `${window.location.origin}${withServerParam(`/lobby/${id}`, server)}`;
-    navigator.clipboard.writeText(link);
+    try {
+      await navigator.clipboard.writeText(link);
+    } catch {
+      setActionError('Could not copy the invite. Share the room code instead.');
+      return;
+    }
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -381,8 +386,8 @@ const Lobby = () => {
   if (banError) {
     return (
       <div className="relative min-h-screen bg-transparent flex items-center justify-center p-6 font-primary text-white overflow-x-hidden">
-        <PageBackground />
-        <motion.div
+        <PageBackground showArt={false} />
+        <Motion.div
           {...enterProps({ opacity: 0, scale: 0.9 })}
           className="max-w-md w-full bg-[#0c0d10] border border-white/10 border-t-white/20 p-12 rounded-[3.5rem] text-center relative z-10 overflow-hidden"
         >
@@ -405,7 +410,7 @@ const Lobby = () => {
             <Home size={20} />
             BACK TO HOME
           </button>
-        </motion.div>
+        </Motion.div>
       </div>
     );
   }
@@ -417,9 +422,9 @@ const Lobby = () => {
   if (!user) {
     return (
       <div className="relative min-h-screen bg-transparent flex flex-col items-center justify-center py-12 px-4 font-sans text-white overflow-x-hidden">
-        <PageBackground />
+        <PageBackground showArt={false} />
 
-        <motion.div
+        <Motion.div
           {...enterProps({ opacity: 0, y: 20 })}
           className="relative z-10 w-full md:w-xl max-md bg-white/[0.015] border border-white/10 rounded-[2rem] p-2.5 sm:p-3 shadow-2xl"
         >
@@ -492,7 +497,7 @@ const Lobby = () => {
               </form>
             )}
           </div>
-        </motion.div>
+        </Motion.div>
 
         <button onClick={() => navigate('/')} className="mt-8 text-[10px] font-black text-slate-500 hover:text-white uppercase tracking-[0.3em] transition-all flex items-center gap-2 cursor-pointer">
           <Home size={14} /> Back to Base
@@ -510,8 +515,8 @@ const Lobby = () => {
     const isCancelled = currentAuction?.status === 'cancelled';
     return (
       <div className="relative min-h-screen bg-transparent flex items-center justify-center p-6 text-white font-sans overflow-x-hidden">
-        <PageBackground />
-        <motion.div
+        <PageBackground showArt={false} />
+        <Motion.div
           {...enterProps({ opacity: 0, scale: 0.9 })}
           className="max-w-md w-full bg-[#0c0d10] border border-white/10 p-8 rounded-[2rem] text-center relative z-10 shadow-2xl overflow-hidden"
         >
@@ -532,7 +537,7 @@ const Lobby = () => {
           >
             <Home size={16} /> Back to Base
           </button>
-        </motion.div>
+        </Motion.div>
       </div>
     );
   }
@@ -541,18 +546,18 @@ const Lobby = () => {
     // ═══ TEAM SELECTION OVERLAY ═══
     return (
       <div className="relative min-h-screen bg-transparent flex flex-col items-center py-12 px-4 font-sans text-white overflow-x-hidden">
-        <PageBackground />
+        <PageBackground showArt={false} />
 
-        <motion.div
+        <Motion.div
           {...enterProps({ opacity: 0, y: 20 })}
           className="w-full max-w-4xl z-10"
         >
-          <div className="text-center mb-12 sm:mb-16">
-            <h1 className="text-3xl sm:text-5xl md:text-6xl font-pixel uppercase tracking-tight text-white mb-3 drop-shadow-[0_2px_12px_rgba(255,255,255,0.08)]">Select Your Squad</h1>
-            <p className="text-slate-400 font-bold text-xs uppercase tracking-[0.25em]">Choose a vacant franchise to enter the auction hub</p>
+          <div className="text-center mb-6 sm:mb-9">
+            <h1 className="text-2xl sm:text-4xl md:text-5xl font-pixel uppercase tracking-tight text-white mb-3 drop-shadow-[0_2px_12px_rgba(255,255,255,0.08)]">Choose your franchise</h1>
+            <p className="text-slate-400 text-sm">Select an available team to join the lobby.</p>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3.5 sm:gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2 sm:gap-4">
             {getTeamsForMode(currentAuction?.auctionType).map((team) => {
               const isTaken = teamAssignments[team.id];
               const miniMeta = currentAuction?.auctionType === 'mini' ? IPL_2027_RETENTIONS[team.id] : null;
@@ -561,9 +566,9 @@ const Lobby = () => {
                   key={team.id}
                   onClick={() => handleTeamSelect(team.id)}
                   disabled={!!humanAssignments[team.id]}
-                  className={`relative group/sel p-5 sm:p-6 rounded-2xl sm:rounded-[1.75rem] border transition-all duration-300 flex flex-col items-center gap-3.5 sm:gap-4 ${isTaken
-                    ? 'bg-white/[0.01] border-white/5 opacity-20 grayscale cursor-not-allowed'
-                    : 'bg-[#0e1015]/90 border-white/5 hover:bg-white/[0.04] hover:border-white/15 hover:scale-[1.03] active:scale-95 shadow-xl cursor-pointer'
+                  className={`relative group/sel min-w-0 p-3 sm:p-5 rounded-2xl sm:rounded-[1.75rem] border transition-all duration-300 flex flex-col items-center gap-2 sm:gap-3 ${humanAssignments[team.id]
+                    ? 'bg-white/[0.01] border-white/5 opacity-60 grayscale cursor-not-allowed'
+                    : 'bg-[#0e1015]/90 border-white/5 hover:bg-emerald-300/10 hover:border-emerald-300/50 active:scale-95 shadow-xl cursor-pointer'
                     }`}
                 >
                   <div className="w-16 h-16 sm:w-20 sm:h-20 bg-white/5 border border-white/5 rounded-2xl p-2 flex items-center justify-center">
@@ -571,11 +576,11 @@ const Lobby = () => {
                   </div>
                   <div className="text-center w-full">
                     <p className="text-[10px] sm:text-xs font-black uppercase tracking-widest text-white">{team.id}</p>
-                    <p className="text-[8px] font-bold uppercase tracking-widest text-slate-400 mt-0.5">{isTaken ? (isTaken.split(' ')[0]) : 'Available'}</p>
+                    <p className="truncate text-xs text-slate-300 mt-1">{isTaken ? (isTaken.split(' ')[0]) : 'Available'}</p>
                     {miniMeta && (
                       <div className="mt-2 pt-1.5 border-t border-white/5 flex flex-col items-center gap-0.5">
-                        <span className="text-[9px] font-mono font-bold text-emerald-400">₹{formatCrores(miniMeta.remainingPurse, 1)} Cr</span>
-                        <span className="text-[7.5px] font-bold uppercase tracking-wider text-slate-400">{miniMeta.players?.length || 0} Retained</span>
+                        <span className="text-xs font-bold text-emerald-300">₹{formatCrores(miniMeta.remainingPurse, 1)} Cr</span>
+                        <span className="text-[10px] font-medium text-slate-400">{miniMeta.players?.length || 0} Retained</span>
                       </div>
                     )}
                   </div>
@@ -598,14 +603,14 @@ const Lobby = () => {
               ← Cancel & Exit
             </button>
           </div>
-        </motion.div>
+        </Motion.div>
       </div>
     );
   }
 
   // ─── Authenticated State ───
   return (
-    <div className="relative min-h-screen bg-transparent flex flex-col items-center pt-8 px-4 font-sans text-white overflow-x-hidden">
+    <div className="relative min-h-screen bg-transparent flex flex-col items-center pt-4 sm:pt-7 px-3 sm:px-5 font-sans text-white overflow-x-hidden">
 
       {actionError && (
         <div
@@ -616,37 +621,35 @@ const Lobby = () => {
         </div>
       )}
 
-      <PageBackground />
+      <PageBackground showArt={false} />
 
-      {/* Top Navigation */}
-      <div className="w-full max-w-6xl flex flex-nowrap items-center justify-between gap-1.5 sm:gap-2 md:gap-4 mb-6 md:mb-10 z-20 px-2 sm:px-4 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <div className="flex items-center gap-1.5 sm:gap-3 md:gap-4 min-w-0">
-          <button
-            onClick={handleExitRequest}
-            className="shrink-0 p-2 sm:p-2.5 md:p-3 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl sm:rounded-2xl transition-all group flex items-center gap-1.5 sm:gap-2 cursor-pointer active:scale-95"
-            title="Exit Hub"
-          >
-            <Home size={16} className="group-hover:scale-110 transition-transform shrink-0" />
-            <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-widest hidden sm:block whitespace-nowrap">Exit Hub</span>
+      <header className="relative z-20 mb-4 flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 sm:mb-6">
+        <div className="flex w-full items-center gap-2 sm:gap-4 lg:w-auto">
+          <button onClick={handleExitRequest} aria-label="Exit lobby" title="Exit lobby"
+            className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-xl border border-white/10 bg-white/5 hover:bg-white/10">
+            <Home size={18} />
           </button>
-          <div className="h-6 sm:h-8 md:h-10 w-px bg-white/10 shrink-0" />
-          <div className="flex flex-col min-w-0">
-            <span className="text-[7px] sm:text-[9px] font-black text-slate-500 uppercase tracking-widest leading-none mb-0.5 sm:mb-1 whitespace-nowrap">Room ID</span>
-            <span className="text-sm sm:text-base md:text-lg font-mono font-bold text-white tracking-tight leading-none truncate">{id}</span>
+          <div className="min-w-0 flex-1 lg:flex-none">
+            <h1 className="text-xs text-slate-400">{spectateMode ? 'Spectating' : 'Room code'}</h1>
+            <p className="font-mono text-lg font-bold tracking-wider text-emerald-200 sm:text-xl">{id}</p>
           </div>
-          {spectateMode && (
-            <div className="flex items-center gap-1 px-2.5 py-1 bg-white/5 border border-white/10 rounded-full text-slate-300 font-black text-[8px] sm:text-[9px] uppercase tracking-widest whitespace-nowrap shrink-0">
-              <Eye size={11} className="sm:w-3 sm:h-3" />
-              <span>SPECTATING</span>
-            </div>
-          )}
+          <button type="button" onClick={copyLink} aria-live="polite"
+            className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 text-xs font-semibold hover:bg-white/10">
+            {copied ? <CheckCircle2 size={16} className="text-emerald-300" /> : <Copy size={16} />}
+            {copied ? 'Copied' : 'Copy link'}
+          </button>
+          <button type="button" onClick={shareWhatsApp} aria-label="Share via WhatsApp" title="Share via WhatsApp"
+            className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-emerald-300/20 bg-emerald-300/10 text-xs font-semibold text-emerald-200 hover:bg-emerald-300/20 sm:px-3">
+            <MessageSquare size={17} />
+            <span className="hidden sm:inline">WhatsApp</span>
+          </button>
         </div>
 
         {isAdmin && (
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className="flex w-full items-center gap-2 lg:w-auto">
             {canAddBots && <button
               onClick={() => fillEmptyTeamsWithBots(id)}
-              className="shrink-0 px-2.5 sm:px-3 md:px-4 py-2 sm:py-2.5 md:py-3 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl sm:rounded-2xl font-black text-[9px] sm:text-[10px] md:text-xs uppercase tracking-wider text-slate-300 hover:text-white transition-all flex items-center gap-1.5 sm:gap-2 cursor-pointer active:scale-95 whitespace-nowrap"
+              className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 text-sm font-semibold whitespace-nowrap hover:bg-white/10 cursor-pointer"
               title="Add AI Bots to unassigned franchises"
             >
               <Zap size={12} className="text-slate-400 shrink-0 sm:w-[14px] sm:h-[14px]" />
@@ -656,16 +659,16 @@ const Lobby = () => {
               onClick={handleStartAuction}
               disabled={isStarting || !canStartAuction}
               title={!canStartAuction ? `Add at least ${MIN_TEAMS_TO_START} teams to start` : undefined}
-              className="shrink-0 px-3.5 sm:px-5 md:px-8 py-2 sm:py-2.5 md:py-3 bg-white hover:bg-slate-200 text-black rounded-xl sm:rounded-2xl font-black text-[9px] sm:text-[10px] md:text-xs uppercase tracking-wider md:tracking-widest shadow-[0_10px_30px_rgba(255,255,255,0.08)] disabled:opacity-50 transition-all active:scale-95 cursor-pointer whitespace-nowrap"
+              className="flex min-h-11 flex-1 items-center justify-center rounded-xl bg-emerald-200 px-5 text-sm font-bold whitespace-nowrap text-emerald-950 hover:bg-emerald-100 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
             >
               <div className="flex items-center gap-1 sm:gap-1.5 md:gap-2">
                 {isStarting && <Loader2 size={14} className="animate-spin text-black shrink-0 md:w-4 md:h-4" />}
-                <span>{isStarting ? 'Igniting...' : 'Start Auction'}</span>
+                <span>{isStarting ? 'Starting...' : 'Start Auction'}</span>
               </div>
             </button>
           </div>
         )}
-      </div>
+      </header>
 
       {/* Matchmaking Countdown / Unavailable Banner */}
       {isMatchmakingLobby && matchmakingSecondsLeft !== null && (
@@ -718,25 +721,28 @@ const Lobby = () => {
         </div>
       )}
 
-      <motion.div
+      <Motion.div
         {...enterProps({ opacity: 0, y: 30 }, { transition: { delay: 0.1 } })}
         className="w-full max-w-6xl bg-white/[0.015] border border-white/10 rounded-[2rem] p-2 sm:p-3 shadow-2xl z-10 relative mt-2"
       >
         <div className="bg-[#0c0d10] rounded-[1.75rem] border border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-0 items-stretch divide-y lg:divide-y-0 lg:divide-x divide-white/10 overflow-hidden">
 
           {/* Left Column: Management Hub */}
-          <div className="lg:col-span-5 w-full flex flex-col p-5 sm:p-6 md:p-8 relative gap-5 sm:gap-6">
+          <div className="lg:col-span-5 min-w-0 flex flex-col p-3 sm:p-6 relative gap-4">
             {/* Auction Rules Section */}
             <div>
               <div className="flex items-center gap-2 mb-3 sm:mb-4">
-                <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Auction Rules</h3>
+                <h3 className="font-pixel text-sm text-white">Auction lobby</h3>
+                <span className="ml-auto text-xs tabular-nums text-emerald-200">{teamCount}/{getTeamsForMode(currentAuction.auctionType).length} teams</span>
               </div>
 
               <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
                 <div className="p-3 bg-white/[0.02] rounded-xl border border-white/5">
-                  <span className="text-[8px] font-black text-slate-500 uppercase tracking-widest block mb-1">Auction Mode</span>
-                  <span className="text-[11px] font-black text-white uppercase tracking-tight">
-                    {currentAuction?.auctionType === 'sprint5' ? '5-Player Sprint' :
+                  <span className="block mb-1 text-[11px] text-slate-400">Auction Mode</span>
+                  <span className="text-sm font-semibold text-white">
+                    {currentAuction?.auctionType === 'mega2025' ? 'IPL Mega 2025' :
+                      currentAuction?.auctionType === 'vintage' ? 'IPL 2018 Vintage' :
+                      currentAuction?.auctionType === 'sprint5' ? '5-Player Sprint' :
                       currentAuction?.auctionType === 'sprint11' ? '11-Player Classic' :
                       currentAuction?.auctionType === 'legends' ? 'All-Time Legends XI' :
                       currentAuction?.auctionType === 'hundred' ? 'The Hundred (UK)' :
@@ -745,10 +751,10 @@ const Lobby = () => {
                   </span>
                 </div>
                 <div className="p-3 bg-white/[0.02] rounded-xl border border-white/5">
-                  <span className="text-[8px] font-black text-slate-500 uppercase tracking-widest block mb-1">
+                  <span className="block mb-1 text-[11px] text-slate-400">
                     {currentAuction?.auctionType === 'mini' ? 'Purse Cap' : 'Initial Budget'}
                   </span>
-                  <span className="text-[11px] font-black text-slate-100 uppercase tracking-tight">
+                  <span className="text-sm font-semibold text-slate-100">
                     {currentAuction?.auctionType === 'mini' && currentUserPlayer?.team && IPL_2027_RETENTIONS[currentUserPlayer.team]
                       ? `₹${formatCrores(IPL_2027_RETENTIONS[currentUserPlayer.team].remainingPurse, 1)} Cr`
                       : currentAuction?.auctionType === 'mini'
@@ -757,14 +763,14 @@ const Lobby = () => {
                   </span>
                 </div>
                 <div className="p-3 bg-white/[0.02] rounded-xl border border-white/5">
-                  <span className="text-[8px] font-black text-slate-500 uppercase tracking-widest block mb-1">Squad Capacity</span>
-                  <span className="text-[11px] font-black text-slate-100 uppercase tracking-tight">
+                  <span className="block mb-1 text-[11px] text-slate-400">Squad Capacity</span>
+                  <span className="text-sm font-semibold text-slate-100">
                     {toFiniteNumber(currentAuction?.squadLimit, 25)} Players
                   </span>
                 </div>
                 <div className="p-3 bg-white/[0.02] rounded-xl border border-white/5">
-                  <span className="text-[8px] font-black text-slate-500 uppercase tracking-widest block mb-1">Overseas Quota</span>
-                  <span className="text-[11px] font-black text-purple-400 uppercase tracking-tight">
+                  <span className="block mb-1 text-[11px] text-slate-400">Overseas Quota</span>
+                  <span className="text-sm font-semibold text-violet-300">
                     Max {toFiniteNumber(currentAuction?.overseasLimit, 8)}
                   </span>
                 </div>
@@ -778,14 +784,14 @@ const Lobby = () => {
             <div>
               <div className="flex items-center justify-between mb-3 sm:mb-4">
                 <div className="flex items-center gap-2">
-                  <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Claim Franchise</h3>
+                  <h3 className="font-pixel text-sm text-white">Choose franchise</h3>
                 </div>
                 {currentUserPlayer?.team && (
                   <div className="text-[9px] font-black text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded uppercase tracking-wider">Locked In</div>
                 )}
               </div>
 
-              <div className="grid grid-cols-5 gap-2 sm:gap-2.5">
+              <div className={`grid gap-1 sm:gap-2 ${currentAuction.auctionType === 'hundred' ? 'grid-cols-4' : 'grid-cols-5'}`}>
                 {getTeamsForMode(currentAuction?.auctionType).map((team) => {
                   const isTaken = teamAssignments[team.id];
                   const isHumanTaken = humanAssignments[team.id];
@@ -796,14 +802,12 @@ const Lobby = () => {
                     <button
                       key={team.id}
                       onClick={() => handleTeamSelect(team.id)}
+                      aria-pressed={isMine}
                       disabled={!!isHumanTaken && !isMine}
-                      className={`relative group/team flex flex-col items-center justify-center p-2 rounded-xl transition-all duration-200 border cursor-pointer ${isMine
-                        ? 'bg-white/10 border-white/25 scale-[1.02] shadow-lg'
-                        : isTaken
-                          ? isHumanTaken
-                            ? 'border-transparent opacity-20 grayscale cursor-not-allowed'
-                            : 'border-transparent opacity-45 grayscale hover:opacity-80 hover:grayscale-0'
-                          : 'border-transparent hover:bg-white/[0.04]'
+                      className={`relative group/team min-w-0 flex flex-col items-center justify-center px-0.5 py-2 rounded-xl transition-all duration-200 border cursor-pointer ${isMine
+                        ? 'bg-emerald-300/10 border-emerald-300/60'
+                        : isHumanTaken ? 'border-white/5 opacity-60 grayscale cursor-not-allowed'
+                          : 'border-white/10 bg-white/[0.03] hover:border-emerald-300/40'
                         }`}
                     >
                       {isMine && (
@@ -812,15 +816,18 @@ const Lobby = () => {
                         </div>
                       )}
 
-                      <div className={`w-9 h-9 rounded-xl bg-white/5 border border-white/5 p-1.5 flex items-center justify-center mb-1.5 transition-all duration-300 ${isMine ? 'scale-105 border-white/20 shadow-md' : 'group-hover/team:scale-105'}`}>
+                      <div className={`size-8 sm:size-10 rounded-xl p-0.5 flex items-center justify-center mb-1.5 transition-all duration-300 ${isMine ? 'scale-105 border-white/20 shadow-md' : 'group-hover/team:scale-105'}`}>
                         {isSelectingTeam === team.id ? <Loader2 size={14} className="animate-spin text-white" /> : <img src={team.logo} alt={`${team.name || team.id} Logo`} className="w-full h-full object-contain" />}
                       </div>
 
-                      <span className={`text-[8px] font-black uppercase text-center tracking-tighter truncate w-full ${isMine ? 'text-white' : 'text-slate-500'}`}>
-                        {isTaken ? isTaken.split(' ')[0] : team.id}
+                      <span className={`text-[10px] font-bold text-center truncate w-full ${isMine ? 'text-white' : 'text-slate-300'}`}>
+                        {team.id}
+                      </span>
+                      <span className="w-full truncate text-center text-[10px] text-slate-400" title={isTaken || undefined}>
+                        {isMine ? 'You' : isHumanTaken ? isTaken.split(' ')[0] : isTaken ? 'AI' : 'Open'}
                       </span>
                       {miniMeta && (
-                        <span className="text-[7.5px] font-mono font-bold text-emerald-400 leading-tight mt-0.5">
+                        <span className="text-[9px] sm:text-[10px] tabular-nums font-semibold text-emerald-300 leading-tight mt-0.5">
                           ₹{formatCrores(miniMeta.remainingPurse, 1)}Cr
                         </span>
                       )}
@@ -864,32 +871,6 @@ const Lobby = () => {
             {/* Divider */}
             <div className="w-full h-px bg-white/5" />
 
-            {/* Share Section */}
-            <div>
-              <div className="flex items-center gap-2 mb-3 sm:mb-4">
-                <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Invite Players</h3>
-              </div>
-
-              <div className="flex gap-2 sm:gap-3">
-                <div className="flex-1 bg-black/40 border border-white/10 rounded-xl px-3 sm:px-4 py-2 sm:py-2.5 text-[11px] sm:text-xs text-slate-400 font-mono font-medium truncate flex items-center">
-                  {window.location.href}
-                </div>
-                <button onClick={copyLink} className="p-2.5 sm:p-3 bg-white/5 hover:bg-white/10 rounded-xl transition-all border border-white/5 relative group/copy cursor-pointer text-slate-300 hover:text-white" title="Copy Link">
-                  {copied ? <CheckCircle2 size={16} className="text-emerald-400 sm:w-[18px] sm:h-[18px]" /> : <Copy size={16} className="group-hover/copy:scale-110 transition-transform sm:w-[18px] sm:h-[18px]" />}
-                </button>
-                <button
-                  onClick={shareWhatsApp}
-                  className="p-2.5 sm:p-3 bg-[#25D366]/5 hover:bg-[#25D366]/10 rounded-xl transition-all border border-[#25D366]/10 text-[#25D366] group/wa cursor-pointer"
-                  title="Share to WhatsApp"
-                >
-                  <MessageSquare size={16} className="group-hover/wa:scale-110 transition-transform sm:w-[18px] sm:h-[18px]" />
-                </button>
-              </div>
-            </div>
-
-            {/* Divider */}
-            <div className="w-full h-px bg-white/5" />
-
             {/* ─── Bot Education Card (Modal Trigger) ─── */}
             {canAddBots && <div>
               <button
@@ -901,7 +882,7 @@ const Lobby = () => {
                     <h3 className="text-[11px] font-black uppercase tracking-[0.15em] text-white flex items-center gap-1.5">
                       About AI Bots
                     </h3>
-                    <p className="text-[9px] text-slate-400 font-medium mt-0.5">Online lobbies may include AI managers; incoming humans replace them</p>
+                    <p className="text-[9px] text-slate-400 font-medium mt-0.5">Managers can replace bots when joining.</p>
                   </div>
                 </div>
                 <Info size={16} className="text-slate-400 group-hover:text-white transition-colors" />
@@ -911,7 +892,7 @@ const Lobby = () => {
           </div>
 
           {/* Right Column: Engagement Hub */}
-          <div className="lg:col-span-7 w-full p-5 sm:p-6 md:p-8 flex flex-col justify-start">
+          <div className="lg:col-span-7 min-w-0 p-3 sm:p-6 flex flex-col justify-start">
             {/* Tabs Header */}
             <div className="flex bg-white/[0.02] p-1 gap-1 rounded-xl mb-5 sm:mb-6 border border-white/5">
               {[
@@ -920,9 +901,10 @@ const Lobby = () => {
               ].map(tab => (
                 <button
                   key={tab.id}
+                  aria-pressed={activeTab === tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`flex-1 py-2.5 sm:py-3 flex flex-col items-center justify-center gap-1 sm:gap-1.5 transition-all rounded-lg cursor-pointer ${activeTab === tab.id
-                    ? 'bg-white text-black shadow-md'
+                  className={`flex-1 py-2.5 sm:py-3 flex items-center justify-center gap-3 transition-colors rounded-lg cursor-pointer ${activeTab === tab.id
+                    ? 'bg-emerald-300/10 text-emerald-200'
                     : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
                     }`}
                 >
@@ -937,7 +919,7 @@ const Lobby = () => {
                       </span>
                     )}
                   </span>
-                  <span className="text-[9px] font-black uppercase tracking-widest">{tab.id === 'players' ? `${tab.label} (${players.length})` : tab.label}</span>
+                  <span className="text-sm font-semibold">{tab.id === 'players' ? `${tab.label} (${players.length})` : tab.label}</span>
                 </button>
               ))}
             </div>
@@ -945,16 +927,16 @@ const Lobby = () => {
             <div className="flex-1 overflow-y-auto max-h-[500px] custom-scrollbar pr-1">
               <AnimatePresence mode="wait">
                 {activeTab === 'players' && (
-                  <motion.div
+                  <Motion.div
                     key="p-list"
                     {...enterProps({ opacity: 0, y: 10 })}
                     {...exitProps({ opacity: 0, y: -10 })}
-                    className="space-y-3 sm:space-y-3.5"
+                    className="space-y-2"
                   >
                     {players.map((player, idx) => {
                       const playerTeam = findTeamById(player.team);
                       return (
-                        <motion.div
+                        <Motion.div
                           key={`${player.id}-${idx}`}
                           {...enterProps({ opacity: 0, x: -10 }, { transition: { delay: idx * 0.05 } })}
                           className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 sm:gap-3 bg-white/[0.015] border border-white/5 p-3 sm:p-3.5 rounded-xl group transition-all hover:bg-white/[0.04] hover:border-white/10"
@@ -970,12 +952,12 @@ const Lobby = () => {
                             </div>
                             <div className="min-w-0 flex-1">
                               <div className="flex flex-wrap items-center gap-1.5">
-                                <p className="font-black text-xs sm:text-sm text-white uppercase tracking-tight truncate max-w-[160px] sm:max-w-none">{player.name}</p>
+                                <p className="font-bold text-sm text-white truncate max-w-[160px] sm:max-w-none">{player.name}</p>
                                 {player.isHost && <Crown size={13} className="text-amber-300 fill-amber-300 shrink-0" />}
                                 {player.id === user?.uid && <span className="text-[8px] font-black bg-white/10 px-1.5 py-0.5 rounded text-slate-400 shrink-0">YOU</span>}
                               </div>
-                              <p className="text-[9px] text-slate-500 font-bold uppercase tracking-[0.15em] sm:tracking-[0.2em] mt-0.5 truncate">
-                                {playerTeam?.name || (player.team === '' ? 'CALIBRATING...' : player.team)}
+                              <p className="text-xs text-slate-400 mt-0.5 truncate">
+                                {playerTeam?.name || (player.team === '' ? 'Choosing a team...' : player.team)}
                               </p>
                             </div>
                           </div>
@@ -983,8 +965,8 @@ const Lobby = () => {
                           <div className="flex items-center justify-between sm:justify-end w-full sm:w-auto pt-2 sm:pt-0 border-t border-white/5 sm:border-0 gap-3">
                             <div className="flex items-center gap-1.5 sm:flex-col sm:items-end">
                               <div className={`w-1.5 h-1.5 rounded-full ${player.isBot || player.isOnline ? 'bg-emerald-400' : 'bg-gray-700'}`} />
-                              <span className={`text-[8px] font-black uppercase tracking-wider ${player.isBot || player.isOnline ? 'text-emerald-400' : 'text-gray-600'}`}>
-                                {player.isBot || player.isOnline ? 'ONLINE' : 'OFFLINE'}
+                              <span className={`text-[10px] font-bold tracking-wide ${player.isBot || player.isOnline ? 'text-emerald-400' : 'text-gray-600'}`}>
+                                {player.isBot ? 'AI' : player.isOnline ? 'Online' : 'Offline'}
                               </span>
                             </div>
 
@@ -1002,41 +984,41 @@ const Lobby = () => {
                             {isAdmin && !player.isHost && !(player.isBot || player.id.startsWith('bot_')) && (
                               <button
                                 onClick={() => handleKickPlayer(player)}
-                                className="sm:opacity-0 group-hover:opacity-100 p-1.5 text-slate-400 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-all cursor-pointer"
+                                className="p-2.5 text-slate-400 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-all cursor-pointer"
                                 title="Remove Player"
                               >
                                 <UserMinus size={15} />
                               </button>
                             )}
                           </div>
-                        </motion.div>
+                        </Motion.div>
                       );
                     })}
-                  </motion.div>
+                  </Motion.div>
                 )}
 
                 {activeTab === 'chat' && (
-                  <motion.div
+                  <Motion.div
                     key="chat"
                     {...enterProps({ opacity: 0, y: 10 })}
                     {...exitProps({ opacity: 0, y: -10 })}
                     className="h-[400px]"
                   >
                     <TextChat roomId={id} />
-                  </motion.div>
+                  </Motion.div>
                 )}
               </AnimatePresence>
             </div>
           </div>
         </div>
-      </motion.div>
+      </Motion.div>
 
       {/* ─── AI Bots Info Modal ─── */}
       <AnimatePresence>
         {canAddBots && showBotInfo && (
           <div className="fixed inset-0 z-[999] flex items-center justify-center p-3 sm:p-4 md:p-6">
             {/* Backdrop */}
-            <motion.div
+            <Motion.div
               {...enterProps({ opacity: 0 })}
               {...exitProps({ opacity: 0 })}
               onClick={() => setShowBotInfo(false)}
@@ -1044,7 +1026,7 @@ const Lobby = () => {
             />
 
             {/* Modal Card */}
-            <motion.div
+            <Motion.div
               {...enterProps({ opacity: 0, scale: 0.95, y: 20 }, { transition: { type: 'spring', damping: 25, stiffness: 300 } })}
               {...exitProps({ opacity: 0, scale: 0.95, y: 20 })}
               className="relative w-full max-w-lg max-h-[85vh] sm:max-h-[90vh] bg-[#0c0d10] border border-white/10 rounded-3xl sm:rounded-[2rem] p-5 sm:p-6 md:p-7 shadow-[0_25px_60px_rgba(0,0,0,0.85)] z-10 flex flex-col my-auto overflow-hidden"
@@ -1124,7 +1106,7 @@ const Lobby = () => {
                   )}
                 </div>
               </div>
-            </motion.div>
+            </Motion.div>
           </div>
         )}
       </AnimatePresence>
@@ -1133,7 +1115,7 @@ const Lobby = () => {
       <AnimatePresence>
         {showExitConfirm && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-            <motion.div
+            <Motion.div
               initial={{ opacity: 0, scale: 0.95, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
@@ -1170,7 +1152,7 @@ const Lobby = () => {
                   Close & Exit
                 </button>
               </div>
-            </motion.div>
+            </Motion.div>
           </div>
         )}
       </AnimatePresence>
@@ -1179,7 +1161,7 @@ const Lobby = () => {
       <AnimatePresence>
         {inspectingRetentionsTeam && IPL_2027_RETENTIONS[inspectingRetentionsTeam] && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-            <motion.div
+            <Motion.div
               initial={{ opacity: 0, scale: 0.95, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
@@ -1281,7 +1263,7 @@ const Lobby = () => {
                   Close Roster
                 </button>
               </div>
-            </motion.div>
+            </Motion.div>
           </div>
         )}
       </AnimatePresence>

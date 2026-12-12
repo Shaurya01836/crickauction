@@ -6,7 +6,7 @@ import PageBackground from '../components/PageBackground';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 
 const PrivacyPolicy = () => {
-  useDocumentTitle('Privacy Policy | CrickAuction', 'Privacy Policy for CrickAuction.');
+  useDocumentTitle();
 
   useEffect(() => {
     window.scrollTo(0, 0);

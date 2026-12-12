@@ -6,7 +6,7 @@ import PageBackground from '../components/PageBackground';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 
 const TermsConditions = () => {
-  useDocumentTitle('Terms of Service | CrickAuction', 'Terms of Service for CrickAuction.');
+  useDocumentTitle();
 
   useEffect(() => {
     window.scrollTo(0, 0);

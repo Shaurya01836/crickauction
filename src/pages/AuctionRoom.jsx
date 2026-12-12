@@ -1750,10 +1750,10 @@ const AuctionRoom = () => {
                                           {/* 1. Hero image: fixed-height portrait on left (mobile & desktop/tablet) */}
                                           <div className="relative w-24 sm:w-44 md:w-48 lg:w-52 h-[136px] sm:h-[215px] md:h-[225px] lg:h-[235px] bg-[#0c0d10] rounded-xl sm:rounded-2xl overflow-hidden border border-white/10 z-10 sm:shadow-[0_12px_40px_rgba(0,0,0,0.4)] group shrink-0">
                                              <img
-                                                src={currentPlayer.image}
+                                                src={currentPlayer.image || getPlayerAvatar(currentPlayer.name, currentPlayer.country)}
                                                 alt={currentPlayer.name}
                                                 decoding="async"
-                                                className="w-full h-full object-cover object-top sm:group-hover:scale-105 transition-transform duration-500"
+                                                className="w-full h-full object-cover object-top [&[src^='data:image/svg+xml']]:object-contain [&[src^='data:image/svg+xml']]:object-center sm:group-hover:scale-105 transition-transform duration-500"
                                                 onError={(e) => {
                                                    e.currentTarget.onerror = null;
                                                    e.currentTarget.src = getPlayerAvatar(currentPlayer?.name, currentPlayer?.country);

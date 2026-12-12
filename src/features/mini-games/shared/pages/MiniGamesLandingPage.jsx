@@ -1,3 +1,4 @@
+import { ArrowRight, Trophy } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import PageBackground from '../../../../components/PageBackground.jsx';
 import useDocumentTitle from '../../../../hooks/useDocumentTitle.js';
@@ -8,96 +9,60 @@ import { readStorageJson } from '../utils/storage.js';
 const GAMES = [
   {
     id: 'cricket-grid',
-    to: '/mini-games/cricket-grid',
     title: 'Cricket Grid',
     preview: <CricketGridStage />,
-    description:
-      'Fill the 3×3 IPL puzzle by naming cricketers who match both the row and column criteria in 9 guesses.',
-    modes: ['Random Grid', '9 Guesses'],
+    description: 'Match a player to each pair of clues. You have 9 guesses to fill the grid.',
+    accent: '#87f5cf',
+    bestLabel: 'Best score',
+    best: () => `${readStorageJson('ca_mg_cricket_grid_v1', {})?.stats?.bestScore || 0}/9`,
   },
   {
     id: 'higher-or-lower',
-    to: '/mini-games/higher-or-lower',
     title: 'Higher or Lower',
     preview: <HigherOrLowerStage />,
-    description:
-      'Compare verified IPL career stats — sixes, runs, wickets, strike rate & economy — before the 10s timer runs out.',
-    modes: ['6 Categories', '10s Timer'],
+    description: 'Compare two players’ IPL stats. Make your pick in 10 seconds to keep your streak going.',
+    accent: '#c5adff',
+    bestLabel: 'Best streak',
+    best: () => readStorageJson('ca_mg_higher_lower_v1', {})?.stats?.bestStreak || 0,
   },
 ];
 
 export default function MiniGamesLandingPage() {
-  useDocumentTitle(
-    'Solo Cricket Mini Games — Cricket Grid & Higher or Lower | CrickAuction',
-    'Play solo IPL trivia mini games: 3×3 Cricket Grid and Higher or Lower with verified Cricsheet IPL statistics.'
-  );
-
-  const gridBest = readStorageJson('ca_mg_cricket_grid_v1', { stats: { bestScore: 0 } })?.stats?.bestScore || 0;
-  const holBest = readStorageJson('ca_mg_higher_lower_v1', { stats: { bestStreak: 0 } })?.stats?.bestStreak || 0;
+  useDocumentTitle();
 
   return (
-    <div className="relative min-h-screen bg-transparent text-white">
+    <div className="relative min-h-screen text-white">
       <PageBackground showArt={false} />
       <MiniGameHeader />
-
-      <main className="relative z-10 mx-auto max-w-5xl space-y-5 px-3 py-5 sm:space-y-6 sm:px-6 sm:py-8">
-        <section className="rounded-3xl border border-white/10 bg-[#0c0d10] p-5 sm:p-7">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h1 className="font-pixel text-xl uppercase tracking-tight text-white sm:text-3xl">
-                Mini Games
-              </h1>
-              <p className="mt-2 max-w-xl text-sm text-slate-400">
-                Test your IPL cricket knowledge with unlimited random puzzles and stat streaks.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2 sm:shrink-0">
-              <div className="rounded-xl border border-white/10 bg-black/40 px-3.5 py-2.5">
-                <div className="font-pixel text-[9px] uppercase text-slate-400">Grid Best</div>
-                <div className="mt-1 text-lg font-black tabular-nums text-white">{gridBest}/9</div>
-              </div>
-              <div className="rounded-xl border border-white/10 bg-black/40 px-3.5 py-2.5">
-                <div className="font-pixel text-[9px] uppercase text-slate-400">H/L Best</div>
-                <div className="mt-1 text-lg font-black tabular-nums text-white">{holBest}</div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {GAMES.map((game) => (
+      <main className="relative z-10 mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-12 lg:py-16">
+        <h1 className="font-pixel text-3xl uppercase tracking-tight sm:text-5xl">Mini Games</h1>
+        <p className="mt-2 text-sm text-slate-400 sm:text-base">Test your IPL knowledge with two solo challenges.</p>
+        <div className="mt-6 grid gap-5 md:mt-9 md:grid-cols-2 md:gap-6">
+          {GAMES.map(game => (
             <Link
               key={game.id}
-              to={game.to}
-              className="group flex flex-col justify-between rounded-3xl border border-white/10 bg-[#0c0d10] p-5 transition-colors hover:border-white/25 active:scale-[0.99] sm:p-6"
+              to={`/mini-games/${game.id}`}
+              style={{ '--accent': game.accent }}
+              className="group flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#0c0d10] shadow-xl transition-colors hover:border-[var(--accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
             >
-              <div>
-                {game.preview}
-                <h2 className="mt-4 font-pixel text-base uppercase tracking-tight text-white sm:text-lg">
-                  {game.title}
-                </h2>
-                <p className="mt-2 text-sm leading-relaxed text-slate-400">{game.description}</p>
-              </div>
-
-              <div className="mt-5 flex items-center justify-between gap-2 border-t border-white/10 pt-4">
-                <div className="flex flex-wrap gap-1.5">
-                  {game.modes.map((m) => (
-                    <span
-                      key={m}
-                      className="rounded-lg border border-white/10 bg-black/40 px-2.5 py-1 text-[10px] font-bold text-slate-300"
-                    >
-                      {m}
-                    </span>
-                  ))}
+              {game.preview}
+              <div className="flex flex-1 flex-col p-5 sm:p-6">
+                <h2 className="font-pixel text-xl tracking-tight lg:text-2xl">{game.title}</h2>
+                <p className="mb-5 mt-2 text-sm leading-relaxed text-slate-300">{game.description}</p>
+                <div className="mt-auto flex items-center justify-between gap-2 border-t border-white/10 pt-4">
+                  <span className="flex items-center gap-2 text-xs text-slate-400">
+                    <Trophy size={16} color={game.accent} aria-hidden="true" />
+                    {game.bestLabel}
+                    <strong className="text-base tabular-nums text-white">{game.best()}</strong>
+                  </span>
+                  <span className="flex min-h-11 items-center gap-3 rounded-xl bg-[var(--accent)] px-5 text-sm font-bold text-black group-hover:brightness-110">
+                    Play <ArrowRight size={17} className="motion-safe:transition-transform motion-safe:group-hover:translate-x-1" aria-hidden="true" />
+                  </span>
                 </div>
-                <span className="rounded-xl bg-white px-4 py-2 font-pixel text-[9px] uppercase tracking-wider text-black transition-colors group-hover:bg-slate-200">
-                  Play
-                </span>
               </div>
             </Link>
           ))}
-        </section>
+        </div>
       </main>
     </div>
   );

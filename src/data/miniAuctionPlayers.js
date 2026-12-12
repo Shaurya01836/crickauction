@@ -299,7 +299,9 @@ export const officialMiniProfiles = MINI_AUCTION_PLAYERS.map(entry => {
     country, type: country === 'IND' ? 'Indian' : 'Overseas',
     role: roles[entry.set.replace(/^U|\d+/g, '')], set: entry.set, miniSetNumber: entry.setNumber,
     basePrice, rating: original?.rating ?? computeFallbackRating({ basePrice }),
-    image: original?.image ?? getPlayerAvatar(entry.name, country),
+    image: original?.image && !original.image.startsWith('data:image/svg+xml')
+      ? original.image
+      : getPlayerAvatar(entry.name, country),
   };
 });
 

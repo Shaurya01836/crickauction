@@ -1,3 +1,4 @@
+import { publicPages } from '../lib/publicPages.js';
 import { useEffect } from 'react';
 
 /**
@@ -6,8 +7,14 @@ import { useEffect } from 'react';
  * Helps maintain SEO integrity while preventing Google AdSense and search crawlers
  * from serving ads or indexing non-content screens (lobbies, live auction rooms, admin).
  */
-export function useDocumentTitle(title, description, noIndex = false) {
+export function useDocumentTitle(defaultTitle, defaultDescription, noIndex = false) {
+  const path = window.location.pathname.replace(/\/$/, '') || '/';
+  const page = publicPages[path];
+  const [title, description] = page ?? [defaultTitle, defaultDescription];
   useEffect(() => {
+    const canonical = document.querySelector('link[rel="canonical"]');
+    if (canonical) canonical.href = 'https://crickauction.in' + (page ? path : '/');
+    if (path !== '/') document.querySelector('script[data-game-schema]')?.remove();
     if (title) {
       document.title = title;
     }
@@ -38,7 +45,7 @@ export function useDocumentTitle(title, description, noIndex = false) {
         metaRobots.setAttribute('content', 'index, follow');
       }
     }
-  }, [title, description, noIndex]);
+  }, [title, description, noIndex, path, page]);
 }
 
 export default useDocumentTitle;

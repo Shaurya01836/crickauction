@@ -9,15 +9,15 @@ const Navbar = () => {
         {/* Website Name and Favicon on the Left */}
         <Link
           to="/"
-          className="flex items-center gap-2 sm:gap-2.5 font-pixel text-lg sm:text-xl md:text-2xl tracking-tight text-white select-none group"
+          className="flex items-center gap-1.5 sm:gap-2 font-pixel text-[clamp(1rem,1.6vw,1.25rem)] tracking-tight text-white select-none group"
           aria-label="CrickAuction Home"
         >
           <img
             src="/favicon.svg"
             alt="CrickAuction Cricket Ball"
-            width="28"
-            height="28"
-            className="w-6 h-6 sm:w-7 sm:h-7 object-contain drop-shadow-[0_2px_8px_rgba(220,38,38,0.4)] group-hover:rotate-12 transition-transform duration-300 shrink-0"
+            width="24"
+            height="24"
+            className="size-[clamp(1.125rem,2vw,1.5rem)] object-contain drop-shadow-[0_2px_8px_rgba(220,38,38,0.4)] group-hover:rotate-12 transition-transform duration-300 shrink-0"
           />
           <span>CrickAuction</span>
         </Link>

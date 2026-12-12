@@ -65,7 +65,6 @@ import AuctionActivityFeed from "../components/AuctionActivityFeed";
 import Footer from "../components/Footer";
 import CommunitySection from "../components/community/CommunitySection";
 import CommunityBanner from "../components/community/CommunityBanner";
-import PageBackground from "../components/PageBackground";
 import PanelSurface from "../components/PanelSurface";
 import { AuctionMobileBannerAd } from "../components/AdSlot";
 import useDocumentTitle from "../hooks/useDocumentTitle";
@@ -284,11 +283,25 @@ const AUCTION_MODE_CONFIG = [
   },
 ];
 
-const LandingPage = () => {
-  useDocumentTitle(
-    "CrickAuction - IPL 2027 & The Hundred Auction Game | Free Simulator",
-    "Play the free online IPL 2027 & The Hundred auction game and cricket auction simulator. Host live multiplayer mock auctions with friends or AI, manage purses, and build your dream XI.",
+function LandingHero() {
+  return (
+    <div className="relative mb-4 px-2 text-center sm:mb-6">
+      <h1 className="font-pixel text-[clamp(1.65rem,6.6vw,4rem)] uppercase leading-tight tracking-tight">
+        Cricket <span className="text-emerald-200">Auction</span>
+      </h1>
+      <p className="mx-auto mt-2 max-w-sm text-balance text-sm leading-relaxed text-slate-300 sm:max-w-xl sm:text-base">
+        Play a free IPL auction game with friends, join a public room or bid solo against AI.
+      </p>
+    </div>
   );
+}
+
+const landingBackground = {
+  background: 'radial-gradient(ellipse 65% 480px at 50% 440px, rgb(255 255 255 / 5%), transparent), #080808',
+};
+
+const LandingPage = () => {
+  useDocumentTitle();
 
   const [selectedTeam, setSelectedTeam] = useState("MI");
   const [activeTab, setActiveTab] = useState("new");
@@ -675,8 +688,7 @@ const LandingPage = () => {
   // ─── Not Signed In: Show Google / Guest Login ───
   if (!user) {
     return (
-      <div className="relative min-h-screen bg-transparent flex flex-col font-sans text-white overflow-x-clip">
-        <PageBackground />
+      <div style={landingBackground} className="relative min-h-screen flex flex-col font-sans text-white overflow-x-clip">
 
         <div className="relative z-50 w-full">
           <CommunityBanner />
@@ -684,49 +696,17 @@ const LandingPage = () => {
         </div>
         <main className="relative w-full flex-1 flex flex-col items-center justify-start pt-6 sm:pt-8 px-3 sm:px-4 z-10 pb-20 sm:pb-32">
 
-        <div className="text-center mb-3 sm:mb-4 z-10 relative max-w-2xl px-2 sm:px-4 mt-1 sm:mt-2">
-          <h1 className="sr-only">
-            CrickAuction - Fan-Made Multiplayer T20 Cricket Auction Simulator
-          </h1>
-
-          <div className="text-[clamp(1.25rem,2.8vw,2.35rem)] font-pixel leading-none text-balance bg-clip-text text-transparent bg-gradient-to-b from-white via-white/90 to-white/60">
-            CREATE YOUR
-          </div>
-          <div className="text-[clamp(2.1rem,5.6vw,3.85rem)] font-pixel leading-none uppercase text-balance mt-0.5 sm:mt-1 drop-shadow-[0_2px_12px_rgba(255,255,255,0.08)]">
-            AUCTION ROOM
-          </div>
-
-          <p className="text-xs sm:text-[13px] text-slate-400 font-pixel max-w-lg mx-auto mt-2 leading-relaxed px-1">
-            The ultimate multiplayer IPL auction simulator and game. Host live
-            IPL mega auctions with friends in real-time, choose your favorite
-            franchise, bid strategically, and build a championship T20 squad.
-          </p>
-
-          {/* Watermelon-style Micro Step Indicators */}
-          <div className="inline-flex flex-wrap items-center justify-center gap-1.5 sm:gap-2.5 mt-2.5 sm:mt-3 px-3 py-1.5 rounded-xl bg-white/[0.02] border border-dashed border-white/10 text-[8.5px] sm:text-[9.5px] font-black tracking-wider sm:tracking-widest text-slate-400 uppercase select-none">
-            <span className="hover:text-slate-200 transition-colors">
-              ① Create Room
-            </span>
-            <span className="text-white/20">➔</span>
-            <span className="hover:text-slate-200 transition-colors">
-              ② Invite Friends
-            </span>
-            <span className="text-white/20">➔</span>
-            <span className="hover:text-slate-200 transition-colors">
-              ③ Start Bidding
-            </span>
-          </div>
-        </div>
+        <LandingHero />
 
         <PanelSurface className="mt-2 sm:mt-3">
-          <div className="bg-[#0c0d10] rounded-[2.2rem] border border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-0 items-stretch divide-y lg:divide-y-0 lg:divide-x divide-white/10 overflow-hidden">
+          <div className="bg-[#0c0d10] rounded-[2.2rem] border border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-0 items-stretch divide-y divide-y-reverse lg:divide-y-0 lg:divide-x divide-white/10 overflow-hidden">
             {/* Left Side: Live Activity Feed */}
-            <div className="lg:col-span-7 w-full flex flex-col p-6 md:p-8 relative">
+            <div className="lg:col-span-7 order-last min-w-0 flex flex-col bg-gradient-to-b from-emerald-300/[0.035] to-transparent p-5 md:p-7 relative lg:order-none">
               <AuctionActivityFeed stats={auctionStats} />
             </div>
 
             {/* Right Side: Welcome Login Form */}
-            <div className="lg:col-span-5 w-full p-8 md:p-10 flex flex-col items-center justify-center">
+            <div className="lg:col-span-5 min-w-0 px-5 py-7 md:p-10 flex flex-col items-center justify-center">
               <h2 className="text-xl font-black uppercase tracking-tight mb-1">
                 {isGuestMode ? "Guest Access" : "Welcome, Manager"}
               </h2>
@@ -763,7 +743,7 @@ const LandingPage = () => {
                       <div className="w-full border-t border-white/5" />
                     </div>
                     <span className="relative bg-[#0c0d10] px-4 text-[9px] font-black text-gray-400 uppercase tracking-widest italic">
-                      Wait, I'm a guest
+                      or
                     </span>
                   </div>
 
@@ -862,8 +842,7 @@ const LandingPage = () => {
 
   // ─── Signed In: Show Create / Join / History ───
   return (
-    <div className="relative min-h-screen bg-transparent flex flex-col font-sans text-white overflow-x-clip">
-      <PageBackground />
+    <div style={landingBackground} className="relative min-h-screen flex flex-col font-sans text-white overflow-x-clip">
 
       <div className="relative z-50 w-full">
         <CommunityBanner />
@@ -872,49 +851,17 @@ const LandingPage = () => {
       <main className="relative w-full flex-1 flex flex-col items-center justify-start pt-6 sm:pt-8 px-3 sm:px-4 z-10 pb-20 sm:pb-32">
 
       {/* Hero */}
-      <div className="text-center mb-3 sm:mb-4 z-10 relative max-w-2xl px-2 sm:px-4 mt-1 sm:mt-2">
-        <h1 className="sr-only">
-          CrickAuction - Fan-Made Multiplayer T20 Cricket Auction Simulator
-        </h1>
-
-        <div className="text-[clamp(1.25rem,2.8vw,2.35rem)] font-pixel leading-none text-balance bg-clip-text text-transparent bg-gradient-to-b from-white via-white/90 to-white/60">
-          CREATE YOUR
-        </div>
-        <div className="text-[clamp(2.1rem,5.6vw,3.85rem)] font-pixel leading-none uppercase text-balance mt-0.5 sm:mt-1 drop-shadow-[0_2px_12px_rgba(255,255,255,0.08)]">
-          AUCTION ROOM
-        </div>
-
-        <p className="text-xs sm:text-[13px] text-slate-400 font-pixel max-w-lg mx-auto mt-2 leading-relaxed px-1">
-          The ultimate multiplayer IPL auction simulator and game. Host live IPL
-          mega auctions with friends in real-time, choose your favorite
-          franchise, bid strategically, and build a championship T20 squad.
-        </p>
-
-        {/* Watermelon-style Micro Step Indicators */}
-        <div className="inline-flex flex-wrap items-center justify-center gap-1.5 sm:gap-2.5 mt-2.5 sm:mt-3 px-3 py-1.5 rounded-xl bg-white/[0.02] border border-dashed border-white/10 text-[8.5px] sm:text-[9.5px] font-black tracking-wider sm:tracking-widest text-slate-400 uppercase select-none">
-          <span className="hover:text-slate-200 transition-colors">
-            ① Create Room
-          </span>
-          <span className="text-white/20">➔</span>
-          <span className="hover:text-slate-200 transition-colors">
-            ② Invite Friends
-          </span>
-          <span className="text-white/20">➔</span>
-          <span className="hover:text-slate-200 transition-colors">
-            ③ Start Bidding
-          </span>
-        </div>
-      </div>
+      <LandingHero />
 
       <PanelSurface className="mt-2 sm:mt-3">
-        <div className="bg-[#0c0d10] rounded-[2.2rem] border border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-0 items-stretch divide-y lg:divide-y-0 lg:divide-x divide-white/10 overflow-hidden">
+        <div className="bg-[#0c0d10] rounded-[2.2rem] border border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-0 items-stretch divide-y divide-y-reverse lg:divide-y-0 lg:divide-x divide-white/10 overflow-hidden">
           {/* Left Side: Live signings */}
-          <div className="lg:col-span-5 w-full flex flex-col p-6 md:p-8 relative">
+          <div className="lg:col-span-5 order-last min-w-0 flex flex-col bg-gradient-to-b from-emerald-300/[0.035] to-transparent p-5 md:p-7 relative lg:order-none">
             <AuctionActivityFeed stats={auctionStats} />
           </div>
 
           {/* Right Side: Create/Join/History form */}
-          <div className="lg:col-span-7 w-full p-4 sm:p-6 md:p-8 flex flex-col">
+          <div className="lg:col-span-7 min-w-0 p-3 sm:p-6 md:p-7 flex flex-col">
             {availableServers.length > 1 && !(activeTab === "new" && playSolo) && (
               <div className="flex items-center justify-between gap-3 mb-4 sm:mb-6">
                 <div className="min-w-0">
@@ -935,13 +882,13 @@ const LandingPage = () => {
             )}
             {/* Flat Tab Bar Navigation: Create / Join / History */}
             <div className="flex flex-col-reverse border-b border-white/5 mb-5 sm:mb-8 gap-2 sm:gap-3">
-              <div className="flex overflow-x-auto no-scrollbar">
+              <div className="flex justify-between overflow-x-auto no-scrollbar sm:justify-start">
                 <button
                   type="button"
                   onClick={() => setActiveTab("new")}
-                  className={`pb-3 px-3 sm:pb-3.5 sm:px-5 font-black text-[11px] sm:text-xs uppercase tracking-wider transition-all duration-200 border-b-2 relative shrink-0 ${
+                  className={`pb-3 px-2 sm:pb-3.5 sm:px-5 font-black text-[11px] sm:text-xs uppercase tracking-wider transition-all duration-200 border-b-2 relative shrink-0 ${
                     activeTab === "new"
-                      ? "border-slate-400/70 text-slate-100"
+                      ? "border-emerald-300 text-emerald-200"
                       : "border-transparent text-gray-400 hover:text-gray-300"
                   }`}
                 >
@@ -950,9 +897,9 @@ const LandingPage = () => {
                 <button
                   type="button"
                   onClick={() => setActiveTab("join")}
-                  className={`pb-3 px-3 sm:pb-3.5 sm:px-5 font-black text-[11px] sm:text-xs uppercase tracking-wider transition-all duration-200 border-b-2 relative shrink-0 flex items-center gap-1.5 ${
+                  className={`pb-3 px-2 sm:pb-3.5 sm:px-5 font-black text-[11px] sm:text-xs uppercase tracking-wider transition-all duration-200 border-b-2 relative shrink-0 flex items-center gap-1.5 ${
                     activeTab === "join"
-                      ? "border-slate-400/70 text-slate-100"
+                      ? "border-emerald-300 text-emerald-200"
                       : "border-transparent text-gray-400 hover:text-gray-300"
                   }`}
                 >
@@ -969,9 +916,9 @@ const LandingPage = () => {
                 <button
                   type="button"
                   onClick={() => setActiveTab("history")}
-                  className={`pb-3 px-3 sm:pb-3.5 sm:px-5 font-black text-[11px] sm:text-xs uppercase tracking-wider transition-all duration-200 border-b-2 relative shrink-0 ${
+                  className={`pb-3 px-2 sm:pb-3.5 sm:px-5 font-black text-[11px] sm:text-xs uppercase tracking-wider transition-all duration-200 border-b-2 relative shrink-0 ${
                     activeTab === "history"
-                      ? "border-slate-400/70 text-slate-100"
+                      ? "border-emerald-300 text-emerald-200"
                       : "border-transparent text-gray-400 hover:text-gray-300"
                   }`}
                 >
@@ -980,7 +927,7 @@ const LandingPage = () => {
                 <Link
                   to="/stats"
                   aria-label="Auction Stats"
-                  className="flex items-center shrink-0 border-b-2 border-transparent px-3 pb-3 text-[11px] font-black uppercase tracking-wider text-gray-400 transition-colors hover:text-white sm:px-5 sm:pb-3.5 sm:text-xs"
+                  className="flex items-center shrink-0 border-b-2 border-transparent px-2 pb-3 text-[11px] font-black uppercase tracking-wider text-gray-400 transition-colors hover:text-white sm:px-5 sm:pb-3.5 sm:text-xs"
                 >
                   Stats
                 </Link>
@@ -1032,10 +979,11 @@ const LandingPage = () => {
                       <button
                         key={lg.id}
                         type="button"
+                        aria-pressed={isActive}
                         onClick={() => handleSelectLeague(lg.id)}
                         className={`relative flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg text-left transition-all cursor-pointer border ${
                           isActive
-                            ? "bg-white/[0.12] border-white/25 text-white shadow-[0_4px_16px_rgba(0,0,0,0.5)]"
+                            ? "bg-emerald-300/10 border-emerald-300/50 text-emerald-200"
                             : "border-transparent text-gray-400 hover:bg-white/[0.05] hover:text-white"
                         }`}
                       >
@@ -1082,10 +1030,11 @@ const LandingPage = () => {
                           key={t.id}
                           type="button"
                           onClick={() => setSelectedTeam(t.id)}
+                          aria-pressed={isSelected}
                           aria-label={`Select ${t.name}`}
                           className={`relative group/team flex flex-col items-center justify-center py-1.5 px-1 sm:py-2.5 rounded-xl transition-all duration-200 cursor-pointer ${
                             isSelected
-                              ? "bg-white/[0.12] border border-white/25 scale-[1.02] shadow-[0_4px_16px_rgba(0,0,0,0.5)]"
+                              ? "bg-emerald-300/10 border border-emerald-300/70 text-emerald-200"
                               : "bg-white/[0.02] border border-white/5 hover:bg-white/[0.06] hover:border-white/10"
                           }`}
                         >
@@ -1095,7 +1044,7 @@ const LandingPage = () => {
                             </div>
                           )}
                           <div
-                            className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white/5 p-1 flex items-center justify-center mb-1 transition-transform ${
+                            className={`w-8 h-8 sm:w-10 sm:h-10 p-0.5 flex items-center justify-center mb-1 transition-transform ${
                               isSelected ? "scale-105" : "group-hover/team:scale-105"
                             }`}
                           >
@@ -1106,7 +1055,7 @@ const LandingPage = () => {
                             />
                           </div>
                           <span
-                            className={`text-[8px] sm:text-[9px] font-black uppercase tracking-tighter truncate w-full text-center ${
+                            className={`text-[10px] sm:text-[11px] font-bold uppercase tracking-wide truncate w-full text-center ${
                               isSelected ? "text-white" : "text-gray-400"
                             }`}
                           >
@@ -1170,10 +1119,11 @@ const LandingPage = () => {
                               <button
                                 key={m.id}
                                 type="button"
+                                aria-pressed={isSelected}
                                 onClick={() => handleSelectMode(m.id)}
                                 className={`relative overflow-hidden group/mode rounded-xl p-2 sm:p-2.5 transition-all duration-200 text-left cursor-pointer active:scale-[0.98] ${
                                   isSelected
-                                    ? "bg-white/[0.12] border border-white/25 scale-[1.02] shadow-[0_4px_16px_rgba(0,0,0,0.5)]"
+                                    ? "bg-emerald-300/10 border border-emerald-300/70 text-emerald-200"
                                     : "bg-white/[0.02] border border-white/5 hover:bg-white/[0.06] hover:border-white/10"
                                 }`}
                               >
@@ -1197,7 +1147,7 @@ const LandingPage = () => {
                                     />
                                   </div>
                                   <span
-                                    className={`text-[9.5px] sm:text-[10px] xl:text-[11px] font-black uppercase tracking-tight truncate ${
+                                    className={`text-[11px] sm:text-xs font-bold truncate ${
                                       isSelected ? "text-white" : "text-gray-300"
                                     }`}
                                   >
@@ -1205,7 +1155,7 @@ const LandingPage = () => {
                                   </span>
                                 </div>
 
-                                <div className="flex items-center justify-between text-[7.5px] sm:text-[8px] font-bold text-gray-400 uppercase tracking-tight">
+                                <div className="flex items-center justify-between text-[10px] font-medium text-slate-400">
                                   <span>{m.format}</span>
                                   <span className={isSelected ? "text-slate-200" : "text-gray-500"}>
                                     {m.budget}
@@ -1216,49 +1166,6 @@ const LandingPage = () => {
                           })}
                         </div>
                       </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* 2b. Solo Mini Games Strip */}
-                <div>
-                  <div className="flex items-center justify-between mb-1.5 ml-0.5">
-                    <h2 className="text-[10px] sm:text-[11px] font-black uppercase text-gray-400 tracking-wider">
-                      Mini Games
-                    </h2>
-                    <Link
-                      to="/mini-games"
-                      className="text-[9px] font-bold uppercase tracking-wider text-slate-400 hover:text-white transition-colors"
-                    >
-                      All Games →
-                    </Link>
-                  </div>
-                  <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
-                    {[
-                      { to: "/mini-games/cricket-grid", title: "Cricket Grid", meta: "3×3 Puzzle", tag: "Unlimited" },
-                      { to: "/mini-games/higher-or-lower", title: "Higher or Lower", meta: "IPL Stats", tag: "Unlimited" },
-                    ].map((g) => (
-                      <Link
-                        key={g.to}
-                        to={g.to}
-                        className="relative overflow-hidden group/mode rounded-xl p-2 sm:p-2.5 transition-all duration-200 text-left bg-white/[0.02] border border-white/5 hover:bg-white/[0.06] hover:border-white/15 active:scale-[0.98] touch-manipulation"
-                      >
-                        <div className="flex items-center justify-between gap-1.5 mb-1">
-                          <div className="flex items-center gap-1.5 min-w-0">
-                            <span className="text-[9.5px] sm:text-[10px] xl:text-[11px] font-black uppercase tracking-tight text-gray-200 group-hover/mode:text-white truncate">
-                              {g.title}
-                            </span>
-                            <span className="text-[6.5px] font-pixel uppercase tracking-widest px-1.5 py-0.5 rounded-full shrink-0 border bg-emerald-500/10 text-emerald-300 border-emerald-500/25">
-                              NEW
-                            </span>
-                          </div>
-                          <ArrowRight size={11} className="text-gray-500 group-hover/mode:text-white shrink-0" />
-                        </div>
-                        <div className="flex items-center justify-between text-[7.5px] sm:text-[8px] font-bold text-gray-400 uppercase tracking-tight">
-                          <span>{g.meta}</span>
-                          <span className="text-gray-500">{g.tag}</span>
-                        </div>
-                      </Link>
                     ))}
                   </div>
                 </div>
@@ -1334,7 +1241,7 @@ const LandingPage = () => {
                   <button
                     type="submit"
                     disabled={isSubmitting || (cooldownRemaining > 0 && !playSolo)}
-                    className="w-full h-10 sm:h-11 relative overflow-hidden group/submit rounded-xl bg-white hover:bg-slate-200 text-black shadow-[0_10px_30px_rgba(255,255,255,0.08)] disabled:opacity-50 cursor-pointer transition-all active:scale-[0.98]"
+                    className="w-full h-11 relative overflow-hidden group/submit rounded-xl bg-emerald-200 hover:bg-emerald-100 text-emerald-950 disabled:opacity-50 cursor-pointer transition-all active:scale-[0.98]"
                   >
                     <div className="relative flex items-center justify-center gap-2 font-black uppercase tracking-[0.16em] sm:tracking-[0.2em] text-[10px] sm:text-xs">
                       {isSubmitting ? (
@@ -1359,10 +1266,53 @@ const LandingPage = () => {
                       browseRequested.current = true;
                       setActiveTab("join");
                     }}
-                    className="h-10 rounded-xl border border-white/10 bg-white/5 text-[10px] font-black uppercase tracking-wider text-white transition-colors hover:bg-white/10 disabled:opacity-50 sm:h-11 sm:text-xs lg:order-first"
+                    className="h-11 rounded-xl border border-white/15 bg-white/5 text-[11px] font-black uppercase tracking-wider text-white transition-colors hover:bg-white/10 disabled:opacity-50 sm:h-11 sm:text-xs lg:order-first"
                   >
                     Browse Public Rooms
                   </button>
+                </div>
+
+                {/* Solo mini games */}
+                <div>
+                  <div className="flex items-center justify-between mb-1.5 ml-0.5">
+                    <h2 className="text-[10px] sm:text-[11px] font-black uppercase text-gray-400 tracking-wider">
+                      Mini Games
+                    </h2>
+                    <Link
+                      to="/mini-games"
+                      className="text-[9px] font-bold uppercase tracking-wider text-slate-400 hover:text-white transition-colors"
+                    >
+                      All Games →
+                    </Link>
+                  </div>
+                  <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
+                    {[
+                      { to: "/mini-games/cricket-grid", title: "Cricket Grid", meta: "3×3 Puzzle", tag: "Unlimited" },
+                      { to: "/mini-games/higher-or-lower", title: "Higher or Lower", meta: "IPL Stats", tag: "Unlimited" },
+                    ].map((g) => (
+                      <Link
+                        key={g.to}
+                        to={g.to}
+                        className="relative overflow-hidden group/mode rounded-xl p-2 sm:p-2.5 transition-all duration-200 text-left bg-white/[0.02] border border-white/5 hover:bg-white/[0.06] hover:border-white/15 active:scale-[0.98] touch-manipulation"
+                      >
+                        <div className="flex items-center justify-between gap-1.5 mb-1">
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <span className="text-[11px] sm:text-xs font-bold text-gray-200 group-hover/mode:text-white truncate">
+                              {g.title}
+                            </span>
+                            <span className="text-[6.5px] font-pixel uppercase tracking-widest px-1.5 py-0.5 rounded-full shrink-0 border bg-emerald-500/10 text-emerald-300 border-emerald-500/25">
+                              NEW
+                            </span>
+                          </div>
+                          <ArrowRight size={11} className="text-gray-500 group-hover/mode:text-white shrink-0" />
+                        </div>
+                        <div className="flex items-center justify-between text-[10px] font-medium text-slate-400">
+                          <span>{g.meta}</span>
+                          <span className="text-gray-500">{g.tag}</span>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
                 </div>
               </form>
             )}
@@ -1376,7 +1326,7 @@ const LandingPage = () => {
                 >
                   <div className="relative group">
                     <div className="flex items-center justify-between mb-1.5 sm:mb-2 ml-1">
-                      <label ref={roomCodeLabel} tabIndex={-1} htmlFor="join-room-code" className="block scroll-mt-20 text-[8px] sm:text-[9px] font-black text-gray-400 uppercase tracking-[0.18em] sm:tracking-[0.2em]">
+                      <label ref={roomCodeLabel} tabIndex={-1} htmlFor="join-room-code" className="block scroll-mt-20 text-[11px] sm:text-xs font-black text-gray-400 uppercase tracking-[0.18em] sm:tracking-[0.2em]">
                         Room Code
                       </label>
                       <span className="text-[8px] font-mono text-gray-500 uppercase">
@@ -1408,7 +1358,7 @@ const LandingPage = () => {
                   <button
                     type="submit"
                     disabled={isSubmitting || !roomCode.trim()}
-                    className="w-full h-10 sm:h-12 relative overflow-hidden group/submit rounded-xl bg-white hover:bg-slate-200 text-black shadow-[0_10px_30px_rgba(255,255,255,0.08)] disabled:opacity-50 cursor-pointer"
+                    className="w-full h-10 sm:h-12 relative overflow-hidden group/submit rounded-xl bg-emerald-200 hover:bg-emerald-100 text-emerald-950 disabled:opacity-50 cursor-pointer"
                   >
                     <div className="relative flex items-center justify-center gap-2 sm:gap-3 font-black uppercase tracking-[0.16em] sm:tracking-[0.2em] text-[10px] sm:text-xs">
                       {isSubmitting ? (

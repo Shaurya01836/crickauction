@@ -1,10 +1,13 @@
-function StageFrame({ children }) {
+﻿import { ArrowDown, ArrowUp, Check } from 'lucide-react';
+
+function StageFrame({ children, glow }) {
   return (
     <div
-      className="relative h-36 w-full overflow-hidden rounded-xl border border-white/10 bg-[#08090c] select-none"
       aria-hidden="true"
+      className="relative flex h-36 select-none items-center justify-center overflow-hidden border-b border-white/10 bg-[#10121a] sm:h-56"
+      style={{ backgroundImage: `radial-gradient(ellipse at 50% 110%, ${glow}, transparent 85%)` }}
     >
-      <div className="relative h-full w-full p-3 transition-transform duration-300 group-hover:scale-[1.02]">
+      <div className="relative scale-75 motion-safe:transition-transform motion-safe:duration-300 sm:scale-100 sm:motion-safe:group-hover:scale-105">
         {children}
       </div>
     </div>
@@ -13,50 +16,23 @@ function StageFrame({ children }) {
 
 export function CricketGridStage() {
   return (
-    <StageFrame>
-      <div className="mb-2 flex items-center justify-between">
-        <span className="font-pixel text-[9px] tracking-wider text-white/80">CRICKET GRID</span>
-        <span className="rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 text-[9px] font-medium text-emerald-300">
-          7 / 9 GUESSES
-        </span>
-      </div>
-
-      <div className="grid grid-cols-[28px_1fr_1fr_1fr] gap-1 text-[9px]">
-        <div />
-        {['CSK', 'MI', 'RCB'].map((team) => (
+    <StageFrame glow="#117762">
+      <div className="grid -rotate-6 grid-cols-3 gap-1.5 rounded-2xl border border-emerald-200/30 bg-[#092523] p-2.5 shadow-[0_7px_0_#041817,0_18px_24px_#0006]">
+        {['CSK', 'MI', 'RCB'].map(team => (
+          <span key={team} className="text-center text-xs font-black tracking-wider text-emerald-100">{team}</span>
+        ))}
+        {['7', '45', '?', '', 'check', '18', 'check', '', ''].map((cell, index) => (
           <div
-            key={team}
-            className="rounded border border-white/10 bg-[#14171f] py-0.5 text-center font-pixel text-[8px] text-white/75"
+            key={index}
+            className={`grid h-10 w-16 place-items-center rounded-lg border font-pixel text-lg ${
+              cell === '?' ? 'scale-110 border-white bg-white text-emerald-950 shadow-lg' :
+              cell ? 'border-emerald-100/50 bg-[#87f5cf] text-[#073b31] shadow-[inset_0_-4px_#39bf95]' :
+              'border-white/10 bg-white/10'
+            }`}
           >
-            {team}
+            {cell === 'check' ? <Check strokeWidth={4} /> : cell}
           </div>
         ))}
-
-        <div className="flex items-center justify-center rounded border border-white/10 bg-[#14171f] font-pixel text-[8px] text-white/75">
-          IND
-        </div>
-        <div className="truncate rounded border border-emerald-500/40 bg-emerald-500/15 px-1.5 py-1.5 text-center font-medium text-emerald-200">
-          MS Dhoni
-        </div>
-        <div className="truncate rounded border border-emerald-500/40 bg-emerald-500/15 px-1.5 py-1.5 text-center font-medium text-emerald-200">
-          R. Sharma
-        </div>
-        <div className="rounded border border-dashed border-emerald-400/50 bg-emerald-500/5 px-1.5 py-1.5 text-center font-pixel text-[8px] text-emerald-300">
-          ?
-        </div>
-
-        <div className="flex items-center justify-center rounded border border-white/10 bg-[#14171f] font-pixel text-[8px] text-white/75">
-          AUS
-        </div>
-        <div className="truncate rounded border border-emerald-500/40 bg-emerald-500/15 px-1.5 py-1.5 text-center font-medium text-emerald-200">
-          S. Watson
-        </div>
-        <div className="rounded border border-white/10 bg-[#12151c] px-1.5 py-1.5 text-center text-white/30">
-          ?
-        </div>
-        <div className="truncate rounded border border-emerald-500/40 bg-emerald-500/15 px-1.5 py-1.5 text-center font-medium text-emerald-200">
-          G. Maxwell
-        </div>
       </div>
     </StageFrame>
   );
@@ -64,51 +40,22 @@ export function CricketGridStage() {
 
 export function HigherOrLowerStage() {
   return (
-    <StageFrame>
-      <div className="mb-2 flex items-center justify-between">
-        <div className="flex items-center gap-1">
-          <span className="rounded-md bg-white px-1.5 py-0.5 font-pixel text-[8px] text-black">
-            SIXES
-          </span>
-          <span className="rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 font-pixel text-[8px] text-white/55">
-            RUNS
-          </span>
-          <span className="hidden rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 font-pixel text-[8px] text-white/55 sm:inline-block">
-            WICKETS
-          </span>
-        </div>
-        <div className="flex items-center gap-1">
-          <span className="rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 text-[9px] text-white/75">
-            8s
-          </span>
-          <span className="rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 text-[9px] font-medium text-white/80">
-            Streak 13
-          </span>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 gap-2">
-        <div className="rounded-lg border border-white/10 bg-[#14171f] p-2">
-          <div className="text-[8px] uppercase tracking-wider text-white/45">All-Rounder</div>
-          <div className="truncate text-[11px] font-semibold text-white">Sunil Narine</div>
-          <div className="mt-1.5 border-t border-white/10 pt-1">
-            <div className="text-[7px] uppercase tracking-wider text-white/45">Sixes</div>
-            <div className="font-pixel text-sm text-white">120</div>
-          </div>
-        </div>
-
-        <div className="rounded-lg border border-white/15 bg-[#14171f] p-2">
-          <div className="text-[8px] uppercase tracking-wider text-white/45">All-Rounder</div>
-          <div className="truncate text-[11px] font-semibold text-white">Abhishek Sharma</div>
-          <div className="mt-2 grid grid-cols-2 gap-1">
-            <div className="rounded border border-emerald-500/40 bg-emerald-500/20 py-1 text-center text-[8px] font-semibold text-emerald-300">
-              HIGHER
+    <StageFrame glow="#633fad">
+      <div className="flex items-center">
+        {[{ number: 18, color: '#ff785e', Icon: ArrowUp }, { number: 45, color: '#69bcff', Icon: ArrowDown }].map(({ number, color, Icon }) => (
+          <div key={number} style={{ '--kit': color }}
+            className="flex h-40 w-32 flex-col items-center justify-center gap-2 rounded-2xl border border-white/30 bg-gradient-to-b from-[#37334f] to-[#161426] shadow-[0_6px_0_#0e0b20,0_18px_24px_#0005] first:-rotate-[10deg] last:rotate-[10deg]">
+            <div className="grid h-20 w-24 place-items-center bg-[var(--kit)] pt-3 font-pixel text-2xl text-black/80"
+              style={{
+                clipPath: 'polygon(32% 0,40% 0,44% 8%,56% 8%,60% 0,68% 0,100% 24%,89% 49%,77% 41%,77% 100%,23% 100%,23% 41%,11% 49%,0 24%)',
+                backgroundImage: 'repeating-linear-gradient(120deg,transparent 0 6px,#0001 6px 9px)',
+              }}>
+              {number}
             </div>
-            <div className="rounded border border-white/10 bg-white/5 py-1 text-center text-[8px] font-semibold text-white/70">
-              LOWER
-            </div>
+            <Icon size={29} strokeWidth={3} color={color} />
           </div>
-        </div>
+        ))}
+        <span className="absolute left-1/2 top-1/2 grid size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-4 border-[#201b35] bg-[#c5adff] font-pixel text-lg text-[#201b35]">VS</span>
       </div>
     </StageFrame>
   );

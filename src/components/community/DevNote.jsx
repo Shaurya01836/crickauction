@@ -7,11 +7,11 @@ export default function DevNote() {
 
   const openFeedback = () => {
     window.dispatchEvent(new CustomEvent('open-feedback-modal'));
-    document.getElementById('feedback-fab-button')?.click();
+
   };
 
   return (
-    <div className="w-full h-full rounded-2xl sm:rounded-3xl bg-white/[0.02] border border-white/10 p-5 sm:p-7 flex flex-col justify-between backdrop-blur-sm relative overflow-hidden">
+    <aside className="rounded-3xl border border-white/10 bg-[#0c0d10] p-5 sm:p-6">
       <div>
         {/* Header with Photo & Heading */}
         <div className="flex items-center gap-3.5 mb-5 pb-4 border-b border-white/5">
@@ -28,38 +28,35 @@ export default function DevNote() {
                 SU
               </div>
             )}
-            <div className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 border-2 border-black" />
           </div>
 
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="font-pixel text-sm sm:text-base uppercase tracking-wider text-white">
+              <h3 className="font-pixel text-sm sm:text-base tracking-tight text-white">
                 {DEV_NOTE_CONFIG.heading}
               </h3>
             </div>
-            <p className="text-[10px] sm:text-xs text-slate-400 font-medium">
+            <p className="text-xs text-slate-400 font-medium">
               {DEV_NOTE_CONFIG.name} • {DEV_NOTE_CONFIG.role}
             </p>
           </div>
         </div>
 
         {/* Note Body */}
-        <p className="text-xs sm:text-[13px] leading-relaxed text-slate-300 font-normal mb-6">
+        <p className="text-sm leading-6 text-slate-300 font-normal mb-6">
           {DEV_NOTE_CONFIG.copy}
         </p>
 
         {/* What Keeps This Alive Strip */}
         <div className="mb-6">
-          <span className="text-[9px] font-pixel uppercase tracking-widest text-slate-400 block mb-2">
-            WHAT KEEPS THIS ALIVE
-          </span>
+
           <div className="flex flex-wrap gap-2">
             {DEV_NOTE_CONFIG.chips.map((chip, idx) => (
               <span
                 key={idx}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-black/40 border border-white/5 font-pixel text-[9px] uppercase tracking-wider text-slate-300"
+                className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white/5 text-xs text-slate-300"
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-300/80" />
                 {chip}
               </span>
             ))}
@@ -73,13 +70,12 @@ export default function DevNote() {
         <button
           type="button"
           onClick={openFeedback}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-200 text-slate-950 font-pixel text-[10px] uppercase tracking-wider transition-all cursor-pointer shadow-md active:scale-95"
+          className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-200 text-sm font-bold text-emerald-950 transition-colors hover:bg-emerald-100 active:bg-emerald-300"
         >
-          <MessageSquare size={13} />
+          <MessageSquare size={16} aria-hidden="true" />
           <span>{DEV_NOTE_CONFIG.feedbackBtnText}</span>
         </button>
       </div>
-    </div>
+    </aside>
   );
 }
-

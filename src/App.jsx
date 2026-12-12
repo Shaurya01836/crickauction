@@ -1,5 +1,5 @@
 import React, { lazy, Suspense } from 'react'
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
+import { BrowserRouter as Router, Routes, Route, matchPath } from 'react-router-dom'
 import { AuthProvider } from './contexts/AuthContext'
 import { AuctionProvider } from './contexts/AuctionContext'
 import { QuotaProvider } from './contexts/QuotaContext'
@@ -9,24 +9,38 @@ import PageLoader from './components/PageLoader'
 import LandingPage from './pages/LandingPage'
 import './index.css'
 
-// ── Lazy-loaded routes (split out of the initial bundle) ──────────────────────
-const AuctionRoom     = lazy(() => import('./pages/AuctionRoom'))
-const AuctionSummary  = lazy(() => import('./pages/AuctionSummary'))
-const AuctionStats    = lazy(() => import('./pages/AuctionStats'))
-const Lobby           = lazy(() => import('./pages/Lobby'))
-const GameGuide       = lazy(() => import('./pages/GameGuide'))
-const AboutUs         = lazy(() => import('./pages/AboutUs'))
-const PrivacyPolicy   = lazy(() => import('./pages/PrivacyPolicy'))
-const TermsConditions = lazy(() => import('./pages/TermsConditions'))
-const PhotoCredits    = lazy(() => import('./pages/PhotoCredits'))
-const AdminPanel      = lazy(() => import('./pages/AdminPanel'))
-const Profile         = lazy(() => import('./pages/Profile'))
-const MiniGamesLanding = lazy(() => import('./features/mini-games/shared/pages/MiniGamesLandingPage'))
-const CricketGridPage  = lazy(() => import('./features/mini-games/cricket-grid/pages/CricketGridPage'))
-const HigherOrLowerPage = lazy(() => import('./features/mini-games/higher-or-lower/pages/HigherOrLowerPage'))
+const routes = [
+  ['/stats', () => import('./pages/AuctionStats')],
+  ['/mini-games', () => import('./features/mini-games/shared/pages/MiniGamesLandingPage')],
+  ['/mini-games/cricket-grid', () => import('./features/mini-games/cricket-grid/pages/CricketGridPage')],
+  ['/mini-games/higher-or-lower', () => import('./features/mini-games/higher-or-lower/pages/HigherOrLowerPage')],
+  ['/admin', () => import('./pages/AdminPanel')],
+  ['/admin/:tab', () => import('./pages/AdminPanel')],
+  ['/guide', () => import('./pages/GameGuide')],
+  ['/about', () => import('./pages/AboutUs')],
+  ['/privacy', () => import('./pages/PrivacyPolicy')],
+  ['/terms', () => import('./pages/TermsConditions')],
+  ['/credits', () => import('./pages/PhotoCredits')],
+  ['/photo-credits', () => import('./pages/PhotoCredits')],
+  ['/lobby/:id', () => import('./pages/Lobby')],
+  ['/auction/:id', () => import('./pages/AuctionRoom')],
+  ['/summary/:id', () => import('./pages/AuctionSummary')],
+  ['/profile', () => import('./pages/Profile')],
+  ['*', () => import('./pages/NotFound')],
+].map(([path, load]) => ({ path, load, element: React.createElement(lazy(load)) }))
+
+function preloadLink(event) {
+  const link = event.target.closest('a[href]')
+  if (!link || link.origin !== window.location.origin || link.target === '_blank' || navigator.connection?.saveData) return
+  if (event.type === 'pointerover' && (event.pointerType !== 'mouse' || event.relatedTarget?.closest?.('a') === link)) return
+  const route = routes.find(item => item.path !== '*' && matchPath(item.path, link.pathname))
+  // A failed speculative load must leave navigation free to retry.
+  route?.load().catch(() => {})
+}
+
 const promoModules    = import.meta.env.DEV ? import.meta.glob('./pages/PromoGenerator.jsx') : {}
 const PromoGenerator  = promoModules['./pages/PromoGenerator.jsx'] ? lazy(promoModules['./pages/PromoGenerator.jsx']) : null
-const NotFound        = lazy(() => import('./pages/NotFound'))
+
 
 // ── Lazy-loaded heavy modals (defer until after first paint) ──────────────────
 const QuotaExceededModal   = lazy(() => import('./components/QuotaExceededModal'))
@@ -35,7 +49,7 @@ const FeedbackModal        = lazy(() => import('./components/FeedbackModal'))
 const CookieConsent        = lazy(() => import('./components/CookieConsent'))
 
 // ── Minimal fallback — uniform with PageLoader ────────────────────────────────
-const PageFallback = () => <PageLoader />
+const PageFallback = () => <PageLoader className="route-loader" />
 
 function App() {
   return (
@@ -45,7 +59,8 @@ function App() {
         <ConnectionAlertProvider>
           <AuthProvider>
             <AuctionProvider>
-              <div className="min-h-screen bg-ipl-dark text-white">
+              <div className="min-h-screen bg-ipl-dark text-white"
+                onPointerOver={preloadLink} onPointerDown={preloadLink} onFocus={preloadLink}>
                 {/* Modals are not needed on first paint — lazy load them */}
                 <Suspense fallback={null}>
                   <ConnectionAlertModal />
@@ -55,58 +70,19 @@ function App() {
                 </Suspense>
 
                 <Routes>
-                  {/* LandingPage is eagerly loaded — it IS the first paint */}
-                  <Route path="/" element={<LandingPage />} />
-                  <Route path="/stats" element={<Suspense fallback={<PageFallback />}><AuctionStats /></Suspense>} />
-                  <Route path="/mini-games" element={<Suspense fallback={<PageFallback />}><MiniGamesLanding /></Suspense>} />
-                  <Route path="/mini-games/cricket-grid" element={<Suspense fallback={<PageFallback />}><CricketGridPage /></Suspense>} />
-                  <Route path="/mini-games/higher-or-lower" element={<Suspense fallback={<PageFallback />}><HigherOrLowerPage /></Suspense>} />
-
-                  {/* All other routes are code-split into separate chunks */}
-                  <Route path="/admin" element={
-                    <Suspense fallback={<PageFallback />}><AdminPanel /></Suspense>
-                  } />
-                  <Route path="/admin/:tab" element={
-                    <Suspense fallback={<PageFallback />}><AdminPanel /></Suspense>
-                  } />
-                  <Route path="/guide" element={
-                    <Suspense fallback={<PageFallback />}><GameGuide /></Suspense>
-                  } />
-                  <Route path="/about" element={
-                    <Suspense fallback={<PageFallback />}><AboutUs /></Suspense>
-                  } />
-                  <Route path="/privacy" element={
-                    <Suspense fallback={<PageFallback />}><PrivacyPolicy /></Suspense>
-                  } />
-                  <Route path="/terms" element={
-                    <Suspense fallback={<PageFallback />}><TermsConditions /></Suspense>
-                  } />
-                  <Route path="/credits" element={
-                    <Suspense fallback={<PageFallback />}><PhotoCredits /></Suspense>
-                  } />
-                  <Route path="/photo-credits" element={
-                    <Suspense fallback={<PageFallback />}><PhotoCredits /></Suspense>
-                  } />
-                  <Route path="/lobby/:id" element={
-                    <Suspense fallback={<PageFallback />}><Lobby /></Suspense>
-                  } />
-                  <Route path="/auction/:id" element={
-                    <Suspense fallback={<PageFallback />}><AuctionRoom /></Suspense>
-                  } />
-                  <Route path="/summary/:id" element={
-                    <Suspense fallback={<PageFallback />}><AuctionSummary /></Suspense>
-                  } />
-                  <Route path="/profile" element={
-                    <Suspense fallback={<PageFallback />}><Profile /></Suspense>
-                  } />
+                  <Route path="/" element={<div className="page-entry"><LandingPage /></div>} />
+                  {routes.map(({ path, element }) => (
+                    <Route key={path} path={path} element={
+                      <Suspense key={path} fallback={<PageFallback />}>
+                        <div className="page-entry">{element}</div>
+                      </Suspense>
+                    } />
+                  ))}
                   {import.meta.env.DEV && PromoGenerator && (
                     <Route path="/promo" element={
                       <Suspense fallback={<PageFallback />}><PromoGenerator /></Suspense>
                     } />
                   )}
-                  <Route path="*" element={
-                    <Suspense fallback={<PageFallback />}><NotFound /></Suspense>
-                  } />
                 </Routes>
               </div>
             </AuctionProvider>

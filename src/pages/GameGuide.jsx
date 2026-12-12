@@ -72,10 +72,7 @@ const STRATEGY_PLAYBOOKS = [
 ];
 
 const GameGuide = () => {
-  useDocumentTitle(
-    'Rulebook & Game Guide | CrickAuction',
-    'Comprehensive IPL Mega Auction 2026 rules, purse mathematics, atomic bidding increments, franchise playbooks, and AI bot engine.'
-  );
+  useDocumentTitle();
 
   useEffect(() => {
     window.scrollTo(0, 0);

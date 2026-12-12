@@ -12,10 +12,7 @@ import PlayerSearchDialog from '../components/PlayerSearchDialog.jsx';
 import GridResultPanel from '../components/GridResultPanel.jsx';
 
 export default function CricketGridPage() {
-  useDocumentTitle(
-    'IPL Cricket Grid — 3×3 Puzzle | CrickAuction',
-    'Play the 3×3 IPL Cricket Grid puzzle. Match franchises, nationalities, and verified IPL career milestones in 9 guesses.'
-  );
+  useDocumentTitle();
 
   const { status, meta, players, error } = useMiniGamesData();
   const game = useCricketGrid(players, meta?.version);

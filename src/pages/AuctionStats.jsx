@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
+import './AuctionStats.css';
 import { Link } from 'react-router-dom';
-import { BarChart3, ChevronRight, Gavel, Home, Users } from 'lucide-react';
+import { BarChart3, ChevronDown, ChevronRight, Layers, Shield, Gavel, Home, Users } from 'lucide-react';
 import PageBackground from '../components/PageBackground';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 import { fetchAuctionStats } from '../lib/directoryApi.js';
@@ -12,12 +13,25 @@ const modeNames = {
   hundred: 'The Hundred', sprint5: 'Fab 5', sprint11: 'Playing 11', legends: 'Legends',
 };
 const number = new Intl.NumberFormat('en-IN');
-const fieldStyle = 'rounded-lg border border-white/10 bg-[#0e1015] px-3 py-2 text-sm text-white';
 const rankings = [
   { id: 'count', label: 'Most bought' },
   { id: 'average', label: 'Average price' },
   { id: 'highest', label: 'Highest price' },
 ];
+
+function StatsFilter({ label, icon: Icon, value, onChange, children }) {
+  return (
+    <label className="relative min-w-0">
+      <span className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-400">
+        <Icon size={14} aria-hidden="true" />{label}
+      </span>
+      <select className="stats-filter" value={value} onChange={event => onChange(event.target.value)}>
+        {children}
+      </select>
+      <ChevronDown size={15} aria-hidden="true" className="pointer-events-none absolute bottom-3.5 right-2 text-slate-400" />
+    </label>
+  );
+}
 
 function PlayerPortrait({ player, className }) {
   const profile = auctionPlayerById(player.id);
@@ -27,7 +41,7 @@ function PlayerPortrait({ player, className }) {
 }
 
 export default function AuctionStats() {
-  useDocumentTitle('Auction Stats');
+  useDocumentTitle();
   useEffect(() => {
     if (typeof window === 'undefined') return;
     try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (_) {}
@@ -37,7 +51,7 @@ export default function AuctionStats() {
   const [selectedMode, setSelectedMode] = useState('');
   const [selectedFranchise, setSelectedFranchise] = useState('');
   const [rankBy, setRankBy] = useState('count');
-  const [franchiseMenuOpen, setFranchiseMenuOpen] = useState(false);
+
 
   useEffect(() => {
     const controller = new AbortController();
@@ -64,10 +78,6 @@ export default function AuctionStats() {
   return (
     <div className="relative min-h-screen bg-transparent text-white">
       <PageBackground showArt={false} />
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-        <div className="absolute -top-24 left-1/4 h-96 w-96 rounded-full bg-white/[0.02] blur-[120px]" />
-        <div className="absolute bottom-0 right-1/4 h-96 w-96 rounded-full bg-slate-500/[0.02] blur-[120px]" />
-      </div>
       <header className="sticky top-0 z-50 flex h-14 items-center border-b border-white/10 bg-black/70 px-4 backdrop-blur-md sm:px-6 lg:px-8">
         <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs font-medium tracking-wide">
           <Link to="/" className="flex min-h-11 items-center gap-1.5 text-gray-400 transition-colors hover:text-white">
@@ -78,18 +88,20 @@ export default function AuctionStats() {
           <span aria-current="page">Auction Stats</span>
         </nav>
       </header>
-      <main className="relative z-10 mx-auto max-w-6xl space-y-4 px-3 py-5 sm:space-y-6 sm:px-6 sm:py-8">
-        <div className="relative overflow-hidden rounded-[1.75rem] border border-white/10 bg-[#0c0d10] p-4 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.85)] sm:rounded-[2.2rem] sm:p-7">
-          <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-white/[0.025] blur-3xl" />
-          <h1 className="relative font-pixel text-[clamp(1.15rem,3.1vw,1.95rem)] uppercase tracking-tight text-white drop-shadow-[0_2px_12px_rgba(255,255,255,0.08)]">Auction Stats</h1>
-          <p className="mt-2 text-sm text-slate-400">What fans bought in the last 7 days of cloud auctions.</p>
+      <main className="relative z-10 mx-auto max-w-5xl space-y-5 px-3 py-6 sm:space-y-7 sm:px-6 sm:py-10">
+        <div className="flex flex-wrap items-end justify-between gap-2 px-1">
+          <div>
+            <h1 className="font-pixel text-2xl uppercase tracking-tight sm:text-4xl">Auction Stats</h1>
+            <p className="mt-2 text-sm text-slate-400">Fan purchases in cloud auctions over the last 7 days.</p>
+          </div>
           {snapshot?.updatedAt && (
-            <p className="mt-1 text-xs text-slate-400">
-              Last data change <time dateTime={new Date(snapshot.updatedAt).toISOString()}>{new Date(snapshot.updatedAt).toLocaleString()}</time>
+            <p className="text-xs text-slate-400">
+              Updated <time dateTime={new Date(snapshot.updatedAt).toISOString()}>
+                {new Date(snapshot.updatedAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}
+              </time>
             </p>
           )}
         </div>
-
         {status === 'loading' && (
           <div role="status" aria-label="Loading auction stats" className="space-y-4 sm:space-y-6 animate-pulse">
             <div className="grid grid-cols-3 gap-1.5 sm:gap-3">
@@ -98,7 +110,7 @@ export default function AuctionStats() {
               ))}
             </div>
             <div className="rounded-[1.75rem] border border-white/10 bg-[#0c0d10] p-4 sm:rounded-[2.2rem] sm:p-7 space-y-4">
-              <div className="h-9 w-64 rounded-xl bg-white/[0.05]" />
+              <div className="h-9 w-full max-w-64 rounded-xl bg-white/[0.05]" />
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {[0, 1, 2, 3, 4, 5].map((i) => (
                   <div key={i} className="h-24 rounded-2xl border border-white/10 bg-white/[0.03]" />
@@ -111,97 +123,50 @@ export default function AuctionStats() {
         {status === 'ready' && !totals?.auctions && <p>No auction stats are available for this window yet.</p>}
         {totals?.auctions > 0 && (
           <>
-            <dl className="grid grid-cols-3 gap-1.5 sm:gap-3">
+            <dl className="grid grid-cols-3 divide-x divide-white/10 rounded-2xl border border-white/10 bg-[#0c0d10] py-4 sm:py-5">
               {[
-                ['Auctions', totals.auctions, BarChart3], ['Managers', totals.managers, Users], ['Players bought', totals.purchases, Gavel],
-              ].map(([label, value, Icon]) => (
-                <div key={label} className="flex min-w-0 items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#0c0d10] p-2 sm:rounded-2xl sm:p-5">
-                  <div>
-                    <dt className="font-pixel text-[9px] uppercase tracking-wider text-slate-400">{label}</dt>
-                    <dd className="mt-1.5 text-lg font-black tabular-nums sm:text-2xl text-white">{number.format(value)}</dd>
-                  </div>
-                  <div className="hidden h-10 w-10 shrink-0 items-center justify-center sm:flex rounded-xl border border-white/10 bg-white/[0.04] text-slate-300">
-                    <Icon size={18} aria-hidden="true" />
-                  </div>
+                ['Auctions', totals.auctions, BarChart3, 'text-emerald-300'],
+                ['Managers', totals.managers, Users, 'text-violet-300'],
+                ['Purchases', totals.purchases, Gavel, 'text-amber-300'],
+              ].map(([label, value, Icon, color]) => (
+                <div key={label} className="px-1 text-center sm:px-6 sm:text-left">
+                  <dt className="flex items-center justify-center gap-2 text-xs font-medium text-slate-400 sm:justify-start sm:text-sm">
+                    <Icon size={16} className={`hidden sm:block ${color}`} aria-hidden="true" />
+                    {label}
+                  </dt>
+                  <dd className="mt-1 text-[clamp(0.875rem,4.4vw,1.875rem)] font-bold tabular-nums tracking-tight">{number.format(value)}</dd>
                 </div>
               ))}
             </dl>
             {mode && (
-              <section className="space-y-4 rounded-[1.75rem] border border-white/10 bg-[#0c0d10] p-4 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.85)] sm:rounded-[2.2rem] sm:p-7">
-                <div className="flex min-w-0 flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-                  <div className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:flex-wrap lg:overflow-visible lg:pb-0">
-                    {modes.map((item) => {
-                      const active = item.id === mode.id;
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => { setSelectedMode(item.id); setSelectedFranchise(''); }}
-                          className={`shrink-0 rounded-xl px-3 py-1.5 font-pixel text-[9px] uppercase tracking-wider transition-all cursor-pointer touch-manipulation active:scale-[0.98] ${
-                            active
-                              ? 'bg-white text-black shadow-[0_4px_14px_rgba(255,255,255,0.12)]'
-                              : 'border border-white/10 bg-white/[0.03] text-slate-300 hover:bg-white/10 hover:text-white'
-                          }`}
-                        >
-                          {modeNames[item.id] || item.id}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <div className="relative shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => setFranchiseMenuOpen((o) => !o)}
-                      className={`${fieldStyle} flex w-full items-center lg:min-w-[170px] justify-between gap-2 cursor-pointer touch-manipulation`}
-                    >
-                      <span className="truncate">
-                        {selectedFranchise ? `${selectedFranchise} · ${number.format(franchise?.picks || 0)} picks` : 'All franchises'}
-                      </span>
-                      <ChevronRight size={14} className={`text-slate-400 transition-transform ${franchiseMenuOpen ? 'rotate-90' : ''}`} />
-                    </button>
-                    {franchiseMenuOpen && (
-                      <div className="absolute right-0 z-30 mt-1.5 max-h-60 w-full min-w-44 overflow-y-auto rounded-xl border border-white/15 bg-[#0e1015] p-1 shadow-2xl">
-                        <button
-                          type="button"
-                          onClick={() => { setSelectedFranchise(''); setFranchiseMenuOpen(false); }}
-                          className={`w-full rounded-lg px-3 py-2 text-left text-xs transition-colors cursor-pointer ${!selectedFranchise ? 'bg-white text-black font-bold' : 'text-slate-300 hover:bg-white/10'}`}
-                        >
-                          All franchises
-                        </button>
-                        {mode.franchises.map((item) => (
-                          <button
-                            key={item.id}
-                            type="button"
-                            onClick={() => { setSelectedFranchise(item.id); setFranchiseMenuOpen(false); }}
-                            className={`w-full rounded-lg px-3 py-2 text-left text-xs transition-colors cursor-pointer ${selectedFranchise === item.id ? 'bg-white text-black font-bold' : 'text-slate-300 hover:bg-white/10'}`}
-                          >
-                            {item.id} · {number.format(item.picks)} picks
-                          </button>
-                        ))}
-                      </div>
-                    )}
+              <section className="rounded-3xl border border-white/10 bg-[#0c0d10] p-3 sm:p-6">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                  <h2 className="font-pixel text-lg tracking-tight sm:text-xl">Player rankings</h2>
+                  <div className="grid grid-cols-2 gap-2 sm:w-[24rem] sm:gap-3">
+                    <StatsFilter label="Auction mode" icon={Layers} value={mode.id}
+                      onChange={id => { setSelectedMode(id); setSelectedFranchise(''); }}>
+                      {modes.map(item => <option key={item.id} value={item.id}>{modeNames[item.id] || item.id}</option>)}
+                    </StatsFilter>
+                    <StatsFilter label="Franchise" icon={Shield} value={selectedFranchise} onChange={setSelectedFranchise}>
+                      <option value="">All franchises</option>
+                      {mode.franchises.map(item => (
+                        <option key={item.id} value={item.id}>{item.id} &middot; {number.format(item.picks)} picks</option>
+                      ))}
+                    </StatsFilter>
                   </div>
                 </div>
-                <p className="text-sm text-slate-300">
-                  {formatPurse(mode.spend, mode.id)} spent on buys in this mode · {formatPurse(mode.averageSpend, mode.id)} per squad
+                <p className="my-4 text-xs leading-relaxed text-slate-400 sm:text-sm">
+                  {modeNames[mode.id] || mode.id} · <strong className="text-slate-200">{formatPurse(mode.spend, mode.id)}</strong> spent across all franchises · {formatPurse(mode.averageSpend, mode.id)} per squad
                 </p>
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
-                  <div>
-                    <h2 className="flex items-center gap-2 font-pixel text-sm uppercase tracking-wider">
-                      <span aria-hidden="true" className="h-2 w-2 rounded-full bg-lime-300/80" />
-                      Top Player Buys
-                    </h2>
-                    <p className="mt-1.5 text-xs text-slate-400">{modeNames[mode.id] || mode.id} &middot; {franchise?.name || franchise?.id || 'All franchises'}</p>
-                  </div>
-                  <div role="group" aria-label="Rank players by" className="inline-flex max-w-full items-center gap-0.5 rounded-lg border border-white/10 bg-black/20 p-0.5">
-                    {rankings.map(({ id, label }) => (
-                      <button key={id} type="button" aria-pressed={rankBy === id} onClick={() => setRankBy(id)} className="min-h-9 cursor-pointer touch-manipulation rounded-md px-2 text-[11px] font-medium text-slate-400 transition-colors hover:text-white aria-pressed:bg-lime-300/10 aria-pressed:text-lime-200 sm:min-h-8">
-                        {label}
-                      </button>
-                    ))}
-                  </div>
+                <div role="group" aria-label="Rank players by" className="mb-3 grid grid-cols-3 rounded-xl bg-black/50 p-1 sm:inline-grid">
+                  {rankings.map(({ id, label }) => (
+                    <button key={id} type="button" aria-pressed={rankBy === id} onClick={() => setRankBy(id)}
+                      className="min-h-10 cursor-pointer rounded-lg text-[11px] font-semibold text-slate-400 transition-colors hover:text-white aria-pressed:bg-emerald-300/15 aria-pressed:text-emerald-200 sm:px-4 sm:text-xs">
+                      {label}
+                    </button>
+                  ))}
                 </div>
-                {players.length === 0 ? <p className="text-sm text-slate-400">No recorded purchases for this selection.</p> : (
+                {players.length === 0 ? <p className="py-6 text-sm text-slate-400">No recorded purchases for this selection.</p> : (
                   <ol className="divide-y divide-white/10 border-y border-white/10">
                     {players.map((player, index) => (
                       <li key={player.id} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1.5 py-3 sm:grid-cols-[auto_minmax(0,1fr)_minmax(15rem,45%)]">

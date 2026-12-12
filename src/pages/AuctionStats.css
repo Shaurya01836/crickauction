@@ -1,0 +1,90 @@
+.stats-filter {
+  appearance: none;
+  color-scheme: dark;
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0 1.6rem 0 .65rem;
+  border: 1px solid #ffffff21;
+  border-radius: 12px;
+  background: #15171d;
+  color: #f8fafc;
+  font-size: clamp(.75rem, 2vw, .875rem);
+  font-weight: 600;
+  cursor: pointer;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: border-color .15s, background-color .15s;
+}
+
+.stats-filter:hover {
+  border-color: #ffffff45;
+  background: #1b1e25;
+}
+
+.stats-filter:focus-visible {
+  outline: 2px solid #87f5cf;
+  outline-offset: 2px;
+}
+
+@supports (appearance: base-select) {
+  .stats-filter, .stats-filter::picker(select) {
+    appearance: base-select;
+  }
+
+  .stats-filter {
+    align-items: center;
+  }
+
+  .stats-filter::picker-icon {
+    display: none;
+  }
+
+  .stats-filter:open {
+    border-color: #87f5cf99;
+  }
+
+  .stats-filter:open + svg {
+    transform: rotate(180deg);
+    color: #87f5cf;
+  }
+
+  .stats-filter::picker(select) {
+    min-width: min(12rem, 90vw);
+    max-height: min(21rem, 48dvh);
+    margin-block: 5px;
+    padding: 5px;
+    border: 1px solid #ffffff24;
+    border-radius: 15px;
+    background: #111318;
+    box-shadow: 0 16px 44px #000a;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+
+  .stats-filter option {
+    min-height: 42px;
+    padding: 0 10px;
+    gap: 8px;
+    border-radius: 9px;
+    color: #cbd5e1;
+    font-size: .8125rem;
+    cursor: pointer;
+  }
+
+  .stats-filter option:is(:hover, :focus-visible) {
+    background: #ffffff10;
+  }
+
+  .stats-filter option:checked {
+    background: #87f5cf18;
+    color: #87f5cf;
+    font-weight: 700;
+  }
+
+  .stats-filter option::checkmark {
+    order: 1;
+    margin-left: auto;
+  }
+}
