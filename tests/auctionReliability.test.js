@@ -13,6 +13,7 @@ import {
   resolveDisconnectAction,
   shouldArmDisconnectPause,
 } from '../src/lib/auctionRules.js';
+import { legendPlayerPool } from '../src/data/legendPlayers.js';
 import { pausedRemainingMs } from '../src/lib/auctionDisplay.js';
 import { IPL_PLAYERS } from '../src/data/players.js';
 import { getMiniAuctionPoolIndices, miniPlayerPool } from '../src/data/miniAuctionPlayers.js';
@@ -58,7 +59,7 @@ test('requested overseas players appear once in each modern IPL draw', () => {
       assert.equal(draw.filter(entry => entry === name).length, mode === 'mini' ? 0 : 1, `${mode}: ${name}`);
     }
   }
-  assert.ok(generatePlayerOrder('legends').some(index => IPL_PLAYERS[index].id === 'p_1111'));
+  assert.ok(generatePlayerOrder('legends').some(index => legendPlayerPool[index].id === 'p_1111'));
 });
 
 test('mega player order contains every modern player exactly once', () => {
@@ -68,20 +69,21 @@ test('mega player order contains every modern player exactly once', () => {
   assert.equal(new Set(order).size, modernPlayers.length);
 });
 
-test('legends draw contains every legend once and opens with a mixed-role 70+ band', (t) => {
+test('legends draw contains every legend once in structured set order (1 to 4)', (t) => {
   t.mock.method(Math, 'random', () => 0.999999);
-  const legendPlayers = IPL_PLAYERS.filter((p) => p.set === 'Legends' || p.includeInLegends);
-  const indianLegends = legendPlayers.filter((p) => p.type === 'Indian');
+  const indianLegends = legendPlayerPool.filter((p) => p.type === 'Indian');
+  const overseasLegends = legendPlayerPool.filter((p) => p.type === 'Overseas');
   const order = generatePlayerOrder('legends');
-  assert.equal(order.length, legendPlayers.length);
-  assert.equal(new Set(order).size, legendPlayers.length);
-  const draw = order.map(index => IPL_PLAYERS[index]);
-  assert.ok(draw.every(player => legendPlayers.includes(player)));
-  const opener = legendPlayers.filter(player => player.rating >= 70);
-  assert.deepEqual(draw.slice(0, opener.length), opener);
-  const bands = draw.map(player => Math.floor(Math.min(player.rating, 70) / 5));
-  assert.deepEqual(bands, [...bands].sort((a, b) => b - a));
+  assert.equal(order.length, legendPlayerPool.length);
+  assert.equal(new Set(order).size, legendPlayerPool.length);
+  const draw = order.map((index) => legendPlayerPool[index]);
+  assert.ok(draw.every((player) => player.role && player.country && player.basePrice > 0 && player.image));
+  const setNumbers = draw.map((player) => player.legendSetNumber);
+  assert.deepEqual(setNumbers, [...setNumbers].sort((a, b) => a - b));
+  assert.equal(draw[0].legendSetNumber, 1, 'Legends auction must open with Set 1 (Marquee Legends)');
+  assert.equal(draw[draw.length - 1].legendSetNumber, 4, 'Legends auction must end with Set 4 (Bowlers)');
   assert.ok(indianLegends.length >= 70, `must have at least 70 Indian players for 10-team 11-man squads, got ${indianLegends.length}`);
+  assert.ok(overseasLegends.length <= 70, `overseas legends should stay trimmed for pacing, got ${overseasLegends.length}`);
 });
 
 test('team count includes human and bot franchises, not teamless spectators', () => {

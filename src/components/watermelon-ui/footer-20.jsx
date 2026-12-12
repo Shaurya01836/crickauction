@@ -55,16 +55,15 @@ export default function Footer20() {
   return (
     <motion.footer
       {...containerProps}
-      className="relative w-full bg-transparent text-gray-400 font-sans overflow-hidden flex flex-col justify-between border-t border-white/[0.06] mt-20 sm:mt-32 z-10"
+      className="relative w-full bg-transparent text-gray-400 font-sans overflow-hidden flex flex-col justify-between border-t border-white/[0.06] mt-16 sm:mt-24 z-10"
     >
-      {/* Main content wrapper with dashed borders */}
-      <div className="relative z-10 max-w-7xl w-full mx-auto px-6 md:px-12 lg:px-16 pt-16 md:pt-24 flex flex-col">
+      <div className="relative z-10 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-12 md:pt-16 flex flex-col">
         {/* Top Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 mb-12 md:mb-16">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 mb-8 md:mb-10">
           {/* Left Column (Brand info) */}
           <motion.div
             {...itemProps}
-            className="lg:col-span-5 xl:col-span-4 flex flex-col gap-5 md:gap-6"
+            className="lg:col-span-5 xl:col-span-4 flex flex-col gap-4 md:gap-5"
           >
             {/* Logo */}
             <Link
@@ -75,10 +74,10 @@ export default function Footer20() {
             </Link>
 
             {/* Description */}
-            <p className="text-[14px] leading-relaxed text-gray-400 max-w-sm">
-              The ultimate multiplayer IPL auction simulator and game. Host live
-              IPL mega auctions with friends in real-time, choose your franchise,
-              bid strategically, and build championship squads.
+            <p className="text-sm leading-relaxed text-slate-400 max-w-sm">
+              Free multiplayer and solo cricket auction simulator. Play IPL 2027 Mini,
+              Mega, Vintage 2018, and The Hundred auctions or test your knowledge in
+              Solo Mini Games.
             </p>
 
             {/* Creator / Craft Attribution */}
@@ -120,6 +119,22 @@ export default function Footer20() {
                     className="text-[14px] text-gray-400 hover:text-white transition-colors"
                   >
                     Home
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/stats"
+                    className="text-[14px] text-gray-400 hover:text-white transition-colors"
+                  >
+                    Auction Stats
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/mini-games"
+                    className="text-[14px] text-gray-400 hover:text-white transition-colors"
+                  >
+                    Mini Games
                   </Link>
                 </li>
                 <li>
@@ -192,7 +207,7 @@ export default function Footer20() {
               <ul className="flex flex-col gap-2.5">
                 <li>
                   <a
-                    href="https://github.com/Shaurya01836/ipl-auction"
+                    href="https://github.com/Shaurya01836/crickauction"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 text-[14px] text-gray-400 hover:text-white transition-colors group/git"
@@ -308,17 +323,17 @@ export default function Footer20() {
         {/* Non-Affiliation Legal Disclaimer */}
         <motion.div
           {...itemProps}
-          className="pt-6 pb-8 border-t border-white/[0.06] text-xs text-gray-500 leading-relaxed max-w-4xl"
+          className="pt-6 pb-8 border-t border-white/[0.06] text-xs text-slate-500 leading-relaxed max-w-4xl"
         >
           <p>
-            <strong className="text-gray-400 font-medium">Disclaimer:</strong> CrickAuction is an independent, fan-made tactical cricket simulation game developed strictly for educational and entertainment purposes. It is not affiliated with, endorsed by, sponsored by, or associated with the Board of Control for Cricket in India (BCCI), the Indian Premier League (IPL), or any participating franchise. All team names, logos, player names, and associated trademarks remain the sole intellectual property of their respective rights holders.
+            <strong className="text-slate-400 font-medium">Disclaimer:</strong> CrickAuction is an independent, fan-made tactical cricket simulation game developed strictly for educational and entertainment purposes. It is not affiliated with, endorsed by, sponsored by, or associated with the Board of Control for Cricket in India (BCCI), the Indian Premier League (IPL), or any participating franchise. All team names, logos, player names, and associated trademarks remain the sole intellectual property of their respective rights holders.
           </p>
         </motion.div>
 
         {/* Giant Watermark Text SVG */}
         <motion.div
           {...textProps}
-          className="w-full flex justify-center md:mt-auto pb-0 select-none overflow-hidden"
+          className="w-full flex justify-center mt-8 md:mt-10 pb-0 select-none overflow-hidden"
         >
           <svg
             className="w-full h-auto select-none transition-colors duration-300"

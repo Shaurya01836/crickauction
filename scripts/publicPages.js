@@ -27,7 +27,7 @@ for (const [path, [title, description, ...paragraphs]] of Object.entries(publicP
     .replaceAll(escape(publicPages['/'][1]), escape(description))
     .replaceAll(origin + '/"', url + '"')
     .replace('</head>', path === '/' ? `<script data-game-schema type="application/ld+json">${JSON.stringify(schema)}</script></head>` : '</head>')
-    .replace('<div id="root"></div>', `<div id="root"><main style="max-width:44rem;margin:4rem auto;padding:1rem;line-height:1.6">
+    .replace('<div id="root"></div>', `<div id="root"><main data-seo-fallback style="max-width:44rem;margin:4rem auto;padding:1rem;line-height:1.6">
       <h1>${escape(title.split(' | ')[0])}</h1>
       ${[description, ...paragraphs].map(text => `<p>${escape(text)}</p>`).join('')}
       <noscript>Enable JavaScript to open the full site and play.</noscript>

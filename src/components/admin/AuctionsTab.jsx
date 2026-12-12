@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Search, ExternalLink, Trash2 } from 'lucide-react';
+import { Search, ExternalLink } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { getAuctionServer, withServerParam } from '../../lib/auctionServers';
 import PaginationControls from './PaginationControls';
@@ -31,7 +31,6 @@ const AuctionsTab = ({
   setAuctionPage,
   totalAuctionPages,
   auctionsPerPage,
-  setDeleteTarget,
 }) => {
   return (
     <motion.div
@@ -121,15 +120,6 @@ const AuctionsTab = ({
                     >
                       {auc.status === 'completed' ? 'Summary' : 'View'} <ExternalLink className="w-3 h-3" />
                     </Link>
-
-                    <button
-                      disabled={auc.status === 'archived'}
-                      onClick={() => setDeleteTarget({ type: 'auction', id: auc.id, title: auc.title || auc.room_code })}
-                      className="p-1.5 rounded-xl bg-white/5 hover:bg-red-500/20 border border-white/10 hover:border-red-500/30 text-gray-400 hover:text-red-400 transition-all cursor-pointer disabled:opacity-30 disabled:cursor-default"
-                      title="Delete Room Record"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
                   </div>
                 </div>
               </div>
@@ -183,15 +173,6 @@ const AuctionsTab = ({
                         >
                           {auc.status === 'completed' ? 'Summary' : 'View'} <ExternalLink className="w-3 h-3" />
                         </Link>
-
-                        <button
-                          disabled={auc.status === 'archived'}
-                          onClick={() => setDeleteTarget({ type: 'auction', id: auc.id, title: auc.title || auc.room_code })}
-                          className="inline-flex items-center p-1.5 rounded-xl bg-white/5 hover:bg-red-500/20 border border-white/10 hover:border-red-500/30 text-gray-400 hover:text-red-400 transition-all cursor-pointer"
-                          title="Delete Room Record"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
                       </td>
                     </tr>
                   ))}

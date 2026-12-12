@@ -3,22 +3,31 @@ import { HUNDRED_PLAYERS } from '../data/hundredPlayers.js';
 import { getMiniAuctionPoolIndices, miniPlayerPool, officialMiniProfiles } from '../data/miniAuctionPlayers.js';
 import { vintagePlayerPool } from '../data/vintagePlayers.js';
 import { buildMega2025InitialTeams, MEGA2025_TEAM_CONFIG, mega2025PlayerPool } from '../data/mega2025Players.js';
+import { legendPlayerPool } from '../data/legendPlayers.js';
 import { countOverseas, isOverseasPlayer, r2, r4, toFiniteNumber } from './auctionDisplay.js';
 
 const mega2025ExclusiveRetentions = buildMega2025InitialTeams(Object.keys(MEGA2025_TEAM_CONFIG).map(id => ({ id })))
   .flatMap(team => team.squad.filter(player => player.id.startsWith('m2025_ret_')));
-export const ALL_PLAYERS = [...IPL_PLAYERS, ...HUNDRED_PLAYERS, ...officialMiniProfiles.filter(p => p.id.startsWith('mini2027_')), ...vintagePlayerPool, ...mega2025PlayerPool, ...mega2025ExclusiveRetentions];
+const legendExclusivePlayers = legendPlayerPool.filter(p => p.id.startsWith('leg_'));
+export const ALL_PLAYERS = [...IPL_PLAYERS, ...HUNDRED_PLAYERS, ...officialMiniProfiles.filter(p => p.id.startsWith('mini2027_')), ...vintagePlayerPool, ...mega2025PlayerPool, ...mega2025ExclusiveRetentions, ...legendExclusivePlayers];
 const officialMiniById = new Map(officialMiniProfiles.map(p => [p.id, p]));
+const legendById = new Map(legendPlayerPool.map(p => [p.id, p]));
 export function auctionPlayerById(id, auction) {
   if (auction?.settings?.miniRoster === '2027-12-03' && officialMiniById.has(id)) return officialMiniById.get(id);
+  if (auction?.auctionType === 'legends' && legendById.has(id)) return legendById.get(id);
   return findPlayerById(id);
 }
 
-export const getPlayerPoolForMode = (auctionType) =>
-  auctionType === 'hundred' ? HUNDRED_PLAYERS : auctionType === 'mini' ? miniPlayerPool : auctionType === 'vintage' ? vintagePlayerPool : auctionType === 'mega2025' ? mega2025PlayerPool : IPL_PLAYERS;
+export const getPlayerPoolForMode = (auctionType, settings) =>
+  auctionType === 'hundred' ? HUNDRED_PLAYERS
+    : auctionType === 'mini' ? miniPlayerPool
+    : auctionType === 'vintage' ? vintagePlayerPool
+    : auctionType === 'mega2025' ? mega2025PlayerPool
+    : auctionType === 'legends' ? (settings && !settings.legendsRoster ? IPL_PLAYERS : legendPlayerPool)
+    : IPL_PLAYERS;
 
-export const getPlayerByOrderIndex = (idx, auctionType) =>
-  getPlayerPoolForMode(auctionType)[idx];
+export const getPlayerByOrderIndex = (idx, auctionType, settings) =>
+  getPlayerPoolForMode(auctionType, settings)[idx];
 
 export const findPlayerById = (id) =>
   ALL_PLAYERS.find((p) => p.id === id);
@@ -81,9 +90,8 @@ export function generatePlayerOrder(auctionType = 'mega', options = {}) {
     return shuffleArray(indices).sort((a, b) => (mega2025PlayerPool[a].mega2025SetNumber ?? Infinity) - (mega2025PlayerPool[b].mega2025SetNumber ?? Infinity));
   }
   if (auctionType === 'legends') {
-    const poolIndices = IPL_PLAYERS.flatMap((player, index) => player.set === 'Legends' || player.includeInLegends ? [index] : []);
-    // Stable sort preserves the shuffle within the 70+ opener and each lower five-point band.
-    return shuffleArray(poolIndices).sort((a, b) => ratingBand(IPL_PLAYERS[b].rating) - ratingBand(IPL_PLAYERS[a].rating));
+    const indices = legendPlayerPool.map((_, i) => i);
+    return shuffleArray(indices).sort((a, b) => (legendPlayerPool[a].legendSetNumber ?? Infinity) - (legendPlayerPool[b].legendSetNumber ?? Infinity));
   }
 
   const sets = modernSetNames.map(() => []);
@@ -102,8 +110,8 @@ export function generatePlayerOrder(auctionType = 'mega', options = {}) {
  * @param {Iterable<string>|Array<object>|Set<string>} teamsOrSoldIds - Teams array or Set of sold player IDs
  * @returns {number|undefined} The index in IPL_PLAYERS of the next unsold player, or undefined if auction is complete
  */
-export function getNextUnsoldPlayerIndex(playerOrder, currentPlayerId, teamsOrSoldIds, auctionType = 'mega', currentPos = null) {
-  const pool = getPlayerPoolForMode(auctionType);
+export function getNextUnsoldPlayerIndex(playerOrder, currentPlayerId, teamsOrSoldIds, auctionType = 'mega', currentPos = null, settings = null) {
+  const pool = getPlayerPoolForMode(auctionType, settings);
   const order = Array.isArray(playerOrder)
     ? playerOrder
     : playerOrder && typeof playerOrder === 'object'

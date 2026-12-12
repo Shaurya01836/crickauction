@@ -46,19 +46,17 @@ test('saved directory records reject legacy writes and require a verified admin 
   for (const [path, method] of [
     ['/api/auctions', 'POST'],
     ['/api/auctions/ABC123', 'PATCH'],
+    ['/api/auctions/ABC123', 'DELETE'],
     ['/api/teams', 'POST'],
     ['/api/teams/batch', 'POST'],
   ]) assert.equal((await request(path, method)).status, 404);
-  const path = '/api/auctions/ABC123';
-  assert.equal((await request(path, 'DELETE')).status, 401);
-  assert.equal((await request(path, 'DELETE', token(email, false))).status, 403);
-  assert.equal((await request(path, 'DELETE', token('guest@example.com', true))).status, 403);
-  assert.equal((await request(path, 'DELETE', token(email, true), { ...env, ADMIN_EMAIL: undefined })).status, 403);
+  assert.equal((await request('/api/auctions/ABC123', 'DELETE', token(email, true))).status, 404);
   assert.equal((await request('/api/admin/auctions', 'GET')).status, 401);
+  assert.equal((await request('/api/admin/auctions', 'GET', token(email, false))).status, 403);
+  assert.equal((await request('/api/admin/auctions', 'GET', token('guest@example.com', true))).status, 403);
+  assert.equal((await request('/api/admin/auctions', 'GET', token(email, true), { ...env, ADMIN_EMAIL: undefined })).status, 403);
   assert.equal((await request('/api/admin/reconcile-stats', 'POST')).status, 401);
   assert.equal(writes, 0);
-  assert.equal((await request(path, 'DELETE', token(email, true))).status, 200);
-  assert.equal(writes, 1);
 
   const sqlite = new DatabaseSync(':memory:');
   t.after(() => sqlite.close());
@@ -92,7 +90,7 @@ test('saved directory records reject legacy writes and require a verified admin 
   const admin = token(email, true);
   const archived = await request('/api/admin/auctions?status=archived', 'GET', admin, adminEnv);
   assert.deepEqual((await archived.json()).auctions.map(row => row.id), ['ARCH']);
-  assert.equal((await request('/api/auctions/ARCH', 'DELETE', admin, adminEnv)).status, 409);
+  assert.equal((await request('/api/auctions/ARCH', 'DELETE', admin, adminEnv)).status, 404);
   const history = await request('/api/history?userId=user', 'GET', admin, adminEnv);
   assert.deepEqual((await history.json()).data.map(row => [row.roomId, row.status]), [['ARCH', 'archived'], ['DONE', 'completed']]);
   const collision = await request('/api/room/ARCH', 'POST', admin, adminEnv, { type: 'create' });

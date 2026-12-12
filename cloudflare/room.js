@@ -22,7 +22,7 @@ const humans = r => r.players.filter(p => !p.isBot);
 const canAutoFill = r => r.settings.autoFillBots !== false && r.isPublic && humans(r).filter(p => p.isOnline).length >= 3;
 const teams = r => getTeamsForMode(r.auctionType);
 const free = r => teams(r).filter(t => !r.players.some(p => p.team === t.id));
-const lotPlayer = r => getPlayerByOrderIndex(r.playerOrder[r.currentIndex], r.auctionType);
+const lotPlayer = r => getPlayerByOrderIndex(r.playerOrder[r.currentIndex], r.auctionType, r.settings);
 
 function log(r, now, text, extra = {}) {
   r.messages.push({ id: crypto.randomUUID(), timestamp: now, userId: 'system', userName: 'System', type: 'log', text, ...extra });
@@ -63,7 +63,8 @@ export function createRoom(id, uid, a, now) {
   const r = { id, hostId: uid, hostName: String(a.name || 'Manager').slice(0,100), server: 'server-1', status: 'waiting',
     isPublic: a.isPublic === true, isMatchmaking: a.isMatchmaking === true, auctionType: a.auctionType,
     squadLimit, overseasLimit, settings: { budget, bidTimer: 10, autoFillBots: false,
-      ...(a.auctionType === 'mini' && { miniRoster: '2027-12-03' }) }, createdAt: now,
+      ...(a.auctionType === 'mini' && { miniRoster: '2027-12-03' }),
+      ...(a.auctionType === 'legends' && { legendsRoster: 'v2' }) }, createdAt: now,
     playerOrder: generatePlayerOrder(a.auctionType), currentIndex: 0, currentAuction: { status: 'waiting' },
     players: [], bannedPlayers: [], roomTeams: [], messages: [], cooldown: {}, botAt: null };
   if (r.isMatchmaking) r.matchmakingEndsAt = now + MATCHMAKING_COUNTDOWN_MS;
@@ -118,7 +119,7 @@ function finalize(r, now) {
 }
 function advance(r, now) {
   const curPos = Number.isInteger(r.currentIndex) ? r.currentIndex : -1;
-  const index = getNextUnsoldPlayerIndex(r.playerOrder, r.currentAuction.playerId, r.roomTeams, r.auctionType, curPos);
+  const index = getNextUnsoldPlayerIndex(r.playerOrder, r.currentAuction.playerId, r.roomTeams, r.auctionType, curPos, r.settings);
   if (index == null) return finish(r);
   const nextPos = r.playerOrder.indexOf(index, Math.max(0, curPos + 1));
   r.currentIndex = nextPos !== -1 ? nextPos : r.playerOrder.indexOf(index);

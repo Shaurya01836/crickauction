@@ -414,7 +414,7 @@ const AuctionRoom = () => {
 
 
    const currentPlayer = useMemo(() => {
-      const pool = getPlayerPoolForMode(roomMode);
+      const pool = getPlayerPoolForMode(roomMode, currentAuction?.settings);
       const id = displayAuctionState?.playerId;
       return auctionPlayerById(id, currentAuction) || pool[0];
    }, [displayAuctionState?.playerId, currentAuction?.settings?.miniRoster, roomMode]);
@@ -694,7 +694,7 @@ const AuctionRoom = () => {
          : generatePlayerOrder(currentAuction?.auctionType || 'mega');
 
       const currentPlayerId = displayAuctionState?.playerId;
-      const modePool = getPlayerPoolForMode(roomMode);
+      const modePool = getPlayerPoolForMode(roomMode, currentAuction?.settings);
       const currentPlayerIndexInOrder = playerOrder.findIndex(idx => modePool[idx]?.id === currentPlayerId);
 
       const upcoming = [];
@@ -702,7 +702,7 @@ const AuctionRoom = () => {
       const unsold = [];
 
       playerOrder.forEach((idx, i) => {
-         const p = getPlayerByOrderIndex(idx, roomMode);
+         const p = getPlayerByOrderIndex(idx, roomMode, currentAuction?.settings);
          if (!p) return;
          if (soldIds.has(p.id)) {
             sold.push({ ...p, ...soldWithBids[p.id] });
@@ -726,7 +726,9 @@ const AuctionRoom = () => {
             ? `Set ${p.vintageSetNumber} · ${p.set}`
          : roomMode === 'mega2025'
             ? `Set ${p.mega2025SetNumber} · ${p.set}`
-         : ['mini', 'legends'].includes(roomMode)
+         : roomMode === 'legends'
+            ? (currentAuction?.settings?.legendsRoster && p.legendSetNumber ? `Set ${p.legendSetNumber} · ${p.set}` : bandSetLabel(p))
+         : roomMode === 'mini'
             ? bandSetLabel(p)
             : '';
       return { upcoming, sold, unsold, poolSet };
@@ -1187,17 +1189,18 @@ const AuctionRoom = () => {
       }
    };
 
-   // Team Selection Guard — show team picker or "room full" error (unless in Spectate Mode or Local Solo Room)
+   // Team Selection Guard — show team picker only while waiting, otherwise spectate-only (unless in Spectate Mode or Local Solo Room)
    if (!spectateMode && !team && !loading && user && !isSoloVsBots) {
       const takenTeamIds = new Set(roomTeams.map(t => t.teamId));
       (currentAuction?.players || []).forEach(p => { if (p.team) takenTeamIds.add(p.team); });
       const availableTeams = modeTeams.filter(t => !takenTeamIds.has(t.id));
+      const isStarted = currentAuction?.status && currentAuction.status !== 'waiting';
 
       return (
          <div className="h-screen-safe bg-[#000000] text-white flex flex-col items-center justify-center p-4 sm:p-6 text-center relative overflow-hidden">
             <PageBackground showArt={false} />
             <div className="relative z-10 flex flex-col items-center w-full max-w-xl bg-[#0c0d10] border border-white/10 rounded-[2rem] p-6 sm:p-8 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.85)] backdrop-blur-xl">
-               {availableTeams.length > 0 ? (
+               {!isStarted && availableTeams.length > 0 ? (
                   <>
                      <div className="w-16 h-16 bg-white/5 border border-white/10 rounded-2xl flex items-center justify-center text-slate-300 mb-5 shadow-xl">
                         <Gavel size={32} strokeWidth={2.5} />
@@ -1250,12 +1253,16 @@ const AuctionRoom = () => {
                   </>
                ) : (
                   <>
-                     <div className="w-16 h-16 md:w-20 md:h-20 bg-red-500/10 border border-red-500/20 rounded-2xl flex items-center justify-center text-red-400 mb-5 shadow-xl">
-                        <ShieldAlert size={36} strokeWidth={2.5} />
+                     <div className="w-16 h-16 md:w-20 md:h-20 bg-white/5 border border-white/10 rounded-2xl flex items-center justify-center text-slate-300 mb-5 shadow-xl">
+                        {isStarted ? <Eye size={34} strokeWidth={2.2} /> : <ShieldAlert size={36} strokeWidth={2.5} className="text-red-400" />}
                      </div>
-                     <h2 className="text-3xl sm:text-4xl font-pixel uppercase tracking-tight text-white mb-3">Room Full</h2>
+                     <h2 className="text-3xl sm:text-4xl font-pixel uppercase tracking-tight text-white mb-3">
+                        {isStarted ? 'Auction Started' : 'Room Full'}
+                     </h2>
                      <p className="text-slate-400 text-xs sm:text-sm font-medium mb-8 leading-relaxed max-w-md">
-                        All 10 IPL franchises have been claimed. You can spectate the live auction stream!
+                        {isStarted
+                           ? 'This auction is already in progress. You can spectate the live auction stream!'
+                           : 'All franchises have been claimed. You can spectate the live auction stream!'}
                      </p>
                      <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 w-full">
                         <button
@@ -2091,7 +2098,7 @@ const AuctionRoom = () => {
                                        return tb - ta;
                                     })
                                     .map((msg, index) => {
-                                    const resultPlayer = getActivityResultPlayer(msg, getPlayerPoolForMode(roomMode));
+                                    const resultPlayer = getActivityResultPlayer(msg, getPlayerPoolForMode(roomMode, currentAuction?.settings));
 
                                     // Relative timestamp
                                     let timeAgo = '';

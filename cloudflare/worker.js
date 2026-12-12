@@ -508,9 +508,8 @@ Respond ONLY with valid JSON in this exact structure without markdown:
         });
       }
 
-      const isAuctionDeletion = request.method === 'DELETE' && path.startsWith('/api/auctions/');
       const isAdminRoute = path === '/api/admin/auctions' || path === '/api/admin/reconcile-stats';
-      if (isAuctionDeletion || isAdminRoute) {
+      if (isAdminRoute) {
         let claims;
         try {
           const bearer = request.headers.get('Authorization')?.match(/^Bearer (\S+)$/i)?.[1];
@@ -521,19 +520,6 @@ Respond ONLY with valid JSON in this exact structure without markdown:
         if (claims.email_verified !== true || !isUserAdmin(claims, env.ADMIN_EMAIL)) {
           return json({ error: 'Administrator access required.' }, 403);
         }
-      }
-
-      // --- 5. Delete Auction (Cascades to Teams) ---
-      if (isAuctionDeletion) {
-        const id = path.replace('/api/auctions/', '').trim();
-        const row = await env.DB.prepare('SELECT status FROM auctions WHERE id = ?').bind(id).first();
-        if (row?.status === 'archived') return json({ error: 'Archived auctions are preserved.' }, 409);
-        await env.DB.batch([
-          env.DB.prepare(`DELETE FROM teams WHERE auction_id = ? AND NOT EXISTS
-            (SELECT 1 FROM auctions WHERE id = ? AND status = 'archived')`).bind(id, id),
-          env.DB.prepare(`DELETE FROM auctions WHERE id = ? AND status IS NOT 'archived'`).bind(id),
-        ]);
-        return json({ success: true, id });
       }
 
       // --- 7. Get Teams for Auction ---

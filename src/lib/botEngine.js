@@ -175,9 +175,10 @@ export function computeBotValuation({
   const teamId = botTeam.teamId;
 
   // 1. Set tier drives the baseline
+  const isLegendPlayer = set === 'Legends' || player.legendSetNumber != null;
   let tier = SET_TIER[set];
   if (!tier) {
-    if (set === 'Legends') {
+    if (isLegendPlayer) {
       const r = Number(player.rating) || 75;
       if (r >= 90) tier = { base: 5.5, max: 9.5 };
       else if (r >= 82) tier = { base: 3.5, max: 6.5 };
@@ -191,7 +192,7 @@ export function computeBotValuation({
 
   // 2. Player rating scaling for modern players (baseline 78 = average starter)
   const rating = Number(player.rating) || 75;
-  const ratingMult = set === 'Legends' ? 1.0 : Math.max(0.65, Math.pow(rating / 78, 1.85));
+  const ratingMult = isLegendPlayer ? 1.0 : Math.max(0.65, Math.pow(rating / 78, 1.85));
 
   // 3. Franchise loyalty & icon affinity (boost if player belongs/belonged to this team)
   const isLoyalFranchise = Boolean(
@@ -344,7 +345,7 @@ export function computeBotValuation({
   }
 
   // 8. Final max valuation calculation
-  const effectiveBase = set === 'Legends' ? Math.max(basePrice, 1.0) : basePrice;
+  const effectiveBase = isLegendPlayer ? Math.max(basePrice, 1.0) : basePrice;
 function computeIplStatsMultiplier(player) {
   const s = player?.stats;
   if (!s || !s.matches || (!s.runs && !s.wickets)) return 1.0;

@@ -215,28 +215,6 @@ async function signedInHeaders() {
   return { Authorization: `Bearer ${await auth.currentUser.getIdToken()}` };
 }
 
-/** Delete an auction room and all associated teams */
-export async function deleteAuctionRecord(roomId) {
-  if (!roomId) return { error: null };
-  try {
-    await request(`/api/auctions/${encodeURIComponent(roomId)}`, {
-      method: 'DELETE',
-      headers: await signedInHeaders(),
-    });
-    removeStorageCache(
-      typeof sessionStorage !== 'undefined' ? sessionStorage : null,
-      `crickauction_cache_room_${roomId}`,
-    );
-    removeStorageCache(
-      typeof sessionStorage !== 'undefined' ? sessionStorage : null,
-      PUBLIC_ROOMS_KEY,
-    );
-    return { error: null };
-  } catch (err) {
-    return { error: err };
-  }
-}
-
 const TEAMS_TTL_MS = 10 * 60 * 1000; // 10 minutes session cache (squads are immutable)
 
 /** Fetch teams for an auction with 10-minute session cache */

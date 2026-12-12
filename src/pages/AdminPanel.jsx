@@ -1,20 +1,21 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { useNavigate, Link, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useQuota } from '../contexts/QuotaContext';
 import { isUserAdmin } from '../lib/adminAuth';
 import { db } from '../lib/firestore';
-import { fetchAdminAuctions, deleteAuctionRecord } from '../lib/directoryApi';
-import { collection, getDocs, deleteDoc, updateDoc, doc, query, orderBy, getCountFromServer } from 'firebase/firestore';
+import { fetchAdminAuctions } from '../lib/directoryApi';
+import { collection, getDocs, query, orderBy, getCountFromServer } from 'firebase/firestore';
 import {
   RefreshCw,
   Lock,
   LogIn,
   ShieldAlert,
   LogOut,
+  Home,
+  ChevronRight,
 } from 'lucide-react';
 import { motion } from 'framer-motion';
-import Footer from '../components/Footer';
 import PageBackground from '../components/PageBackground';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 import { IPL_PLAYERS } from '../data/players';
@@ -24,7 +25,6 @@ import OverviewTab from '../components/admin/OverviewTab';
 import FeedbacksTab from '../components/admin/FeedbacksTab';
 import AuctionsTab from '../components/admin/AuctionsTab';
 import PlayersTab from '../components/admin/PlayersTab';
-import DeleteConfirmModal from '../components/admin/DeleteConfirmModal';
 import PlayerDetailModal from '../components/admin/PlayerDetailModal';
 
 const CATEGORIES = [
@@ -40,7 +40,6 @@ const WORKFLOW_STATUSES = [
   { id: 'new', label: 'New' },
   { id: 'in_progress', label: 'In Progress' },
   { id: 'resolved', label: 'Resolved' },
-  { id: 'starred', label: 'Starred ★' },
 ];
 
 const FEEDBACKS_PER_PAGE = 8;
@@ -180,7 +179,6 @@ const getPlayerKeyStats = (player) => {
 
 const AdminPanel = () => {
   useDocumentTitle('Admin Control Hub | CrickAuction', 'Administrative management panel.', true);
-  const navigate = useNavigate();
   const { user, loginWithGoogle, logout } = useAuth();
   const { handleFirebaseError } = useQuota();
 
@@ -207,20 +205,17 @@ const AdminPanel = () => {
 
   // Filters & Tabs
   const { tab } = useParams();
-  const activeTab = useMemo(() => {
+  const [activeTab, setActiveTab] = useState(() => {
     const validTabs = ['overview', 'feedbacks', 'auctions', 'players'];
-    if (tab && validTabs.includes(tab.toLowerCase())) {
-      return tab.toLowerCase();
-    }
-    return 'overview';
-  }, [tab]);
+    const initial = tab?.toLowerCase();
+    return initial && validTabs.includes(initial) ? initial : 'overview';
+  });
 
   const [feedbackSearch, setFeedbackSearch] = useState('');
   const [feedbackCategory, setFeedbackCategory] = useState('all');
   const [feedbackStarFilter, setFeedbackStarFilter] = useState(0);
   const [feedbackStatusFilter, setFeedbackStatusFilter] = useState('all');
   const [feedbackPage, setFeedbackPage] = useState(1);
-  const [savingNoteId, setSavingNoteId] = useState(null);
   const [expandedFeedbackIds, setExpandedFeedbackIds] = useState(new Set());
 
   const [auctionSearch, setAuctionSearch] = useState('');
@@ -233,11 +228,6 @@ const AdminPanel = () => {
   const [playerSortBy, setPlayerSortBy] = useState('default');
   const [playerPage, setPlayerPage] = useState(1);
   const [selectedPlayer, setSelectedPlayer] = useState(null);
-
-  // Modal / Action states
-  const [deleteTarget, setDeleteTarget] = useState(null);
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [actionSuccess, setActionSuccess] = useState(null);
 
   // Reset pagination on filter changes
   useEffect(() => {
@@ -291,41 +281,11 @@ const AdminPanel = () => {
           fbList = fbSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
         }
 
-        // Migrate any 0 or unrated feedbacks to 1 star in Firestore
-        const zeroRatingItems = fbList.filter(
-          (f) => f.rating === 0 || f.rating === '0' || Number(f.rating) < 1 || f.rating === undefined || f.rating === null
-        );
-
-        if (zeroRatingItems.length > 0) {
-          try {
-            await Promise.all(
-              zeroRatingItems.map((item) =>
-                updateDoc(doc(db, 'feedbacks', item.id), {
-                  rating: 1,
-                  updatedAt: new Date(),
-                })
-              )
-            );
-            // Reflect in local state
-            fbList = fbList.map((f) => {
-              const r = Number(f.rating);
-              if (isNaN(r) || r < 1) {
-                return { ...f, rating: 1 };
-              }
-              return f;
-            });
-          } catch (migrateErr) {
-            console.warn('Could not auto-migrate 0-rating feedbacks in Firestore:', migrateErr);
-            // Ensure local state at least displays as 1
-            fbList = fbList.map((f) => {
-              const r = Number(f.rating);
-              if (isNaN(r) || r < 1) {
-                return { ...f, rating: 1 };
-              }
-              return f;
-            });
-          }
-        }
+        // Normalize 0/unrated feedbacks to 1 in local state only (read-only console)
+        fbList = fbList.map((f) => {
+          const r = Number(f.rating);
+          return isNaN(r) || r < 1 ? { ...f, rating: 1 } : f;
+        });
 
         let fsCount = 0;
         try {
@@ -471,9 +431,7 @@ const AdminPanel = () => {
       const matchesWorkflowStatus =
         feedbackStatusFilter === 'all'
           ? true
-          : feedbackStatusFilter === 'starred'
-            ? Boolean(f.isStarred)
-            : (f.status || 'new') === feedbackStatusFilter;
+          : (f.status || 'new') === feedbackStatusFilter;
 
       return matchesSearch && matchesCategory && matchesStar && matchesWorkflowStatus;
     });
@@ -532,103 +490,6 @@ const AdminPanel = () => {
       setAuctionPage(totalAuctionPages);
     }
   }, [totalAuctionPages, auctionPage]);
-
-  // Feedback Workflow Update Handler
-  const handleUpdateFeedback = async (id, updateFields) => {
-    setSavingNoteId(id);
-    try {
-      await updateDoc(doc(db, 'feedbacks', id), {
-        ...updateFields,
-        updatedAt: new Date()
-      });
-      setFeedbacks((prev) => {
-        const next = prev.map((item) => (item.id === id ? { ...item, ...updateFields } : item));
-        const cached = getCachedAdminData();
-        if (cached) {
-          setCachedAdminData({ ...cached, feedbacks: next });
-        }
-        return next;
-      });
-      setActionSuccess('Feedback updated successfully.');
-      setTimeout(() => setActionSuccess(null), 2000);
-    } catch (err) {
-      console.warn('Error updating feedback:', err);
-      if (err?.code === 'permission-denied' || String(err).includes('permission')) {
-        setError('Firestore permission denied: Please deploy updated firestore.rules to Firebase Console.');
-      } else {
-        setError('Failed to update feedback entry.');
-      }
-    } finally {
-      setSavingNoteId(null);
-    }
-  };
-
-  // Delete Action Handlers
-  const handleDeleteFeedback = async (id) => {
-    setIsDeleting(true);
-    try {
-      await deleteDoc(doc(db, 'feedbacks', id));
-      setFeedbacks((prev) => {
-        const next = prev.filter((item) => item.id !== id);
-        const cached = getCachedAdminData();
-        if (cached) {
-          setCachedAdminData({ ...cached, feedbacks: next });
-        }
-        return next;
-      });
-      setActionSuccess('Feedback entry deleted successfully.');
-      setTimeout(() => setActionSuccess(null), 3000);
-    } catch (err) {
-      console.error('[admin] Failed to delete feedback entry', err);
-      setError('Failed to delete feedback entry.');
-    } finally {
-      setIsDeleting(false);
-      setDeleteTarget(null);
-    }
-  };
-
-  const handleDeleteAuction = async (id) => {
-    setIsDeleting(true);
-    try {
-      const { error: dErr } = await deleteAuctionRecord(id);
-      if (dErr) throw dErr;
-
-      try {
-        await deleteDoc(doc(db, 'auctions', id));
-      } catch (e) {
-        // The directory row is already deleted; the Firestore mirror is
-        // best-effort cleanup, so log without failing the whole action.
-        console.warn('[admin] Failed to delete Firestore auction mirror', e);
-      }
-
-      setDirectoryAuctions((prev) => {
-        const next = prev.filter((item) => item.id !== id);
-        const cached = getCachedAdminData();
-        if (cached) {
-          setCachedAdminData({
-            ...cached,
-            directoryAuctions: next,
-            directoryTotalAuctionsCount: Math.max(0, (cached.directoryTotalAuctionsCount || 1) - 1),
-          });
-        }
-        return next;
-      });
-      setActionSuccess('Auction room deleted from database.');
-      setTimeout(() => setActionSuccess(null), 3000);
-    } catch (err) {
-      console.error('[admin] Failed to delete auction room', err);
-      setError('Failed to delete auction room.');
-    } finally {
-      setIsDeleting(false);
-      setDeleteTarget(null);
-    }
-  };
-
-  const executeDelete = () => {
-    if (!deleteTarget) return;
-    if (deleteTarget.type === 'feedback') handleDeleteFeedback(deleteTarget.id);
-    else if (deleteTarget.type === 'auction') handleDeleteAuction(deleteTarget.id);
-  };
 
   const formatDate = (ts) => {
     if (!ts) return 'N/A';
@@ -749,48 +610,30 @@ const AdminPanel = () => {
       <div className="fixed top-0 right-1/4 w-80 sm:w-96 h-80 sm:h-96 bg-white/[0.02] blur-[120px] rounded-full pointer-events-none z-0" />
       <div className="fixed bottom-0 left-1/4 w-80 sm:w-96 h-80 sm:h-96 bg-slate-500/[0.02] blur-[120px] rounded-full pointer-events-none z-0" />
 
-      {/* Top Header Bar */}
-      <header className="sticky top-0 z-50 bg-[#0a0d14]/90 backdrop-blur-md border-b border-white/10 px-4 sm:px-6 py-3.5 sm:py-4">
-        <div className="max-w-7xl mx-auto flex flex-row items-center justify-between gap-2 sm:gap-4">
-          <div className="flex items-center gap-2 sm:gap-4">
-            <button
-              onClick={() => navigate('/')}
-              className="px-3 py-1.5 sm:px-3.5 sm:py-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl sm:rounded-2xl transition-all text-[9px] sm:text-[10px] font-bold uppercase tracking-widest text-slate-400 hover:text-white cursor-pointer active:scale-[0.98]"
-            >
-              Home
-            </button>
+      {/* Top Header Bar (matches AboutUs / AuctionStats) */}
+      <header className="sticky top-0 z-50 flex h-14 items-center justify-between border-b border-white/10 bg-black/70 px-4 backdrop-blur-md sm:px-6 lg:px-8">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs font-medium tracking-wide">
+          <Link to="/" className="flex min-h-11 items-center gap-1.5 text-gray-400 transition-colors hover:text-white">
+            <Home size={14} aria-hidden="true" />
+            <span>Home</span>
+          </Link>
+          <ChevronRight size={14} className="text-gray-600" aria-hidden="true" />
+          <span aria-current="page" className="text-white">Admin Panel</span>
+        </nav>
 
-            <div className="h-6 w-px bg-white/10 hidden md:block" />
-
-            <div className="hidden lg:inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 font-pixel text-[9px] sm:text-[10px] tracking-widest text-slate-300 uppercase">
-              <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
-              <span>ADMIN PANEL</span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 sm:gap-3">
-            <button
-              onClick={() => fetchData(true)}
-              disabled={refreshing}
-              className="p-2 sm:px-3.5 sm:py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold uppercase tracking-wider text-slate-300 hover:text-white transition-all cursor-pointer disabled:opacity-50 flex items-center gap-2 active:scale-[0.98]"
-              title="Refresh Data"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-white' : ''}`} />
-              <span className="hidden sm:inline">Refresh</span>
-            </button>
-
-            <div className="flex items-center gap-1.5 sm:gap-2 bg-white/5 border border-white/10 px-2.5 sm:px-3 py-1.5 rounded-xl">
-              <div className="w-1.5 sm:w-2 h-1.5 sm:h-2 rounded-full bg-emerald-400" />
-              <span className="text-[10px] sm:text-xs font-semibold text-slate-300 truncate max-w-[90px] xs:max-w-[130px] sm:max-w-[180px]">
-                {user.email}
-              </span>
-            </div>
-          </div>
-        </div>
+        <button
+          onClick={() => fetchData(true)}
+          disabled={refreshing}
+          className="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold uppercase tracking-wider text-slate-300 hover:text-white transition-all cursor-pointer disabled:opacity-50 flex items-center gap-2 active:scale-[0.98]"
+          title="Refresh Data"
+        >
+          <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-white' : ''}`} />
+          <span className="hidden sm:inline">Refresh</span>
+        </button>
       </header>
 
-      {/* Main Content Area */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6 sm:py-8 z-10 space-y-6 sm:space-y-8">
+      {/* Main Content Area (LandingPage Hero & Community Section Style) */}
+      <main className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-8 z-10 space-y-6">
         {/* Error Alert */}
         {error && (
           <motion.div
@@ -803,104 +646,105 @@ const AdminPanel = () => {
           </motion.div>
         )}
 
-        {/* Success Toast */}
-        {actionSuccess && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="bg-emerald-500/10 border border-emerald-500/20 p-3.5 sm:p-4 rounded-2xl flex items-center justify-between text-emerald-400 text-xs font-semibold uppercase tracking-wider"
-          >
-            <span>{actionSuccess}</span>
-          </motion.div>
-        )}
-
-        {/* Top Metric Cards Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
-          <div className="bg-[#0c0d10] border border-white/10 rounded-2xl sm:rounded-[1.75rem] p-4 sm:p-6 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.85)]">
-            <span className="font-pixel text-[9px] sm:text-[10px] uppercase tracking-wider text-slate-400 block mb-2">
-              Firestore Rooms
-            </span>
-            <div className="font-pixel text-2xl sm:text-3xl text-white tracking-tight">
-              {loading ? <span className="animate-pulse text-gray-600">---</span> : stats.totalFirestoreAuctions}
+        {/* Hero Console Card */}
+        <section className="rounded-[1.75rem] sm:rounded-[2.2rem] border border-white/10 bg-[#0c0d10] p-5 sm:p-7 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.85)] space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3 py-1 font-pixel text-[9px] uppercase tracking-widest text-emerald-200">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
+                Read-Only Console
+              </div>
+              <h1 className="mt-3 font-pixel text-2xl sm:text-3xl uppercase tracking-tight text-white">
+                Admin <span className="text-emerald-200">overview</span>
+              </h1>
+              <p className="mt-1.5 text-xs sm:text-sm text-slate-400">
+                Monitor live directory rooms, user feedback, and player database records.
+              </p>
             </div>
-            <p className="text-[10px] sm:text-xs font-normal text-slate-400 mt-2">
-              Legacy Room Docs
-            </p>
+
+            {lastUpdated && (
+              <div className="flex items-center gap-2 self-start sm:self-end rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                <span>Updated {lastUpdated.toLocaleTimeString()}</span>
+                {isFromCache && (
+                  <span className="rounded bg-white/10 px-1.5 py-0.5 text-[9px] text-slate-300 normal-case tracking-normal">
+                    cached
+                  </span>
+                )}
+              </div>
+            )}
           </div>
 
-          <div className="bg-[#0c0d10] border border-white/10 rounded-2xl sm:rounded-[1.75rem] p-4 sm:p-6 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.85)]">
-            <span className="font-pixel text-[9px] sm:text-[10px] uppercase tracking-wider text-slate-400 block mb-2">
-              Directory Auctions
-            </span>
-            <div className="font-pixel text-2xl sm:text-3xl text-white tracking-tight">
-              {loading ? <span className="animate-pulse text-gray-600">---</span> : stats.totalDirectoryAuctions}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+            <div className="rounded-2xl border border-white/10 bg-black/40 p-3.5 sm:p-4">
+              <span className="font-pixel text-[9px] uppercase tracking-wider text-slate-400 block">
+                Firestore Rooms
+              </span>
+              <div className="mt-1.5 font-pixel text-xl sm:text-2xl text-white tabular-nums">
+                {loading ? <span className="animate-pulse text-gray-600">---</span> : stats.totalFirestoreAuctions}
+              </div>
+              <p className="mt-1 text-[10px] text-slate-500">Legacy Room Docs</p>
             </div>
-            <p className="text-[10px] sm:text-xs font-normal text-slate-400 mt-2">
-              {stats.activeDirectoryAuctions} Active · {stats.completedDirectoryAuctions} Done
-            </p>
-          </div>
 
-          <div className="bg-[#0c0d10] border border-white/10 rounded-2xl sm:rounded-[1.75rem] p-4 sm:p-6 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.85)]">
-            <span className="font-pixel text-[9px] sm:text-[10px] uppercase tracking-wider text-slate-400 block mb-2">
-              User Feedbacks
-            </span>
-            <div className="font-pixel text-2xl sm:text-3xl text-white tracking-tight">
-              {loading ? <span className="animate-pulse text-gray-600">---</span> : stats.totalFeedbacks}
+            <div className="rounded-2xl border border-white/10 bg-black/40 p-3.5 sm:p-4">
+              <span className="font-pixel text-[9px] uppercase tracking-wider text-slate-400 block">
+                Directory Auctions
+              </span>
+              <div className="mt-1.5 font-pixel text-xl sm:text-2xl text-white tabular-nums">
+                {loading ? <span className="animate-pulse text-gray-600">---</span> : stats.totalDirectoryAuctions}
+              </div>
+              <p className="mt-1 text-[10px] text-slate-500">
+                {stats.activeDirectoryAuctions} Active · {stats.completedDirectoryAuctions} Done
+              </p>
             </div>
-            <p className="text-[10px] sm:text-xs font-normal text-slate-400 mt-2">
-              Firestore Records
-            </p>
-          </div>
 
-          <div className="bg-[#0c0d10] border border-white/10 rounded-2xl sm:rounded-[1.75rem] p-4 sm:p-6 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.85)]">
-            <span className="font-pixel text-[9px] sm:text-[10px] uppercase tracking-wider text-slate-400 block mb-2">
-              Avg Rating
-            </span>
-            <div className="font-pixel text-2xl sm:text-3xl text-white tracking-tight flex items-baseline gap-2">
-              {loading ? <span className="animate-pulse text-gray-600">---</span> : stats.avgRating}
-              <span className="font-sans text-xs font-normal text-slate-400">/ 5.0</span>
+            <div className="rounded-2xl border border-white/10 bg-black/40 p-3.5 sm:p-4">
+              <span className="font-pixel text-[9px] uppercase tracking-wider text-slate-400 block">
+                User Feedbacks
+              </span>
+              <div className="mt-1.5 font-pixel text-xl sm:text-2xl text-white tabular-nums">
+                {loading ? <span className="animate-pulse text-gray-600">---</span> : stats.totalFeedbacks}
+              </div>
+              <p className="mt-1 text-[10px] text-slate-500">Firestore Records</p>
             </div>
-            <p className="text-[10px] sm:text-xs font-normal text-slate-400 mt-2">
-              Satisfaction Score
-            </p>
-          </div>
-        </div>
 
-        {/* Navigation Tabs */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
-          <div className="flex items-center gap-2 overflow-x-auto custom-scrollbar no-scrollbar py-1 w-full sm:w-auto">
-            {[
-              { id: 'overview', label: 'Overview' },
-              { id: 'feedbacks', label: `Feedbacks (${feedbacks.length})` },
-              { id: 'auctions', label: `Auctions` },
-              { id: 'players', label: `Players (${IPL_PLAYERS.length})` },
-            ].map((tabItem) => {
-              const isActive = activeTab === tabItem.id;
-              return (
-                <button
-                  key={tabItem.id}
-                  onClick={() => navigate(tabItem.id === 'overview' ? '/admin' : `/admin/${tabItem.id}`)}
-                  className={`px-3.5 sm:px-4 py-2 rounded-xl font-bold text-[10px] sm:text-xs uppercase tracking-wider transition-all duration-200 shrink-0 cursor-pointer active:scale-[0.98] ${isActive
-                    ? 'bg-white text-black shadow-[0_4px_20px_rgba(255,255,255,0.08)]'
-                    : 'bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white border border-white/10'
-                    }`}
-                >
-                  {tabItem.label}
-                </button>
-              );
-            })}
+            <div className="rounded-2xl border border-white/10 bg-black/40 p-3.5 sm:p-4">
+              <span className="font-pixel text-[9px] uppercase tracking-wider text-slate-400 block">
+                Avg Rating
+              </span>
+              <div className="mt-1.5 font-pixel text-xl sm:text-2xl text-white tabular-nums flex items-baseline gap-1.5">
+                {loading ? <span className="animate-pulse text-gray-600">---</span> : stats.avgRating}
+                <span className="font-sans text-xs font-normal text-slate-400">/ 5.0</span>
+              </div>
+              <p className="mt-1 text-[10px] text-slate-500">Satisfaction Score</p>
+            </div>
           </div>
+        </section>
 
-          {lastUpdated && (
-            <span className="text-[9px] sm:text-[10px] font-semibold text-slate-400 uppercase tracking-widest flex items-center gap-1.5 shrink-0 self-end sm:self-auto">
-              <span>Updated: {lastUpdated.toLocaleTimeString()}</span>
-              {isFromCache && (
-                <span className="text-[8px] font-bold text-slate-400 bg-white/5 border border-white/10 px-1.5 py-0.5 rounded tracking-normal normal-case">
-                  cached
-                </span>
-              )}
-            </span>
-          )}
+        {/* Segmented Tab Bar (CommunitySection Style) */}
+        <div role="group" aria-label="Admin sections" className="flex rounded-2xl border border-white/10 bg-[#0c0d10] p-1.5 overflow-x-auto no-scrollbar gap-1">
+          {[
+            { id: 'overview', label: 'Overview' },
+            { id: 'feedbacks', label: `Feedbacks (${feedbacks.length})` },
+            { id: 'auctions', label: 'Auctions' },
+            { id: 'players', label: `Players (${IPL_PLAYERS.length})` },
+          ].map((tabItem) => {
+            const isActive = activeTab === tabItem.id;
+            return (
+              <button
+                key={tabItem.id}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => setActiveTab(tabItem.id)}
+                className={`flex-1 min-w-[100px] min-h-10 cursor-pointer rounded-xl px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap ${
+                  isActive
+                    ? 'bg-emerald-300/10 text-emerald-200 border border-emerald-400/20'
+                    : 'text-slate-400 hover:text-white border border-transparent'
+                }`}
+              >
+                {tabItem.label}
+              </button>
+            );
+          })}
         </div>
 
         {/* Tab 1: Overview Tab */}
@@ -909,7 +753,7 @@ const AdminPanel = () => {
             stats={stats}
             feedbacks={feedbacks}
             formatDate={formatDate}
-            onViewAllFeedbacks={() => navigate('/admin/feedbacks')}
+            onViewAllFeedbacks={() => setActiveTab('feedbacks')}
           />
         )}
 
@@ -931,11 +775,8 @@ const AdminPanel = () => {
             setFeedbackPage={setFeedbackPage}
             totalFeedbackPages={totalFeedbackPages}
             feedbacksPerPage={FEEDBACKS_PER_PAGE}
-            savingNoteId={savingNoteId}
             expandedFeedbackIds={expandedFeedbackIds}
             setExpandedFeedbackIds={setExpandedFeedbackIds}
-            handleUpdateFeedback={handleUpdateFeedback}
-            setDeleteTarget={setDeleteTarget}
             formatDate={formatDate}
             categories={CATEGORIES}
             workflowStatuses={WORKFLOW_STATUSES}
@@ -957,7 +798,6 @@ const AdminPanel = () => {
             setAuctionPage={setAuctionPage}
             totalAuctionPages={totalAuctionPages}
             auctionsPerPage={AUCTIONS_PER_PAGE}
-            setDeleteTarget={setDeleteTarget}
           />
         )}
 
@@ -982,14 +822,6 @@ const AdminPanel = () => {
         )}
       </main>
 
-      {/* Delete Confirmation Modal */}
-      <DeleteConfirmModal
-        deleteTarget={deleteTarget}
-        isDeleting={isDeleting}
-        onConfirm={executeDelete}
-        onCancel={() => setDeleteTarget(null)}
-      />
-
       {/* Selected Player Detailed Profile Modal */}
       <PlayerDetailModal
         player={selectedPlayer}
@@ -997,8 +829,6 @@ const AdminPanel = () => {
         getRoleBadgeStyle={getRoleBadgeStyle}
         getRatingBadgeStyle={getRatingBadgeStyle}
       />
-
-      <Footer />
     </div>
   );
 };

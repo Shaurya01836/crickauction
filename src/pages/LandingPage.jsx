@@ -2,6 +2,7 @@ import ServerSwitcher from '../components/ServerSwitcher';
 import { MEGA2025_TEAM_CONFIG } from "../data/mega2025Players";
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import { CricketGridStage, HigherOrLowerStage } from "../features/mini-games/shared/components/MiniGameArt";
 
 function AuctionStatsLink() {
   return (
@@ -247,10 +248,10 @@ const AUCTION_MODE_CONFIG = [
     icon: Crown,
     format: "11 Players",
     budget: "₹100 Cr",
-    badgeLabel: "Hall of Fame Pool",
+    badgeLabel: "4 Structured Sets • 2011 + Icons",
     summaryTitle: () => "All-Time Legends Auction • ₹100.00 Cr Budget",
     summarySubtitle: () =>
-      "11 Squad Limit • Iconic Hall of Famers • Classic IPL & International Greats",
+      "11 Squad Limit • Marquee, Batters, All-Rounders & Bowlers • 2011 + Hall of Fame",
   },
   {
     id: "vintage",
@@ -285,14 +286,79 @@ const AUCTION_MODE_CONFIG = [
 
 function LandingHero() {
   return (
-    <div className="relative mb-4 px-2 text-center sm:mb-6">
-      <h1 className="font-pixel text-[clamp(1.65rem,6.6vw,4rem)] uppercase leading-tight tracking-tight">
+    <div className="relative mb-5 px-2 text-center sm:mb-7">
+      <h1 className="font-pixel text-[clamp(1.75rem,6.6vw,4rem)] uppercase leading-[1.08] tracking-tight">
         Cricket <span className="text-emerald-200">Auction</span>
       </h1>
-      <p className="mx-auto mt-2 max-w-sm text-balance text-sm leading-relaxed text-slate-300 sm:max-w-xl sm:text-base">
+      <p className="mx-auto mt-2.5 max-w-[340px] text-balance text-[13px] leading-relaxed text-slate-400 sm:max-w-3xl sm:text-wrap sm:text-base">
         Play a free IPL auction game with friends, join a public room or bid solo against AI.
       </p>
     </div>
+  );
+}
+
+const MINI_GAME_PROMOS = [
+  {
+    to: '/mini-games/cricket-grid',
+    title: 'Cricket Grid',
+    description: 'Match IPL franchises, nationalities & stats in a 3×3 puzzle with 9 guesses.',
+    preview: <CricketGridStage />,
+  },
+  {
+    to: '/mini-games/higher-or-lower',
+    title: 'Higher or Lower',
+    description: 'Beat the 10s timer by guessing which cricketer has higher IPL sixes, runs, or wickets.',
+    preview: <HigherOrLowerStage />,
+  },
+];
+
+function MiniGamesPromoSection() {
+  return (
+    <section
+      aria-labelledby="mini-games-promo-heading"
+      className="relative z-10 mx-auto my-10 w-full max-w-6xl sm:my-14"
+    >
+      <div className="mb-5 flex items-end justify-between gap-3 px-1">
+        <h2 id="mini-games-promo-heading" className="font-pixel text-2xl uppercase tracking-tight sm:text-3xl">
+          Solo <span className="text-emerald-200">mini games</span>
+        </h2>
+        <Link
+          to="/mini-games"
+          className="text-xs font-bold uppercase tracking-wider text-slate-400 transition-colors hover:text-white"
+        >
+          All Games →
+        </Link>
+      </div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:gap-6">
+        {MINI_GAME_PROMOS.map((game) => (
+          <Link
+            key={game.to}
+            to={game.to}
+            className="group flex flex-col justify-between rounded-3xl border border-white/10 bg-[#0c0d10] p-4 transition-colors hover:border-white/25 active:scale-[0.99] sm:p-5"
+          >
+            <div>
+              {game.preview}
+              <div className="mt-4 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <h3 className="font-pixel text-base uppercase tracking-tight text-white sm:text-lg">
+                    {game.title}
+                  </h3>
+                  <span className="rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 font-pixel text-[7px] uppercase tracking-widest text-emerald-300">
+                    NEW
+                  </span>
+                </div>
+                <span className="rounded-xl bg-white px-3.5 py-1.5 font-pixel text-[9px] uppercase tracking-wider text-black transition-colors group-hover:bg-slate-200">
+                  Play
+                </span>
+              </div>
+              <p className="mt-2 text-xs leading-relaxed text-slate-400 sm:text-sm">
+                {game.description}
+              </p>
+            </div>
+          </Link>
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -831,6 +897,8 @@ const LandingPage = () => {
           );
         }}
       />
+
+      <MiniGamesPromoSection />
 
       <CommunitySection />
 
@@ -1906,6 +1974,8 @@ const LandingPage = () => {
           );
         }}
       />
+
+      <MiniGamesPromoSection />
 
       <CommunitySection />
 

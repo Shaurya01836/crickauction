@@ -192,7 +192,7 @@ export function localAuctionReducer(state, action) {
       const userReleased = humanState ? humanState.releasedPlayers.map(p => p.id) : [];
       const playerOrder = generatePlayerOrder(auctionType, { userReleasedPlayerIds: userReleased });
 
-      const firstPlayer = getPlayerByOrderIndex(playerOrder[0], auctionType) || getPlayerByOrderIndex(0, auctionType);
+      const firstPlayer = getPlayerByOrderIndex(playerOrder[0], auctionType, isLegends ? { legendsRoster: 'v2' } : null) || getPlayerByOrderIndex(0, auctionType, isLegends ? { legendsRoster: 'v2' } : null);
       const now = action.now || Date.now();
 
       return {
@@ -204,7 +204,7 @@ export function localAuctionReducer(state, action) {
         server: 'local',
         squadLimit,
         overseasLimit,
-        settings: { bidTimer, budget, ...(isMini && { miniRoster: '2027-12-03' }) },
+        settings: { bidTimer, budget, ...(isMini && { miniRoster: '2027-12-03' }), ...(isLegends && { legendsRoster: 'v2' }) },
         players,
         roomTeams,
         teams: roomTeams,
@@ -449,7 +449,7 @@ export function localAuctionReducer(state, action) {
       let nextIndex = state.currentPlayerIndex + 1;
       while (nextIndex < state.playerOrder.length) {
         const candidateIdx = state.playerOrder[nextIndex];
-        const candidate = getPlayerByOrderIndex(candidateIdx, state.auctionType);
+        const candidate = getPlayerByOrderIndex(candidateIdx, state.auctionType, state.settings);
         if (candidate && !soldIds.has(candidate.id)) {
           break;
         }
@@ -527,7 +527,7 @@ export function localAuctionReducer(state, action) {
       }
 
       const nextPlayerId = state.playerOrder[nextIndex];
-      const nextPlayer = getPlayerByOrderIndex(nextPlayerId, state.auctionType);
+      const nextPlayer = getPlayerByOrderIndex(nextPlayerId, state.auctionType, state.settings);
       if (!nextPlayer) {
         // Safe completion if no player exists
         return {
@@ -578,7 +578,7 @@ export function localAuctionReducer(state, action) {
       let nextIndex = state.currentPlayerIndex + 1;
       while (nextIndex < state.playerOrder.length) {
         const candidateIdx = state.playerOrder[nextIndex];
-        const candidate = getPlayerByOrderIndex(candidateIdx, state.auctionType);
+        const candidate = getPlayerByOrderIndex(candidateIdx, state.auctionType, state.settings);
         if (candidate && !soldIds.has(candidate.id)) {
           break;
         }
@@ -611,7 +611,7 @@ export function localAuctionReducer(state, action) {
       }
 
       const nextPlayerId = state.playerOrder[nextIndex];
-      const nextPlayer = getPlayerByOrderIndex(nextPlayerId, state.auctionType);
+      const nextPlayer = getPlayerByOrderIndex(nextPlayerId, state.auctionType, state.settings);
       if (!nextPlayer) {
         // Safe completion if no player exists
         return {

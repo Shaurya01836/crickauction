@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
 import { MessageSquarePlus, X, Send, Star, CheckCircle2, Loader2 } from 'lucide-react';
 import { db } from '../lib/firestore';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
@@ -38,6 +37,15 @@ const FeedbackModal = () => {
     };
   }, []);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') handleClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen]);
+
   // Show feedback button strictly on landing page only
   if (location.pathname !== '/') return null;
 
@@ -67,270 +75,244 @@ const FeedbackModal = () => {
         createdAt: serverTimestamp(),
       });
       setSubmitted(true);
-    } catch (err) {
+    } catch {
       setError('Unable to send right now. Please try again later.');
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const handleClose = () => {
+  function handleClose() {
     setIsOpen(false);
-    setTimeout(() => {
-      setSubmitted(false);
-      setError(null);
-      setEmail('');
-      setFeedbackText('');
-      setRating(5);
-      setCategory('general');
-    }, 350);
-  };
+    setSubmitted(false);
+    setError(null);
+    setEmail('');
+    setFeedbackText('');
+    setRating(5);
+    setCategory('general');
+  }
 
   return (
     <>
-      {/* Floating Feedback FAB */}
       {!isTradeOpen && (
-        <motion.button
+        <button
           id="feedback-fab-button"
-        onClick={() => setIsOpen(true)}
-        initial={{ opacity: 0, scale: 0.8 }}
-        animate={{ opacity: 1, scale: 1 }}
-        whileHover={{ scale: 1.05, y: -2 }}
-        whileTap={{ scale: 0.95 }}
-        className="fixed bottom-6 right-6 z-[90] flex items-center gap-2 bg-[#0a0a0a]/80 hover:bg-white/10 text-white px-3.5 py-2 rounded-full border border-white/10 hover:border-white/25 backdrop-blur-xl shadow-2xl transition-all duration-300 group cursor-pointer"
-      >
-        <MessageSquarePlus className="w-3.5 h-3.5 text-slate-300 group-hover:text-white" />
-        <span className="text-[9px] font-black uppercase tracking-[0.2em] text-white/70 group-hover:text-white transition-colors duration-300">
-          Feedback
-        </span>
-      </motion.button>
+          type="button"
+          onClick={() => setIsOpen(true)}
+          className="fixed bottom-5 right-5 z-[90] flex min-h-10 items-center gap-2 rounded-full border border-white/15 bg-[#0c0d10] px-3.5 py-2 text-white shadow-lg transition-transform duration-150 hover:border-white/30 active:scale-95 touch-manipulation cursor-pointer sm:bottom-6 sm:right-6"
+        >
+          <MessageSquarePlus className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
+          <span className="text-[10px] font-bold uppercase tracking-widest text-slate-200">
+            Feedback
+          </span>
+        </button>
       )}
 
-      {/* Modal */}
-      <AnimatePresence>
-        {isOpen && (
-          <div className="fixed inset-0 z-[999] flex items-center justify-center p-4">
-            {/* Backdrop */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
+      {isOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="feedback-modal-title"
+          className="fixed inset-0 z-[999] flex items-center justify-center p-3 sm:p-4"
+        >
+          {/* Solid dark backdrop (no backdrop-blur for low-end GPU smoothness) */}
+          <div
+            onClick={handleClose}
+            className="absolute inset-0 bg-black/80"
+          />
+
+          <div className="relative z-10 w-full max-w-[400px] max-h-[90dvh] overflow-y-auto rounded-3xl border border-white/10 bg-[#0c0d10] shadow-2xl">
+            <button
+              type="button"
               onClick={handleClose}
-              className="absolute inset-0 bg-black/90 backdrop-blur-md"
-            />
-
-            {/* Card */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.96, y: 12 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 12 }}
-              transition={{ type: 'spring', stiffness: 300, damping: 28 }}
-              className="relative w-full max-w-[380px] bg-[#0c0c0c] border border-white/10 rounded-[2rem] overflow-hidden shadow-[0_25px_60px_rgba(0,0,0,0.8)]"
+              aria-label="Close feedback dialog"
+              className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-slate-400 transition-colors hover:bg-white/10 hover:text-white touch-manipulation cursor-pointer"
             >
-              {/* Glow orbs - neutral slate tones */}
-              <div className="absolute -top-[15%] -left-[10%] w-[40%] h-[40%] bg-slate-400/10 blur-[60px] rounded-full pointer-events-none" />
-              <div className="absolute -bottom-[10%] -right-[10%] w-[35%] h-[35%] bg-slate-600/10 blur-[60px] rounded-full pointer-events-none" />
+              <X className="h-4 w-4" />
+            </button>
 
-              {/* Close */}
-              <button
-                onClick={handleClose}
-                className="absolute top-5 right-5 z-10 text-gray-500 hover:text-white bg-white/5 hover:bg-white/10 p-1.5 rounded-full transition-all duration-200 cursor-pointer"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
+            <div className="border-b border-white/10 px-6 pb-4 pt-6 text-center">
+              <h3 id="feedback-modal-title" className="font-pixel text-sm uppercase tracking-tight text-white">
+                Share Feedback
+              </h3>
+              <p className="mt-1 text-xs text-slate-400">
+                Help make CrickAuction better
+              </p>
+            </div>
 
-              {/* Header */}
-              <div className="flex flex-col items-center text-center px-6 pt-7 pb-5 border-b border-white/5">
-                <h3 className="text-xs font-black uppercase tracking-[0.2em] text-white">
-                  Share Feedback
-                </h3>
-                <p className="text-[7.5px] font-black text-gray-500 uppercase tracking-widest mt-1">
-                  Help make CrickAuction better
-                </p>
-              </div>
-
-              {/* Body */}
-              <div className="p-6">
-                {submitted ? (
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    className="py-8 text-center space-y-3"
+            <div className="p-5 sm:p-6">
+              {submitted ? (
+                <div className="space-y-3 py-6 text-center">
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-emerald-400/30 bg-emerald-500/10">
+                    <CheckCircle2 className="h-6 w-6 text-emerald-400" />
+                  </div>
+                  <p className="font-pixel text-xs uppercase tracking-wider text-white">Submitted!</p>
+                  <p className="text-xs text-slate-400">
+                    Thanks for your response. We&apos;ll review it shortly.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleClose}
+                    className="mt-2 h-11 w-full rounded-xl bg-white text-xs font-bold uppercase tracking-wider text-black transition-colors hover:bg-slate-200 active:scale-[0.98] touch-manipulation cursor-pointer"
                   >
-                    <div className="w-14 h-14 mx-auto rounded-full bg-slate-800/80 text-slate-200 flex items-center justify-center border border-white/20 shadow-[0_0_25px_rgba(255,255,255,0.08)]">
-                      <CheckCircle2 className="w-7 h-7 text-emerald-400" />
+                    Close
+                  </button>
+                </div>
+              ) : (
+                <form onSubmit={handleSubmit} className="space-y-4">
+                  {/* Star Rating */}
+                  <div className="space-y-1.5">
+                    <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      Rating
+                    </label>
+                    <div className="flex items-center gap-1.5">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <button
+                          key={star}
+                          type="button"
+                          onClick={() => setRating(star)}
+                          onMouseEnter={() => setHoverRating(star)}
+                          onMouseLeave={() => setHoverRating(0)}
+                          aria-label={`Rate ${star} out of 5`}
+                          className="p-1 transition-transform active:scale-95 touch-manipulation cursor-pointer focus:outline-none"
+                        >
+                          <Star
+                            className={`h-5 w-5 transition-colors ${
+                              star <= (hoverRating || rating)
+                                ? 'fill-amber-400 text-amber-400'
+                                : 'text-slate-700'
+                            }`}
+                          />
+                        </button>
+                      ))}
+                      {(hoverRating || rating) > 0 && (
+                        <span className="ml-1.5 text-xs font-bold tabular-nums text-amber-300">
+                          {hoverRating || rating} / 5
+                        </span>
+                      )}
                     </div>
-                    <p className="text-xs font-black uppercase tracking-[0.2em] text-white mt-2">Submitted!</p>
-                    <p className="text-[8px] font-black text-gray-500 uppercase tracking-widest">
-                      Thanks for your response. We'll review it shortly.
-                    </p>
-                    <button
-                      onClick={handleClose}
-                      className="mt-3 w-full h-10 relative overflow-hidden group/close rounded-xl cursor-pointer active:scale-[0.98] transition-all bg-white hover:bg-slate-200 text-black font-black uppercase tracking-[0.2em] text-[9px]"
-                    >
-                      Close
-                    </button>
-                  </motion.div>
-                ) : (
-                  <form onSubmit={handleSubmit} className="space-y-4">
-                    {/* Star Rating */}
-                    <div className="space-y-1.5">
-                      <label className="block text-[7.5px] font-black text-gray-500 uppercase tracking-widest ml-1">
-                        Rating
-                      </label>
-                      <div className="flex items-center gap-1.5">
-                        {[1, 2, 3, 4, 5].map((star) => (
-                          <button
-                            key={star}
-                            type="button"
-                            onClick={() => setRating(star)}
-                            onMouseEnter={() => setHoverRating(star)}
-                            onMouseLeave={() => setHoverRating(0)}
-                            className="focus:outline-none transition-transform hover:scale-110"
-                          >
-                            <Star
-                              className={`w-5 h-5 transition-colors ${
-                                star <= (hoverRating || rating)
-                                  ? 'text-[#ff5500] fill-[#ff5500] drop-shadow-[0_0_6px_rgba(255,85,0,0.5)]'
-                                  : 'text-gray-700'
-                              }`}
-                            />
-                          </button>
-                        ))}
-                        {(hoverRating || rating) > 0 && (
-                          <span className="ml-1 text-[8px] font-black uppercase tracking-widest text-[#ff5500]">
-                            {hoverRating || rating} / 5
-                          </span>
-                        )}
-                      </div>
-                    </div>
+                  </div>
 
-                    {/* Category */}
-                    <div className="space-y-1.5">
-                      <label className="block text-[7.5px] font-black text-gray-500 uppercase tracking-widest ml-1">
-                        Category
-                      </label>
-                      <div className="grid grid-cols-2 gap-2">
-                        {CATEGORIES.map((cat) => (
+                  {/* Category */}
+                  <div className="space-y-1.5">
+                    <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      Category
+                    </label>
+                    <div className="grid grid-cols-2 gap-2">
+                      {CATEGORIES.map((cat) => {
+                        const active = category === cat.id;
+                        return (
                           <button
                             key={cat.id}
                             type="button"
                             onClick={() => setCategory(cat.id)}
-                            className={`px-3 py-2 rounded-xl border text-left transition-all duration-200 cursor-pointer ${
-                              category === cat.id
-                                ? 'border-white/30 bg-white/10 shadow-[0_0_12px_rgba(255,255,255,0.06)]'
-                                : 'border-white/5 hover:border-white/10 bg-white/[0.01]'
+                            className={`min-h-10 rounded-xl border px-3 py-2 text-left text-xs font-semibold transition-colors touch-manipulation cursor-pointer ${
+                              active
+                                ? 'border-emerald-400/30 bg-emerald-400/10 text-emerald-200'
+                                : 'border-white/10 bg-white/[0.02] text-slate-400 hover:border-white/20 hover:text-white'
                             }`}
                           >
-                            <span className={`text-[8px] font-black uppercase tracking-wider ${
-                              category === cat.id ? 'text-white' : 'text-gray-500'
-                            }`}>
-                              {cat.label}
-                            </span>
+                            {cat.label}
                           </button>
-                        ))}
-                      </div>
+                        );
+                      })}
                     </div>
+                  </div>
 
-                    {/* Email / Logged-in info */}
-                    {user ? (
-                      <div className="space-y-3">
-                        <div className="p-2.5 bg-white/[0.03] border border-white/10 rounded-xl flex items-center justify-between">
-                          <div className="flex items-center gap-2">
-                            {user.photoURL ? (
-                              <img src={user.photoURL} alt={user.displayName} className="w-5 h-5 rounded-full border border-white/20" />
-                            ) : (
-                              <div className="w-5 h-5 rounded-full bg-white/10 text-slate-200 font-black text-[9px] flex items-center justify-center">
-                                {(user.displayName || 'G')[0].toUpperCase()}
-                              </div>
-                            )}
-                            <div>
-                              <span className="text-[9px] font-black text-white block uppercase tracking-wider leading-none">
-                                {user.displayName || 'Guest Manager'}
-                              </span>
-                              <span className="text-[7.5px] font-bold text-gray-500 block leading-none mt-0.5">
-                                {user.email || 'Guest Account'}
-                              </span>
+                  {/* Account / Email */}
+                  {user ? (
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5">
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          {user.photoURL ? (
+                            <img src={user.photoURL} alt={user.displayName || 'User'} className="h-6 w-6 shrink-0 rounded-full border border-white/15 object-cover" />
+                          ) : (
+                            <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/10 text-[10px] font-bold text-slate-200">
+                              {(user.displayName || 'G')[0].toUpperCase()}
                             </div>
+                          )}
+                          <div className="min-w-0">
+                            <span className="block truncate text-xs font-semibold text-white">
+                              {user.displayName || 'Guest Manager'}
+                            </span>
+                            <span className="block truncate text-[10px] text-slate-400">
+                              {user.email || 'Guest Account'}
+                            </span>
                           </div>
-                          <span className={`text-[7px] font-black uppercase px-2 py-0.5 rounded-full border ${user.email ? 'bg-blue-500/10 text-blue-400 border-blue-500/20' : 'bg-slate-500/10 text-slate-300 border-slate-500/20'}`}>
-                            {user.email ? 'Google' : 'Guest'}
-                          </span>
                         </div>
-
-                        {/* Optional Email field for Guest accounts */}
-                        {!user.email && (
-                          <div className="space-y-1.5">
-                            <label className="block text-[7.5px] font-black text-gray-500 uppercase tracking-widest ml-1">
-                              Contact Email <span className="text-gray-600 font-bold normal-case">(optional)</span>
-                            </label>
-                            <input
-                              type="email"
-                              value={email}
-                              onChange={(e) => setEmail(e.target.value)}
-                              placeholder="your@email.com"
-                              className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-white text-[10px] font-black normal-case tracking-normal placeholder:text-gray-700 focus:outline-none focus:border-white/30 transition-all"
-                            />
-                          </div>
-                        )}
+                        <span className="shrink-0 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] font-semibold uppercase text-slate-300">
+                          {user.email ? 'Google' : 'Guest'}
+                        </span>
                       </div>
-                    ) : (
-                      <div className="space-y-1.5">
-                        <label className="block text-[7.5px] font-black text-gray-500 uppercase tracking-widest ml-1">
-                          Email <span className="text-gray-600 font-bold normal-case">(optional)</span>
-                        </label>
-                        <input
-                          type="email"
-                          value={email}
-                          onChange={(e) => setEmail(e.target.value)}
-                          placeholder="your@email.com"
-                          className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-white text-[10px] font-black normal-case tracking-normal placeholder:text-gray-700 focus:outline-none focus:border-white/30 transition-all"
-                        />
-                      </div>
-                    )}
 
-                    {/* Feedback Text */}
+                      {!user.email && (
+                        <div className="space-y-1.5">
+                          <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            Contact Email <span className="font-normal normal-case text-slate-500">(optional)</span>
+                          </label>
+                          <input
+                            type="email"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            placeholder="your@email.com"
+                            className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-xs text-white placeholder:text-slate-600 focus:border-white/30 focus:outline-none"
+                          />
+                        </div>
+                      )}
+                    </div>
+                  ) : (
                     <div className="space-y-1.5">
-                      <label className="block text-[7.5px] font-black text-gray-500 uppercase tracking-widest ml-1">
-                        Message <span className="text-slate-300">*</span>
+                      <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        Email <span className="font-normal normal-case text-slate-500">(optional)</span>
                       </label>
-                      <textarea
-                        required
-                        rows={3}
-                        value={feedbackText}
-                        onChange={(e) => setFeedbackText(e.target.value)}
-                        placeholder="Bugs, ideas, improvements..."
-                        className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-white text-[10px] font-black uppercase tracking-widest placeholder:text-gray-700 placeholder:normal-case placeholder:tracking-normal focus:outline-none focus:border-white/30 transition-all resize-none"
+                      <input
+                        type="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="your@email.com"
+                        className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-xs text-white placeholder:text-slate-600 focus:border-white/30 focus:outline-none"
                       />
                     </div>
+                  )}
 
-                    {error && (
-                      <p className="text-[8px] font-black uppercase tracking-wider text-red-400 bg-red-500/10 border border-red-500/20 p-2.5 rounded-xl">
-                        {error}
-                      </p>
+                  {/* Message */}
+                  <div className="space-y-1.5">
+                    <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      Message <span className="text-emerald-300">*</span>
+                    </label>
+                    <textarea
+                      required
+                      rows={3}
+                      value={feedbackText}
+                      onChange={(e) => setFeedbackText(e.target.value)}
+                      placeholder="Bugs, ideas, improvements..."
+                      className="w-full resize-none rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-xs text-white placeholder:text-slate-600 focus:border-white/30 focus:outline-none"
+                    />
+                  </div>
+
+                  {error && (
+                    <p className="rounded-xl border border-rose-500/20 bg-rose-500/10 p-2.5 text-xs font-medium text-rose-300">
+                      {error}
+                    </p>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={isSubmitting || !feedbackText.trim()}
+                    className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-white text-xs font-bold uppercase tracking-wider text-black transition-colors hover:bg-slate-200 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 touch-manipulation cursor-pointer"
+                  >
+                    {isSubmitting ? (
+                      <><Loader2 className="h-4 w-4 animate-spin" /><span>Sending...</span></>
+                    ) : (
+                      <><Send className="h-3.5 w-3.5" /><span>Submit Feedback</span></>
                     )}
-
-                    {/* Submit */}
-                    <button
-                      type="submit"
-                      disabled={isSubmitting || !feedbackText.trim()}
-                      className="w-full h-11 relative overflow-hidden group/submit rounded-xl bg-white hover:bg-slate-200 text-black shadow-[0_10px_30px_rgba(255,255,255,0.1)] cursor-pointer transition-all active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
-                    >
-                      <div className="relative flex items-center justify-center gap-2 font-black uppercase tracking-[0.2em] text-[9px]">
-                        {isSubmitting ? (
-                          <><Loader2 className="w-3.5 h-3.5 animate-spin" /><span>Sending...</span></>
-                        ) : (
-                          <><Send className="w-3.5 h-3.5" /><span>Submit Feedback</span></>
-                        )}
-                      </div>
-                    </button>
-                  </form>
-                )}
-              </div>
-            </motion.div>
+                  </button>
+                </form>
+              )}
+            </div>
           </div>
-        )}
-      </AnimatePresence>
+        </div>
+      )}
     </>
   );
 };

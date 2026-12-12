@@ -5,7 +5,6 @@ import {
   X,
   ChevronDown,
   ChevronUp,
-  Star,
 } from 'lucide-react';
 import PaginationControls from './PaginationControls';
 
@@ -25,11 +24,8 @@ const FeedbacksTab = ({
   setFeedbackPage,
   totalFeedbackPages,
   feedbacksPerPage,
-  savingNoteId,
   expandedFeedbackIds,
   setExpandedFeedbackIds,
-  handleUpdateFeedback,
-  setDeleteTarget,
   formatDate,
   categories,
   workflowStatuses,
@@ -107,11 +103,11 @@ const FeedbacksTab = ({
               className="bg-transparent text-xs font-bold text-white focus:outline-none cursor-pointer"
             >
               <option value={0} className="bg-[#0c0d10] text-white">All Ratings ({feedbacks.length})</option>
-              <option value={5} className="bg-[#0c0d10] text-white">5 Stars ★</option>
-              <option value={4} className="bg-[#0c0d10] text-white">4 Stars ★</option>
-              <option value={3} className="bg-[#0c0d10] text-white">3 Stars ★</option>
-              <option value={2} className="bg-[#0c0d10] text-white">2 Stars ★</option>
-              <option value={1} className="bg-[#0c0d10] text-white">1 Star ★</option>
+              <option value={5} className="bg-[#0c0d10] text-white">5 / 5</option>
+              <option value={4} className="bg-[#0c0d10] text-white">4 / 5</option>
+              <option value={3} className="bg-[#0c0d10] text-white">3 / 5</option>
+              <option value={2} className="bg-[#0c0d10] text-white">2 / 5</option>
+              <option value={1} className="bg-[#0c0d10] text-white">1 / 5</option>
             </select>
           </div>
         </div>
@@ -181,10 +177,6 @@ const FeedbacksTab = ({
                           <span className={`text-[9px] font-semibold tracking-wider px-2 py-0.5 rounded-md border ${statusStyle}`}>
                             {fb.status === 'resolved' ? 'Resolved' : fb.status === 'in_progress' ? 'In Progress' : 'New'}
                           </span>
-
-                          {fb.isStarred && (
-                            <span className="text-amber-400 text-xs" title="Starred">★</span>
-                          )}
                         </div>
 
                         {/* Collapsed message preview only when not expanded */}
@@ -198,9 +190,8 @@ const FeedbacksTab = ({
 
                     {/* Right: Rating + Date + Expand Icon */}
                     <div className="flex items-center gap-3 shrink-0">
-                      <div className="flex items-center gap-1 text-amber-400 bg-amber-400/10 border border-amber-400/20 px-2 py-0.5 rounded-lg text-xs font-bold">
-                        <Star className="w-3 h-3 fill-amber-400" />
-                        <span>{currentRating}</span>
+                      <div className="rounded-lg border border-white/10 bg-white/5 px-2 py-0.5 text-[11px] font-bold tabular-nums text-slate-200">
+                        {currentRating}/5
                       </div>
 
                       <span className="text-[10px] text-gray-500 font-medium hidden sm:inline">
@@ -242,57 +233,8 @@ const FeedbacksTab = ({
                           </div>
 
                           {/* Full Feedback Message Card */}
-                          <div className="bg-white/[0.02] border border-white/5 rounded-xl p-3.5 text-xs text-slate-200 leading-relaxed whitespace-pre-wrap selection:bg-white/20">
+                          <div className="bg-white/[0.03] border border-white/10 rounded-xl p-3.5 text-xs text-slate-200 leading-relaxed whitespace-pre-wrap selection:bg-white/20">
                             {fb.feedback}
-                          </div>
-
-                          {/* Minimal Actions & Internal Note Row */}
-                          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 pt-1">
-                            {/* Actions: Star & Delete */}
-                            <div className="flex items-center gap-2">
-                              <button
-                                onClick={() => handleUpdateFeedback(fb.id, { isStarred: !fb.isStarred })}
-                                className={`px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer active:scale-[0.98] ${fb.isStarred
-                                  ? 'bg-amber-500/15 border-amber-500/30 text-amber-400'
-                                  : 'bg-white/5 border-white/10 text-slate-400 hover:text-white'
-                                  }`}
-                              >
-                                <span>{fb.isStarred ? '★ Starred' : '☆ Star'}</span>
-                              </button>
-
-                              <button
-                                onClick={() => setDeleteTarget({ type: 'feedback', id: fb.id, title: fb.email || 'Feedback' })}
-                                className="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-rose-500/15 border border-white/10 hover:border-rose-500/30 text-xs font-semibold text-slate-400 hover:text-rose-400 transition-all cursor-pointer active:scale-[0.98]"
-                              >
-                                Delete
-                              </button>
-                            </div>
-
-                            {/* Internal Note Field */}
-                            <div className="relative flex-1 sm:max-w-xs">
-                              <input
-                                type="text"
-                                defaultValue={fb.adminNote || ''}
-                                placeholder="Internal note..."
-                                onBlur={(e) => {
-                                  const val = e.target.value.trim();
-                                  if (val !== (fb.adminNote || '')) {
-                                    handleUpdateFeedback(fb.id, { adminNote: val });
-                                  }
-                                }}
-                                onKeyDown={(e) => {
-                                  if (e.key === 'Enter') {
-                                    e.currentTarget.blur();
-                                  }
-                                }}
-                                className="w-full bg-white/5 border border-white/10 focus:border-white/30 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none transition-colors"
-                              />
-                              {savingNoteId === fb.id && (
-                                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-emerald-400 font-bold text-[9px] animate-pulse">
-                                  Saving...
-                                </span>
-                              )}
-                            </div>
                           </div>
                         </div>
                       </motion.div>
