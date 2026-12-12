@@ -1,0 +1,15 @@
+/lobby/*
+  X-Robots-Tag: noindex, nofollow
+
+/auction/*
+  X-Robots-Tag: noindex, nofollow
+
+/summary/*
+  X-Robots-Tag: noindex, nofollow
+
+/admin
+  X-Robots-Tag: noindex, nofollow
+
+/admin/*
+  X-Robots-Tag: noindex, nofollow
+
