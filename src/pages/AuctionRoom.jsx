@@ -465,6 +465,13 @@ const AuctionRoom = () => {
    const lastSpokenPlayerIdRef = useRef(null);
    const lastSpokenBidRef = useRef(0);
    const lastSpokenStatusRef = useRef(null);
+   const bidSpeechTimerRef = useRef(null);
+   const clearBidSpeech = () => {
+      if (bidSpeechTimerRef.current) {
+         clearTimeout(bidSpeechTimerRef.current);
+         bidSpeechTimerRef.current = null;
+      }
+   };
 
    // Indian currency speech formatter
    const formatPriceForSpeech = (amount) => {
@@ -606,10 +613,11 @@ const AuctionRoom = () => {
       if (status === 'paused') {
          if (lastSpokenStatusRef.current !== 'paused') {
             lastSpokenStatusRef.current = 'paused';
+            clearBidSpeech();
             if ('speechSynthesis' in window) {
                window.speechSynthesis.cancel();
             }
-            speak("Auction paused by Admin.");
+            speak("Paused.");
          }
          return;
       }
@@ -618,7 +626,8 @@ const AuctionRoom = () => {
          // Resuming from pause
          if (lastSpokenStatusRef.current === 'paused') {
             lastSpokenStatusRef.current = 'bidding';
-            speak("Auction resumed. Bidding is open.");
+            clearBidSpeech();
+            speak("Resumed.");
             return;
          }
 
@@ -627,41 +636,40 @@ const AuctionRoom = () => {
             lastSpokenPlayerIdRef.current = playerId;
             lastSpokenBidRef.current = 0;
             lastSpokenStatusRef.current = 'bidding';
+            clearBidSpeech();
 
             const pName = currentPlayer?.name || "Player";
-            const pRole = currentPlayer?.role || "";
             const baseValStr = formatPriceForSpeech(currentPlayer?.basePrice || 0);
-            speak(`Now up for auction: ${pName}, a ${pRole}. Starting with a base price of ${baseValStr}. Do I see a bid?`);
+            speak(`${pName}, base ${baseValStr}.`);
          }
-         // 2. A new bid is placed
+         // 2. Announce bid when there is a >= 0.9s gap between bids
          else if (currentBid > lastSpokenBidRef.current) {
             lastSpokenBidRef.current = currentBid;
-            const teamName = findTeamById(highBidderTeamId)?.name || highBidderTeamId || "a manager";
+            const teamLabel = highBidderTeamId || findTeamById(highBidderTeamId)?.name || "Bid";
             const bidValStr = formatPriceForSpeech(currentBid);
-
-            const bidPhrases = [
-               `We have ${bidValStr} from ${teamName}!`,
-               `Bid is ${bidValStr} with ${teamName}!`,
-               `${teamName} bids ${bidValStr}!`,
-               `${bidValStr} is bid by ${teamName}!`
-            ];
-            const chosenPhrase = bidPhrases[Math.floor(Math.random() * bidPhrases.length)];
-            speak(chosenPhrase);
+            clearBidSpeech();
+            bidSpeechTimerRef.current = setTimeout(() => {
+               bidSpeechTimerRef.current = null;
+               speak(`${teamLabel}, ${bidValStr}.`);
+            }, 900);
          }
       } else if (status === 'sold' && lastSpokenStatusRef.current !== 'sold') {
          lastSpokenStatusRef.current = 'sold';
-         const teamName = findTeamById(highBidderTeamId)?.name || highBidderTeamId || "a franchise";
+         clearBidSpeech();
+         const teamLabel = highBidderTeamId || findTeamById(highBidderTeamId)?.name || "sold";
          const bidValStr = formatPriceForSpeech(currentBid);
-         speak(`Sold! ${currentPlayer?.name || "Player"} goes to ${teamName} for ${bidValStr}!`);
+         speak(`Sold to ${teamLabel}, ${bidValStr}!`);
       } else if (status === 'unsold' && lastSpokenStatusRef.current !== 'unsold') {
          lastSpokenStatusRef.current = 'unsold';
-         speak(`${currentPlayer?.name || "Player"} is unsold.`);
+         clearBidSpeech();
+         speak("Unsold.");
       }
    }, [displayAuctionState?.playerId, displayAuctionState?.currentBid, displayAuctionState?.status, currentAuction?.status, isTtsEnabled, currentPlayer]);
 
    // Cancel all TTS speech when room is unmounted (cleanup)
    useEffect(() => {
       return () => {
+         clearBidSpeech();
          if ('speechSynthesis' in window) {
             window.speechSynthesis.cancel();
          }
@@ -1289,7 +1297,7 @@ const AuctionRoom = () => {
       <div ref={bindRoomShell} className="auction-room-shell fixed inset-0 bg-[#000000] text-white font-sans flex flex-col items-center overflow-hidden selection:bg-white/20 selection:text-white">
          <PageBackground showArt={false} />
 
-         <header className="w-full h-14 compact:h-12 bg-[#0c0d10] backdrop-blur-md border-b border-white/10 flex flex-row items-center justify-between px-2.5 sm:px-4 md:px-6 z-50 gap-2 shrink-0">
+         <header className="w-full h-14 compact:h-12 bg-[#0c0d10] border-b border-white/10 flex flex-row items-center justify-between px-2.5 sm:px-4 md:px-6 z-50 gap-2 shrink-0">
             <div className="flex items-center gap-1.5 sm:gap-4 shrink-0">
                <div className={`${isSoloVsBots ? 'hidden sm:flex' : 'flex'} items-center gap-1`}>
                   <span className="text-slate-500 text-[8px] sm:text-[10px] compact:text-[9px] font-black uppercase tracking-widest hidden sm:inline">ID:</span>
@@ -1660,11 +1668,11 @@ const AuctionRoom = () => {
                                                     {isSold ? 'SOLD' : 'UNSOLD'}
                                                  </span>
                                                  <span className="inline-flex items-center leading-none bg-white/5 border border-white/10 text-slate-300 text-[6.5px] sm:text-[9px] font-pixel px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full uppercase tracking-widest">
-                                                    {roomMode === 'hundred' ? 'The Hundred' : 'IPL 2027'}
+                                                    {roomMode === 'hundred' ? 'The Hundred' : roomMode === 'legends' ? 'Legends' : roomMode === 'vintage' ? '2018 Vintage' : roomMode === 'mega2025' ? 'IPL 2025' : 'IPL 2027'}
                                                  </span>
                                               </div>
                                               {isSold && buyerTeam && (
-                                                 <div className="w-8 h-8 sm:w-11 sm:h-11 bg-white/10 backdrop-blur-md rounded-xl p-1.5 border border-white/15 shadow-lg shrink-0">
+                                                 <div className="w-8 h-8 sm:w-11 sm:h-11 bg-white/10 rounded-xl p-1.5 border border-white/15 shrink-0">
                                                     <img src={buyerTeam.logo} alt={`${buyerTeam.name} Logo`} className="w-full h-full object-contain" />
                                                  </div>
                                               )}
@@ -1693,7 +1701,7 @@ const AuctionRoom = () => {
                                               initial={{ scale: 0.96, opacity: 0, y: 4 }}
                                               animate={{ scale: 1, opacity: 1, y: 0 }}
                                               transition={{ duration: 0.25, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
-                                              className={`backdrop-blur-md border px-3 py-2 sm:px-4 sm:py-3 rounded-xl sm:rounded-2xl flex items-center justify-between gap-2 ${isSold ? 'bg-white/[0.04] border-white/10 shadow-[0_4px_20px_rgba(0,0,0,0.4)]' : 'bg-red-500/10 border-red-500/20'}`}
+                                              className={`border px-3 py-2 sm:px-4 sm:py-3 rounded-xl sm:rounded-2xl flex items-center justify-between gap-2 ${isSold ? 'bg-[#12141a] border-white/10' : 'bg-red-500/10 border-red-500/20'}`}
                                            >
                                               <div className="flex items-stretch gap-2.5 min-w-0">
                                                  {isSold && buyerTeam && (
@@ -1919,7 +1927,7 @@ const AuctionRoom = () => {
                                        </div>
 
                                        {/* 5. Squad / OS / Purse & 6. Sticky Action bar - INSIDE the card */}
-                                       <div className="bg-[#0a0b0e]/95 backdrop-blur-md border-t border-white/10 p-2 sm:p-2.5 md:p-3 flex flex-col gap-1.5 sm:gap-2 sticky bottom-0 z-20">
+                                       <div className="bg-[#0a0b0e] border-t border-white/10 p-2 sm:p-2.5 md:p-3 flex flex-col gap-1.5 sm:gap-2 sticky bottom-0 z-20">
                                           {/* Franchise Quick Stats Bar right above Bid button (Mobile view only) */}
                                           {team && (() => {
                                              const osCount = countOverseas(team.squad, ALL_PLAYERS, roomMode);
@@ -2190,32 +2198,32 @@ const AuctionRoom = () => {
          </div>
 
          {/* Mobile Bottom Navigation Bar: fixed to bottom on mobile screens, hidden on laptop/desktop */}
-         <div className="fixed bottom-0 inset-x-0 w-full bg-[#0c0d10]/95 backdrop-blur-2xl border-t border-white/10 flex md:hidden z-50 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+         <div className="fixed bottom-0 inset-x-0 w-full bg-[#0c0d10] border-t border-white/10 flex md:hidden z-50 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
             <div className="flex w-full h-14 items-center justify-around px-2 sm:px-4">
-               <button onClick={() => setMobileTab('squad')} className={`flex flex-col items-center justify-center w-14 sm:w-16 gap-0.5 transition-all duration-300 ${mobileTab === 'squad' ? 'text-white translate-y-0' : 'text-gray-500 hover:text-gray-400 translate-y-0.5'}`}>
-                  <div className={`p-1 rounded-lg transition-colors duration-300 ${mobileTab === 'squad' ? 'bg-white/10 text-white' : 'bg-transparent text-gray-400'}`}>
+               <button onClick={() => setMobileTab('squad')} className={`flex flex-col items-center justify-center w-14 sm:w-16 gap-0.5 transition-colors ${mobileTab === 'squad' ? 'text-emerald-200' : 'text-gray-500 hover:text-gray-300'}`}>
+                  <div className={`px-2 py-1 rounded-lg transition-colors ${mobileTab === 'squad' ? 'bg-emerald-300/10 text-emerald-200 border border-emerald-400/20' : 'border border-transparent text-gray-400'}`}>
                      <Users size={16} strokeWidth={mobileTab === 'squad' ? 2.5 : 2} />
                   </div>
-                  <span className={`text-[7px] font-black uppercase tracking-widest ${mobileTab === 'squad' ? 'text-slate-200 opacity-100' : 'text-gray-500 opacity-70'}`}>Squads</span>
+                  <span className={`text-[7px] font-black uppercase tracking-widest ${mobileTab === 'squad' ? 'text-emerald-200' : 'text-gray-500'}`}>Squads</span>
                </button>
 
-               <button onClick={() => setMobileTab('arena')} className={`flex flex-col items-center justify-center w-14 sm:w-16 gap-0.5 transition-all duration-300 ${mobileTab === 'arena' ? 'text-white translate-y-0' : 'text-gray-500 hover:text-gray-400 translate-y-0.5'}`}>
-                  <div className={`p-1 rounded-lg transition-colors duration-300 ${mobileTab === 'arena' ? 'bg-white/10 text-white' : 'bg-transparent text-gray-400'}`}>
+               <button onClick={() => setMobileTab('arena')} className={`flex flex-col items-center justify-center w-14 sm:w-16 gap-0.5 transition-colors ${mobileTab === 'arena' ? 'text-emerald-200' : 'text-gray-500 hover:text-gray-300'}`}>
+                  <div className={`px-2 py-1 rounded-lg transition-colors ${mobileTab === 'arena' ? 'bg-emerald-300/10 text-emerald-200 border border-emerald-400/20' : 'border border-transparent text-gray-400'}`}>
                      <Gavel size={16} strokeWidth={mobileTab === 'arena' ? 2.5 : 2} />
                   </div>
-                  <span className={`text-[7px] font-black uppercase tracking-widest ${mobileTab === 'arena' ? 'text-slate-200 opacity-100' : 'text-gray-500 opacity-70'}`}>Arena</span>
+                  <span className={`text-[7px] font-black uppercase tracking-widest ${mobileTab === 'arena' ? 'text-emerald-200' : 'text-gray-500'}`}>Arena</span>
                </button>
 
-               <button onClick={() => { setMobileTab('activity'); setSidebarTab('activity'); }} className={`flex flex-col items-center justify-center w-14 sm:w-16 gap-0.5 transition-all duration-300 ${mobileTab === 'activity' ? 'text-white translate-y-0' : 'text-gray-500 hover:text-gray-400 translate-y-0.5'}`}>
-                  <div className={`p-1 rounded-lg transition-colors duration-300 ${mobileTab === 'activity' ? 'bg-white/10 text-white' : 'bg-transparent text-gray-400'}`}>
+               <button onClick={() => { setMobileTab('activity'); setSidebarTab('activity'); }} className={`flex flex-col items-center justify-center w-14 sm:w-16 gap-0.5 transition-colors ${mobileTab === 'activity' ? 'text-emerald-200' : 'text-gray-500 hover:text-gray-300'}`}>
+                  <div className={`px-2 py-1 rounded-lg transition-colors ${mobileTab === 'activity' ? 'bg-emerald-300/10 text-emerald-200 border border-emerald-400/20' : 'border border-transparent text-gray-400'}`}>
                      <History size={16} strokeWidth={mobileTab === 'activity' ? 2.5 : 2} />
                   </div>
-                  <span className={`text-[7px] font-black uppercase tracking-widest ${mobileTab === 'activity' ? 'text-slate-200 opacity-100' : 'text-gray-500 opacity-70'}`}>Logs</span>
+                  <span className={`text-[7px] font-black uppercase tracking-widest ${mobileTab === 'activity' ? 'text-emerald-200' : 'text-gray-500'}`}>Logs</span>
                </button>
 
                {!isSoloVsBots && (
-                  <button onClick={() => { setMobileTab('chat'); setSidebarTab('chat'); }} className={`flex flex-col items-center justify-center w-14 sm:w-16 gap-0.5 transition-all duration-300 ${mobileTab === 'chat' ? 'text-white translate-y-0' : 'text-gray-500 hover:text-gray-400 translate-y-0.5'}`}>
-                     <div className={`relative p-1 rounded-lg transition-colors duration-300 ${mobileTab === 'chat' ? 'bg-white/10 text-white' : 'bg-transparent text-gray-400'}`}>
+                  <button onClick={() => { setMobileTab('chat'); setSidebarTab('chat'); }} className={`flex flex-col items-center justify-center w-14 sm:w-16 gap-0.5 transition-colors ${mobileTab === 'chat' ? 'text-emerald-200' : 'text-gray-500 hover:text-gray-300'}`}>
+                     <div className={`relative px-2 py-1 rounded-lg transition-colors ${mobileTab === 'chat' ? 'bg-emerald-300/10 text-emerald-200 border border-emerald-400/20' : 'border border-transparent text-gray-400'}`}>
                         <MessageSquare size={16} strokeWidth={mobileTab === 'chat' ? 2.5 : 2} />
                         {unreadChat > 0 && (
                            <span className="absolute -top-1 -right-1.5 flex items-center justify-center">
@@ -2226,7 +2234,7 @@ const AuctionRoom = () => {
                            </span>
                         )}
                      </div>
-                     <span className={`text-[7px] font-black uppercase tracking-widest ${mobileTab === 'chat' ? 'text-slate-200 opacity-100' : 'text-gray-500 opacity-70'}`}>Chat</span>
+                     <span className={`text-[7px] font-black uppercase tracking-widest ${mobileTab === 'chat' ? 'text-emerald-200' : 'text-gray-500'}`}>Chat</span>
                   </button>
                )}
             </div>
@@ -2234,11 +2242,11 @@ const AuctionRoom = () => {
 
          <AnimatePresence>
             {showPlayersOverlay && (
-               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[100] bg-black/95 backdrop-blur-2xl p-4 md:p-8 flex flex-col items-center">
+               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[100] bg-[#08090c] p-4 md:p-8 flex flex-col items-center">
                   <div className="w-full max-w-7xl flex flex-col gap-6 h-full">
                      <div className="flex items-center justify-between">
                         <div className="flex items-center gap-4">
-                           <div><h2 className="text-xl md:text-2xl font-pixel uppercase tracking-tight text-white drop-shadow-[0_2px_12px_rgba(255,255,255,0.08)]">{isMini ? 'Mini Auction Roster' : 'Mega Auction Roster'}</h2><p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest leading-none mt-1">{isMini ? 'Randomized Player Queue' : 'Complete Player Inventory'}</p></div>
+                           <div><h2 className="text-xl md:text-2xl font-pixel uppercase tracking-tight text-white">{roomMode === 'mini' ? 'Mini Auction Roster' : roomMode === 'legends' ? 'Legends Auction Roster' : roomMode === 'vintage' ? '2018 Vintage Roster' : roomMode === 'mega2025' ? 'IPL 2025 Roster' : roomMode === 'hundred' ? 'The Hundred Roster' : 'Mega Auction Roster'}</h2><p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest leading-none mt-1">{isMini ? 'Randomized Player Queue' : 'Complete Player Inventory'}</p></div>
                         </div>
                         <button onClick={() => setShowPlayersOverlay(false)} className="w-10 h-10 bg-white/5 border border-white/10 rounded-xl flex items-center justify-center text-gray-400 hover:bg-white/10 hover:text-white transition-all cursor-pointer"><X size={20} /></button>
                      </div>
@@ -2340,7 +2348,7 @@ const AuctionRoom = () => {
                      exit={{ opacity: 0 }}
                      transition={{ duration: 0.2 }}
                      onClick={() => setShowSettings(false)}
-                     className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[95]"
+                     className="fixed inset-0 bg-black/80 z-[95]"
                   />
 
                   {/* Settings Modal Container: centered on mobile, right-aligned on tablet/laptop */}
@@ -2350,7 +2358,7 @@ const AuctionRoom = () => {
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.96, y: -8 }}
                         transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                        className="pointer-events-auto relative w-full max-w-[calc(100vw-1.5rem)] sm:w-96 bg-[#0c0d10] border border-white/10 p-5 sm:p-6 rounded-2xl shadow-[0_24px_70px_rgba(0,0,0,0.85)] backdrop-blur-2xl will-change-transform"
+                        className="pointer-events-auto relative w-full max-w-[calc(100vw-1.5rem)] sm:w-96 bg-[#0c0d10] border border-white/10 p-5 sm:p-6 rounded-2xl shadow-2xl will-change-transform"
                      >
                   <div className="flex items-center justify-between pb-4 mb-4 border-b border-white/10">
                      <div className="flex items-center gap-2.5">
@@ -2406,16 +2414,6 @@ const AuctionRoom = () => {
                                  );
                               })}
                            </div>
-
-                           <button
-                              type="button"
-                              onClick={async () => {
-                                 await updateRoomSettings(id, { ...(currentAuction?.settings || {}), bidTimer: newTimerValue });
-                              }}
-                              className="w-full bg-white hover:bg-slate-200 text-black py-2.5 rounded-xl font-black text-[9px] uppercase tracking-wider transition-all mt-3 shadow-[0_10px_30px_rgba(255,255,255,0.08)] active:scale-95 cursor-pointer"
-                           >
-                              Apply Timer Settings
-                           </button>
                         </div>
                      )}
 
@@ -2500,6 +2498,19 @@ const AuctionRoom = () => {
                         )}
                      </div>
                   </div>
+
+                  <button
+                     type="button"
+                     onClick={async () => {
+                        if (isAdmin) {
+                           await updateRoomSettings(id, { ...(currentAuction?.settings || {}), bidTimer: newTimerValue });
+                        }
+                        setShowSettings(false);
+                     }}
+                     className="w-full bg-white hover:bg-slate-200 text-black py-2.5 rounded-xl font-black text-[10px] uppercase tracking-wider transition-colors mt-4 active:scale-[0.98] touch-manipulation cursor-pointer"
+                  >
+                     Apply Settings
+                  </button>
                </motion.div>
             </div>
          </>
@@ -2508,7 +2519,7 @@ const AuctionRoom = () => {
 
          <AnimatePresence>
             {showParticipantsOverlay && (
-               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[100] bg-black/95 backdrop-blur-2xl p-4 md:p-8 flex flex-col items-center overflow-y-auto">
+               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[100] bg-[#08090c] p-4 md:p-8 flex flex-col items-center overflow-y-auto">
                   <div className="w-full max-w-2xl flex flex-col gap-6 my-auto max-h-[90vh]">
                      <div className="flex items-center justify-between shrink-0">
                         <div className="flex items-center gap-4">

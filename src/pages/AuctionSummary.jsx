@@ -16,6 +16,7 @@ import {
   Trophy,
   Users,
   Home,
+  ChevronRight,
   ChevronDown,
   Share2,
   CheckCircle2,
@@ -27,7 +28,7 @@ import {
   AlertCircle,Sparkles,
   ArrowLeftRight
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import PageBackground from '../components/PageBackground';
 import SquadRating from '../components/SquadRating';
 import TradeModal from '../components/TradeModal';
 import PageLoader from '../components/PageLoader';
@@ -445,119 +446,111 @@ const AuctionSummary = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#050505] text-white font-sans overflow-x-hidden selection:bg-white selection:text-black">
-      
-      {/* Premium Background Elements */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
-        <div className="absolute -top-[10%] -left-[10%] w-[50%] h-[50%] bg-white/[0.02] blur-[140px] rounded-full" />
-        <div className="absolute -bottom-[10%] -right-[10%] w-[50%] h-[50%] bg-slate-500/[0.02] blur-[140px] rounded-full" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-[radial-gradient(rgba(255,255,255,0.08)_1px,transparent_1px)] [background-size:16px_16px] opacity-25" />
-      </div>
+    <div className="relative min-h-screen bg-transparent text-white font-sans overflow-x-clip selection:bg-white/20 selection:text-white">
+      <PageBackground />
 
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-3 sm:px-4 py-6 sm:py-8 md:py-12">
+      <header className="sticky top-0 z-50 flex h-14 items-center justify-between border-b border-white/10 bg-[#0a0b0e]/95 px-4 sm:px-6 lg:px-8">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs font-medium tracking-wide">
+          <Link to="/" className="flex min-h-11 items-center gap-1.5 text-gray-400 transition-colors hover:text-white">
+            <Home size={14} aria-hidden="true" />
+            <span>Home</span>
+          </Link>
+          <ChevronRight size={14} className="text-gray-600" aria-hidden="true" />
+          <span aria-current="page" className="text-white">Summary</span>
+        </nav>
+
+        {isLocalSoloOwner && activeTeams?.length > 1 && (
+          <button
+            type="button"
+            onClick={() => setShowTradeModal(true)}
+            className="flex items-center gap-1.5 rounded-xl border border-emerald-400/30 bg-emerald-500/15 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-emerald-200 transition-colors hover:bg-emerald-500/25 active:scale-[0.98] touch-manipulation cursor-pointer"
+          >
+            <ArrowLeftRight size={13} /> Trade
+          </button>
+        )}
+      </header>
+
+      <div className="relative z-10 w-full max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-8 space-y-5 sm:space-y-6">
         {activeAuction?.status === 'archived' && (
-          <p className="mb-4 rounded-xl border border-white/10 p-3 text-sm text-slate-300">
+          <p className="rounded-2xl border border-white/10 bg-[#0c0d10] p-3.5 text-xs sm:text-sm text-slate-300">
             This auction is archived. Saved squad records are shown below.
           </p>
         )}
-        
-        {/* Header Section */}
-        <motion.header 
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-6 sm:mb-10 space-y-3 sm:space-y-4"
-        >
-          {/* Top Bar with Badges + Menu Button */}
-          <div className="flex items-center justify-between gap-2 flex-wrap sm:flex-nowrap">
-            <div className="flex items-center gap-2 flex-wrap">
-              
-              <div className="flex items-center gap-1.5 bg-white/5 border border-white/10 px-3 py-1 rounded-full shrink-0">
-                <span className="text-gray-400 text-[9px] font-black uppercase tracking-widest leading-none">ID:</span>
-                <span className="text-white font-mono font-bold tracking-wider text-xs">{id}</span>
+
+        {/* Hero Summary Header (open on canvas, matching AuctionStats) */}
+        <section className="px-1">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h1 className="font-pixel text-2xl sm:text-4xl uppercase tracking-tight text-white">
+                Auction <span className="text-emerald-200">Complete</span>
+              </h1>
+              <p className="mt-2 text-xs sm:text-sm text-slate-400">
+                Final franchise squads, top signings, and squad ratings.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 sm:shrink-0">
+              <div className="rounded-xl border border-white/10 bg-[#0c0d10] px-3.5 py-2.5">
+                <div className="font-pixel text-[9px] uppercase text-slate-400">Franchises</div>
+                <div className="mt-1 text-lg font-black tabular-nums text-white">{activeTeams?.length || 0}</div>
+              </div>
+              <div className="rounded-xl border border-white/10 bg-[#0c0d10] px-3.5 py-2.5">
+                <div className="font-pixel text-[9px] uppercase text-slate-400">Top Buy</div>
+                <div className="mt-1 text-lg font-black tabular-nums text-white">
+                  {topPlayers[0]?.bidVal != null ? formatPurse(topPlayers[0].bidVal, activeAuction?.auctionType) : '—'}
+                </div>
               </div>
             </div>
-
-            <div className="flex items-center gap-2 ml-auto shrink-0">
-              {isLocalSoloOwner && activeTeams?.length > 1 && (
-                <button
-                  type="button"
-                  onClick={() => setShowTradeModal(true)}
-                  className="px-3.5 sm:px-5 py-2 sm:py-2.5 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 rounded-xl text-emerald-300 font-black uppercase text-[10px] sm:text-xs tracking-wider transition-all flex items-center gap-1.5 sm:gap-2 active:scale-95 touch-manipulation cursor-pointer"
-                >
-                  <ArrowLeftRight size={14} className="sm:w-4 sm:h-4" /> Trade
-                </button>
-              )}
-              <Link 
-                to="/"
-                className="px-4 sm:px-6 py-2 sm:py-2.5 bg-white/5 border border-white/10 rounded-xl hover:bg-white hover:text-black text-slate-300 font-black uppercase text-[10px] sm:text-xs tracking-wider transition-all flex items-center gap-1.5 sm:gap-2 active:scale-95 touch-manipulation shrink-0 cursor-pointer"
-              >
-                <Home size={14} className="sm:w-4 sm:h-4" /> Menu
-              </Link>
-            </div>
           </div>
+        </section>
 
-          {/* Title */}
-          <div className="text-center md:text-left pt-1">
-            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-pixel uppercase tracking-tight leading-none text-white drop-shadow-[0_2px_12px_rgba(255,255,255,0.08)]">
-              Auction Complete
-            </h1>
-          </div>
-        </motion.header>
-
-        {/* Tab Navigation */}
-        <div className="mb-6 sm:mb-12">
-          <div className="bg-[#0c0d10] backdrop-blur-3xl p-1 sm:p-1.5 rounded-2xl border border-white/10 grid grid-cols-3 sm:flex sm:justify-center gap-1 sm:gap-2 max-w-full sm:max-w-max mx-auto shadow-2xl">
-            {[
-              { id: 'squads', label: 'Squads', fullLabel: 'Team Squads', icon: Users },
-              { id: 'leaderboard', label: 'Top 5', fullLabel: 'Top Expensive', icon: Trophy },
-              { id: 'fantasy', label: 'Ratings', fullLabel: 'Squad Ratings', icon: Sparkles },
-            ].map(tab => (
+        {/* Segmented Tab Bar */}
+        <div role="group" aria-label="Summary sections" className="grid grid-cols-3 gap-1 rounded-2xl border border-white/10 bg-[#0c0d10] p-1.5 w-full">
+          {[
+            { id: 'squads', label: 'Squads', fullLabel: 'Team Squads', icon: Users },
+            { id: 'leaderboard', label: 'Top 5', fullLabel: 'Top Expensive', icon: Trophy },
+            { id: 'fantasy', label: 'Ratings', fullLabel: 'Squad Ratings', icon: Sparkles },
+          ].map(tab => {
+            const isActive = activeTab === tab.id;
+            return (
               <button
                 key={tab.id}
+                type="button"
+                aria-pressed={isActive}
                 onClick={() => setActiveTab(tab.id)}
-                className={`px-2 sm:px-6 md:px-8 py-2.5 sm:py-3 rounded-xl font-black uppercase text-[9px] sm:text-[10px] tracking-tight sm:tracking-[0.16em] transition-all flex items-center justify-center gap-1.5 sm:gap-2.5 touch-manipulation w-full sm:w-auto ${
-                  activeTab === tab.id 
-                    ? 'bg-white text-black shadow-lg shadow-white/10' 
-                    : 'text-slate-400 hover:text-white hover:bg-white/5'
+                className={`flex min-h-10 items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-xs font-semibold transition-colors touch-manipulation cursor-pointer ${
+                  isActive
+                    ? 'border border-emerald-400/20 bg-emerald-300/10 text-emerald-200'
+                    : 'border border-transparent text-slate-400 hover:text-white'
                 }`}
               >
-                <tab.icon size={14} className="shrink-0 sm:w-4 sm:h-4" />
+                <tab.icon size={14} className="shrink-0" />
                 <span className="sm:hidden">{tab.label}</span>
                 <span className="hidden sm:inline">{tab.fullLabel}</span>
               </button>
-            ))}
-          </div>
+            );
+          })}
         </div>
 
         {/* Content Section */}
-        <AnimatePresence mode="wait">
           {activeTab === 'leaderboard' ? (
-            <motion.section
-              key="leaderboard"
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 1.05 }}
-              className="max-w-4xl mx-auto space-y-4 sm:space-y-6"
-            >
-              <div className="flex items-center gap-4 sm:gap-6 mb-6 sm:mb-10">
-                <div>
-                  <h2 className="text-2xl sm:text-3xl font-pixel uppercase tracking-tight text-white">Leaderboard</h2>
-                  <p className="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] sm:tracking-[0.3em] mt-1">The Most Expensive Signings</p>
-                </div>
+            <section className="max-w-5xl mx-auto space-y-4">
+              <div className="px-1">
+                <h2 className="font-pixel text-xl sm:text-2xl uppercase tracking-tight text-white">
+                  Top <span className="text-emerald-200">Signings</span>
+                </h2>
+                <p className="mt-1 text-xs text-slate-400">Most expensive auction purchases</p>
               </div>
 
-              <div className="space-y-3 sm:space-y-4">
+              <div className="space-y-3">
                 {topPlayers.map((player, idx) => (
-                  <motion.div
-                    initial={{ opacity: 0, x: -30 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: idx * 0.08 }}
+                  <div
                     key={player.id}
-                    className="group relative bg-[#0e1015]/95 border border-white/5 p-3.5 sm:p-5 rounded-2xl sm:rounded-[1.75rem] transition-all hover:bg-white/[0.04] hover:border-white/15 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 sm:gap-6"
+                    className="group relative bg-[#0c0d10] border border-white/10 p-3.5 sm:p-5 rounded-2xl transition-colors hover:border-white/20 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 sm:gap-6"
                   >
                     <div className="flex items-center gap-3 sm:gap-6">
                       <span className="text-2xl sm:text-4xl font-black text-white/10 group-hover:text-white/30 transition-colors shrink-0">#{idx + 1}</span>
-                      <div className="w-12 h-12 sm:w-16 sm:h-16 bg-black/40 border border-white/10 rounded-xl sm:rounded-2xl overflow-hidden group-hover:scale-105 transition-transform duration-300 p-1 shrink-0">
+                      <div className="w-12 h-12 sm:w-16 sm:h-16 bg-black/40 border border-white/10 rounded-xl sm:rounded-2xl overflow-hidden group-hover:scale-105 transition-transform duration-300 shrink-0">
                         <img 
                           src={player.image} 
                           alt={player.name}
@@ -567,7 +560,7 @@ const AuctionSummary = () => {
                             e.target.onerror = null;
                             e.target.src = getPlayerAvatar(player?.name, player?.country);
                           }}
-                          className="w-full h-full object-cover filter drop-shadow-md" 
+                          className="w-full h-full object-cover object-top" 
                         />
                       </div>
                       <div className="min-w-0 flex-1">
@@ -592,33 +585,21 @@ const AuctionSummary = () => {
                         )}
                       </div>
                     </div>
-                  </motion.div>
+                  </div>
                 ))}
               </div>
-            </motion.section>
+            </section>
           ) : activeTab === 'fantasy' ? (
-            <motion.section
-              key="fantasy"
-              initial={{ opacity: 0, x: 30 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -30 }}
-              className="max-w-5xl mx-auto"
-            >
+            <section className="max-w-5xl mx-auto">
               <SquadRating 
                 roomTeams={activeTeams}
                 currentAuction={activeAuction}
                 auctionId={id || activeAuction?.id}
                 isHost={isHost}
               />
-            </motion.section>
+            </section>
           ) : (
-            <motion.section
-              key="squads"
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -30 }}
-              className="max-w-5xl mx-auto space-y-3 sm:space-y-4"
-            >
+            <section className="max-w-5xl mx-auto space-y-3 sm:space-y-4">
               {(() => {
                 const summaryMode = activeAuction?.auctionType;
                 const modeMeta = MODE_META[summaryMode] || MODE_META.mega;
@@ -668,7 +649,7 @@ const AuctionSummary = () => {
                         <button
                           onClick={() => setExpandedTeam(isExpanded ? null : t.id)}
                           className={`w-full flex flex-col sm:flex-row items-stretch sm:items-center justify-between p-4 sm:p-5 rounded-2xl sm:rounded-[1.75rem] bg-[#0c0d10] border transition-colors duration-200 relative overflow-hidden group active:scale-[0.98] touch-manipulation gap-4 ${
-                            isExpanded ? 'border-white/20 bg-white/[0.04] shadow-2xl' : 'border-white/5 hover:border-white/10 hover:bg-white/[0.02]'
+                            isExpanded ? 'border-white/20 bg-white/[0.03]' : 'border-white/10 hover:border-white/20 hover:bg-white/[0.02]'
                           }`}
                         >
                           {/* Subtle Background Watermark Logo */}
@@ -1100,9 +1081,8 @@ const AuctionSummary = () => {
               );
             });
           })()}
-        </motion.section>
+        </section>
           )}
-        </AnimatePresence>
 
         {/* Bottom CTA to return home (semantic anchor tag triggers Google Auto-Ad Vignette interstitial) */}
         <div className="mt-8 mb-12 flex flex-col items-center justify-center gap-3">
@@ -1117,19 +1097,20 @@ const AuctionSummary = () => {
           </span>
         </div>
 
-        <TradeModal
-          isOpen={showTradeModal}
-          onClose={() => setShowTradeModal(false)}
-          teams={activeTeams || []}
-          humanTeamId={summaryHumanTeamId}
-          squadLimit={toFiniteNumber(activeAuction?.squadLimit, 25)}
-          overseasLimit={toFiniteNumber(activeAuction?.overseasLimit, 8)}
-          initialBudget={toFiniteNumber(activeAuction?.settings?.budget, 120)}
-          auctionType={activeAuction?.auctionType}
-          title="Post-Auction Trade Window"
-          onExecuteTrade={handleSummaryTrade}
-        />
       </div>
+
+      <TradeModal
+        isOpen={showTradeModal}
+        onClose={() => setShowTradeModal(false)}
+        teams={activeTeams || []}
+        humanTeamId={summaryHumanTeamId}
+        squadLimit={toFiniteNumber(activeAuction?.squadLimit, 25)}
+        overseasLimit={toFiniteNumber(activeAuction?.overseasLimit, 8)}
+        initialBudget={toFiniteNumber(activeAuction?.settings?.budget, 120)}
+        auctionType={activeAuction?.auctionType}
+        title="Post-Auction Trade Window"
+        onExecuteTrade={handleSummaryTrade}
+      />
     </div>
   );
 };

@@ -194,7 +194,7 @@ export default function TradeModal({
   const modeHint = auctionType === 'hundred' ? 'hundred' : null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-3 sm:p-5 overscroll-contain">
+    <div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/85 p-3 sm:p-5 overscroll-contain">
       <div className="w-full max-w-4xl max-h-[90vh] bg-[#0c0d10] border border-white/15 rounded-2xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden text-white">
         {/* Header */}
         <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-white/10 flex items-center justify-between gap-3 bg-[#090a0d]">
