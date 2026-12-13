@@ -22,6 +22,28 @@ const NATIONALITIES = [
   ['AFG', 'Afghanistan'],
 ];
 
+const COUNTRY_ALIASES = {
+  RSA: 'SA',
+  'SOUTH AFRICA': 'SA',
+};
+
+export function normalizeGridCountry(country) {
+  const code = String(country || '').trim().toUpperCase();
+  return COUNTRY_ALIASES[code] || code;
+}
+
+const ROLE_ALIASES = {
+  wicketkeeper: 'Wicket-Keeper',
+  'wicket-keeper': 'Wicket-Keeper',
+  batter: 'Batsman',
+  batsman: 'Batsman',
+};
+
+export function normalizeGridRole(role) {
+  const key = String(role || '').trim().toLowerCase();
+  return ROLE_ALIASES[key] || role;
+}
+
 const ROLES = [
   ['Batsman', 'Batsman'],
   ['Bowler', 'Bowler'],
@@ -40,13 +62,13 @@ export const GRID_CATEGORIES = [
     id: `nat_${code}`,
     label,
     group: 'nationality',
-    match: (p) => p.country === code,
+    match: (p) => normalizeGridCountry(p.country) === code,
   })),
   ...ROLES.map(([role, label]) => ({
     id: `role_${role}`,
     label,
     group: 'role',
-    match: (p) => p.role === role,
+    match: (p) => normalizeGridRole(p.role) === role,
   })),
   {
     id: 'stat_runs_1000',

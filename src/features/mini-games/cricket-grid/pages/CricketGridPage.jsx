@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { RotateCcw, Trophy } from 'lucide-react';
+import { Eye, RotateCcw, Trophy } from 'lucide-react';
 import PageBackground from '../../../../components/PageBackground.jsx';
 import { AuctionMobileBannerAd, AuctionRoomAd, DEFAULT_AUCTION_ROOM_SLOT, DEFAULT_SIDEBAR_ACTIVITY_SLOT } from '../../../../components/AdSlot.jsx';
 import useDocumentTitle from '../../../../hooks/useDocumentTitle.js';
@@ -9,7 +9,6 @@ import { useMiniGamesData } from '../../shared/hooks/useMiniGamesData.js';
 import { useCricketGrid } from '../hooks/useCricketGrid.js';
 import CricketGridBoard from '../components/CricketGridBoard.jsx';
 import PlayerSearchDialog from '../components/PlayerSearchDialog.jsx';
-import GridResultPanel from '../components/GridResultPanel.jsx';
 
 export default function CricketGridPage() {
   useDocumentTitle();
@@ -54,13 +53,27 @@ export default function CricketGridPage() {
                   <Trophy size={13} /> Best: {game.stats?.bestScore || 0}/9
                 </span>
               </div>
-              <button
-                type="button"
-                onClick={game.startNewGame}
-                className="inline-flex cursor-pointer touch-manipulation items-center gap-1.5 rounded-xl border border-white/10 bg-[#0c0d10] px-3 py-1.5 font-pixel text-[9px] uppercase tracking-wider text-slate-200 hover:bg-white/10"
-              >
-                <RotateCcw size={13} /> New Grid
-              </button>
+              <div className="flex items-center gap-2">
+                {game.isFinished && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setInspectCell(null);
+                      game.setRevealAnswers((v) => !v);
+                    }}
+                    className="inline-flex cursor-pointer touch-manipulation items-center gap-1.5 rounded-xl border border-white/10 bg-[#0c0d10] px-3 py-1.5 font-pixel text-[9px] uppercase tracking-wider text-slate-200 hover:bg-white/10"
+                  >
+                    <Eye size={13} /> {game.revealAnswers ? 'Hide Answers' : 'Reveal Answers'}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={game.startNewGame}
+                  className="inline-flex cursor-pointer touch-manipulation items-center gap-1.5 rounded-xl border border-white/10 bg-[#0c0d10] px-3 py-1.5 font-pixel text-[9px] uppercase tracking-wider text-slate-200 hover:bg-white/10"
+                >
+                  <RotateCcw size={13} /> New Grid
+                </button>
+              </div>
             </div>
 
             <section className="rounded-[1.75rem] border border-white/10 bg-[#0c0d10] p-4 shadow-2xl sm:rounded-[2.2rem] sm:p-6 space-y-4">
@@ -92,18 +105,6 @@ export default function CricketGridPage() {
                 onCellClick={(idx) => (game.isFinished ? setInspectCell(idx) : game.setSelectedCell(idx))}
               />
             </section>
-
-            {game.isFinished && (
-              <GridResultPanel
-                solvedCount={game.solvedCount}
-                revealAnswers={game.revealAnswers}
-                onToggleReveal={() => {
-                  setInspectCell(null);
-                  game.setRevealAnswers((v) => !v);
-                }}
-                onPlayAgain={game.startNewGame}
-              />
-            )}
 
             <div className="pt-1 sm:hidden">
               <AuctionMobileBannerAd />

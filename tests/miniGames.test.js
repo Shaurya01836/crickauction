@@ -82,3 +82,86 @@ test('IST date key & corrupted storage fallback', () => {
   assert.deepEqual(readStorageJson('missing_key', { ok: true }), { ok: true });
 });
 
+test('Dinesh Karthik and KB Arun Karthik are separated by Cricsheet ID', () => {
+  const dinesh = players.find((p) => p.name === 'Dinesh Karthik');
+  const arun = players.find((p) => p.name === 'KB Arun Karthik');
+  assert.ok(dinesh, 'Dinesh Karthik record must exist');
+  assert.ok(arun, 'KB Arun Karthik record must exist');
+  assert.notEqual(dinesh.id, arun.id);
+  assert.equal(dinesh.m, 257);
+  assert.equal(dinesh.f6, 161);
+  assert.equal(arun.m, 17);
+  assert.equal(arun.r, 51);
+});
+
+test('Cricket Grid: Wicketkeeper role spelling variants match Wicket-Keeper clue (Aditya Tare)', () => {
+  const wkCat = GRID_CATEGORY_BY_ID.get('role_Wicket-Keeper');
+  const miCat = GRID_CATEGORY_BY_ID.get('team_MI');
+  const tare = players.find((p) => p.name === 'Aditya Tare');
+  assert.ok(tare, 'Aditya Tare must exist');
+  assert.equal(tare.role, 'Wicket-Keeper');
+  assert.equal(validateGridGuess(tare, miCat, wkCat, []).valid, true);
+  assert.equal(wkCat.match({ role: 'Wicket-Keeper' }), true);
+  assert.equal(wkCat.match({ role: 'Wicketkeeper' }), true);
+  assert.equal(GRID_CATEGORY_BY_ID.get('role_Batsman').match({ role: 'Batter' }), true);
+});
+
+test('Mini-games dataset has no duplicate player images and separates Yuvraj, Yudhvir, and Yashpal Singh', () => {
+  const seenImages = new Map();
+  for (const p of players) {
+    if (!p.image) continue;
+    assert.equal(seenImages.has(p.image), false, `Duplicate image ${p.image} for ${p.name} and ${seenImages.get(p.image)}`);
+    seenImages.set(p.image, p.name);
+  }
+  const yuvrajs = players.filter((p) => p.name === 'Yuvraj Singh');
+  assert.equal(yuvrajs.length, 1);
+  assert.ok(players.some((p) => p.name === 'Yashpal Singh'));
+  assert.ok(players.some((p) => /yudhvir/i.test(p.name) && p.name !== 'Yuvraj Singh'));
+});
+
+test('Cricket Grid: AB de Villiers matches South Africa × RCB and normalizes RSA alias', () => {
+  const saCat = GRID_CATEGORY_BY_ID.get('nat_SA');
+  const rcbCat = GRID_CATEGORY_BY_ID.get('team_RCB');
+  const abd = players.find((p) => p.name === 'AB de Villiers');
+  assert.ok(abd, 'AB de Villiers must exist');
+  assert.equal(validateGridGuess(abd, saCat, rcbCat, []).valid, true);
+  assert.equal(saCat.match({ country: 'RSA' }), true);
+  assert.equal(saCat.match({ country: 'SA' }), true);
+});
+
+test('Cricket Grid: Nathan Ellis and Spencer Johnson both pass CSK × Australia', () => {
+  const cskCat = GRID_CATEGORY_BY_ID.get('team_CSK');
+  const ausCat = GRID_CATEGORY_BY_ID.get('nat_AUS');
+  const ellis = players.find((p) => p.name === 'Nathan Ellis');
+  const johnson = players.find((p) => p.name === 'Spencer Johnson');
+  assert.ok(ellis, 'Nathan Ellis must exist');
+  assert.ok(johnson, 'Spencer Johnson must exist');
+  assert.equal(ellis.country, 'AUS');
+  assert.equal(johnson.country, 'AUS');
+  assert.equal(validateGridGuess(ellis, cskCat, ausCat, []).valid, true);
+  assert.equal(validateGridGuess(johnson, cskCat, ausCat, []).valid, true);
+});
+
+test('Career runs exclude Super Over deliveries (Rohit 7,329 and Dinesh Karthik 4,842)', () => {
+  const rohit = players.find((p) => p.name === 'Rohit Sharma');
+  const dk = players.find((p) => p.name === 'Dinesh Karthik');
+  assert.ok(rohit && dk);
+  assert.equal(rohit.r, 7329);
+  assert.equal(dk.r, 4842);
+});
+
+test('Generated dataset normalizes RSA/Wicketkeeper/Batter, separates Finn/Fabian Allen, and fills matched overseas countries', () => {
+  assert.equal(players.some((p) => p.country === 'RSA'), false);
+  assert.equal(players.some((p) => p.role === 'Wicketkeeper' || p.role === 'Batter'), false);
+  assert.equal(players.filter((p) => !p.id.startsWith('cs_') && !p.country).length, 0);
+  const finn = players.find((p) => p.name === 'Finn Allen');
+  const fabian = players.find((p) => p.name === 'Fabian Allen');
+  assert.ok(finn && fabian);
+  assert.equal(finn.country, 'NZ');
+  assert.equal(fabian.country, 'WI');
+  assert.equal(players.find((p) => p.name === 'Josh Hazlewood')?.country, 'AUS');
+  assert.equal(players.find((p) => p.name === 'Dwayne Bravo')?.country, 'WI');
+  assert.equal(players.find((p) => p.name === 'Brendon McCullum')?.country, 'NZ');
+  assert.equal(players.find((p) => p.name === 'Sam Curran')?.country, 'ENG');
+});
+

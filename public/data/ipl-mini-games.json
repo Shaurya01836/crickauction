@@ -6,8 +6,8 @@
         "source": "Cricsheet (https://cricsheet.org/) — Open Data Commons Attribution License (ODC-By 1.0)",
         "matchesProcessed": 1243,
         "playersCount": 809,
-        "matchedProfilesCount": 543,
-        "generatedAt": "2026-12-10T12:25:32.772Z"
+        "matchedProfilesCount": 530,
+        "generatedAt": "2026-12-13T17:23:21.825Z"
     },
     "players": [
         {
@@ -23,15 +23,15 @@
             ],
             "image": "https://upload.wikimedia.org/wikipedia/commons/9/9b/Virat_Kohli_in_PMO_New_Delhi.jpg",
             "m": 282,
-            "r": 9346,
+            "r": 9336,
             "w": 4,
-            "f4": 846,
+            "f4": 844,
             "f6": 316,
             "c100": 9,
-            "c50": 69,
+            "c50": 68,
             "hs": 113,
-            "avg": 40.46,
-            "sr": 134.86,
+            "avg": 40.42,
+            "sr": 134.8,
             "econ": 8.8
         },
         {
@@ -47,15 +47,15 @@
             ],
             "image": "https://upload.wikimedia.org/wikipedia/commons/1/1e/Prime_Minister_Of_Bharat_Shri_Narendra_Damodardas_Modi_with_Shri_Rohit_Gurunath_Sharma_%28Cropped%29.jpg",
             "m": 281,
-            "r": 7331,
+            "r": 7329,
             "w": 15,
             "f4": 661,
             "f6": 323,
             "c100": 2,
             "c50": 49,
             "hs": 109,
-            "avg": 29.8,
-            "sr": 132.88,
+            "avg": 29.79,
+            "sr": 132.92,
             "econ": 8.02
         },
         {
@@ -107,13 +107,13 @@
             "econ": 7.71
         },
         {
-            "id": "v2018_252",
-            "name": "KB Arun Karthik",
+            "id": "p_1050",
+            "name": "Dinesh Karthik",
             "alt": [
                 "KD Karthik"
             ],
             "country": "IND",
-            "role": "Wicketkeeper",
+            "role": "Wicket-Keeper",
             "teams": [
                 "DC",
                 "KKR",
@@ -121,8 +121,9 @@
                 "PBKS",
                 "RCB"
             ],
+            "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Dinesh.Karthik.jpg/500px-Dinesh.Karthik.jpg",
             "m": 257,
-            "r": 4843,
+            "r": 4842,
             "w": 0,
             "f4": 466,
             "f6": 161,
@@ -130,7 +131,7 @@
             "c50": 22,
             "hs": 97,
             "avg": 26.32,
-            "sr": 135.28
+            "sr": 135.36
         },
         {
             "id": "p_1067",
@@ -156,7 +157,7 @@
             "c50": 51,
             "hs": 106,
             "avg": 35.07,
-            "sr": 127.09
+            "sr": 127.14
         },
         {
             "id": "p_1011",
@@ -254,15 +255,15 @@
             ],
             "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/Robin_Uthappa_1.jpg/500px-Robin_Uthappa_1.jpg",
             "m": 205,
-            "r": 4954,
+            "r": 4952,
             "w": 0,
             "f4": 481,
             "f6": 182,
             "c100": 0,
             "c50": 27,
             "hs": 88,
-            "avg": 27.52,
-            "sr": 130.33
+            "avg": 27.51,
+            "sr": 130.35
         },
         {
             "id": "p_1020",
@@ -277,15 +278,15 @@
             ],
             "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Suresh_Raina_grace_the_%27Salaam_Sachin%27_conclave.jpg/500px-Suresh_Raina_grace_the_%27Salaam_Sachin%27_conclave.jpg",
             "m": 204,
-            "r": 5536,
+            "r": 5528,
             "w": 25,
             "f4": 506,
-            "f6": 204,
+            "f6": 203,
             "c100": 1,
             "c50": 39,
             "hs": 100,
-            "avg": 32.37,
-            "sr": 136.83,
+            "avg": 32.52,
+            "sr": 136.73,
             "econ": 7.39
         },
         {
@@ -318,6 +319,7 @@
             "alt": [
                 "SP Narine"
             ],
+            "country": "WI",
             "role": "All-Rounder",
             "teams": [
                 "KKR"
@@ -325,7 +327,7 @@
             "image": "https://upload.wikimedia.org/wikipedia/commons/e/ee/Sunil_Narine.jpg",
             "m": 201,
             "r": 1820,
-            "w": 209,
+            "w": 207,
             "f4": 191,
             "f6": 120,
             "c100": 1,
@@ -393,21 +395,22 @@
             "alt": [
                 "KA Pollard"
             ],
+            "country": "WI",
             "role": "All-Rounder",
             "teams": [
                 "MI"
             ],
             "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/Kieron_Pollard.jpg/500px-Kieron_Pollard.jpg",
             "m": 189,
-            "r": 3437,
+            "r": 3412,
             "w": 69,
-            "f4": 221,
-            "f6": 224,
+            "f4": 218,
+            "f6": 223,
             "c100": 0,
             "c50": 16,
             "hs": 87,
-            "avg": 28.4,
-            "sr": 147.57,
+            "avg": 28.67,
+            "sr": 147.32,
             "econ": 8.79
         },
         {
@@ -450,20 +453,20 @@
             ],
             "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/DAVID_WARNER_%2811704782453%29.jpg/500px-DAVID_WARNER_%2811704782453%29.jpg",
             "m": 184,
-            "r": 6567,
+            "r": 6565,
             "w": 0,
             "f4": 663,
             "f6": 236,
             "c100": 4,
             "c50": 62,
             "hs": 126,
-            "avg": 40.04,
-            "sr": 139.66
+            "avg": 40.52,
+            "sr": 139.77
         },
         {
             "id": "p_1001",
             "name": "AB de Villiers",
-            "country": "RSA",
+            "country": "SA",
             "role": "Wicket-Keeper",
             "teams": [
                 "DC",
@@ -471,15 +474,15 @@
             ],
             "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/AB_de_Villiers_2.jpg/500px-AB_de_Villiers_2.jpg",
             "m": 183,
-            "r": 5181,
+            "r": 5162,
             "w": 0,
-            "f4": 414,
-            "f6": 253,
+            "f4": 413,
+            "f6": 251,
             "c100": 3,
-            "c50": 41,
+            "c50": 40,
             "hs": 133,
-            "avg": 39.85,
-            "sr": 151.89
+            "avg": 39.71,
+            "sr": 151.69
         },
         {
             "id": "p_195",
@@ -499,15 +502,15 @@
             ],
             "image": "https://upload.wikimedia.org/wikipedia/commons/b/bb/Manish_Pandey_%283%29.jpg",
             "m": 180,
-            "r": 4021,
+            "r": 4012,
             "w": 0,
             "f4": 348,
-            "f6": 118,
+            "f6": 117,
             "c100": 1,
             "c50": 22,
             "hs": 114,
-            "avg": 29.35,
-            "sr": 121.96
+            "avg": 29.5,
+            "sr": 121.83
         },
         {
             "id": "p_622",
@@ -530,8 +533,8 @@
             "c100": 2,
             "c50": 31,
             "hs": 103,
-            "avg": 33.44,
-            "sr": 148.54
+            "avg": 33.68,
+            "sr": 148.59
         },
         {
             "id": "p_102",
@@ -573,15 +576,15 @@
             ],
             "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/Yusuf_Pathan.jpg/500px-Yusuf_Pathan.jpg",
             "m": 174,
-            "r": 3222,
+            "r": 3204,
             "w": 42,
-            "f4": 263,
-            "f6": 160,
+            "f4": 262,
+            "f6": 158,
             "c100": 1,
-            "c50": 14,
+            "c50": 13,
             "hs": 100,
-            "avg": 29.29,
-            "sr": 143.52,
+            "avg": 29.13,
+            "sr": 142.97,
             "econ": 7.4
         },
         {
@@ -648,15 +651,15 @@
             ],
             "image": "https://upload.wikimedia.org/wikipedia/commons/f/fc/Hardik_Pandya_in_PMO_New_Delhi.jpg",
             "m": 162,
-            "r": 2964,
+            "r": 2955,
             "w": 82,
             "f4": 228,
-            "f6": 156,
+            "f6": 155,
             "c100": 0,
             "c50": 10,
             "hs": 91,
-            "avg": 27.7,
-            "sr": 146.37,
+            "avg": 27.88,
+            "sr": 146.29,
             "econ": 9.36
         },
         {
@@ -699,15 +702,15 @@
             ],
             "image": "https://upload.wikimedia.org/wikipedia/commons/6/69/KL_Rahul_at_Femina_Miss_India_2018_Grand_Finale_%28cropped%29.jpg",
             "m": 160,
-            "r": 5828,
+            "r": 5815,
             "w": 0,
-            "f4": 509,
+            "f4": 508,
             "f6": 239,
             "c100": 6,
             "c50": 45,
             "hs": 152,
-            "avg": 45.53,
-            "sr": 139.16
+            "avg": 46.15,
+            "sr": 139.15
         },
         {
             "id": "p_1036",
@@ -715,6 +718,7 @@
             "alt": [
                 "DJ Bravo"
             ],
+            "country": "WI",
             "role": "All-Rounder",
             "teams": [
                 "CSK",
@@ -773,7 +777,7 @@
             "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/02/Jasprit_Bumrah_in_PMO_New_Delhi.jpg/500px-Jasprit_Bumrah_in_PMO_New_Delhi.jpg",
             "m": 158,
             "r": 75,
-            "w": 190,
+            "w": 187,
             "f4": 6,
             "f6": 1,
             "c100": 0,
@@ -788,7 +792,7 @@
             "alt": [
                 "F du Plessis"
             ],
-            "country": "RSA",
+            "country": "SA",
             "role": "Batsman",
             "teams": [
                 "CSK",
@@ -834,6 +838,7 @@
         {
             "id": "p_125",
             "name": "Rashid Khan",
+            "country": "AFG",
             "role": "Bowler",
             "teams": [
                 "GT",
@@ -858,6 +863,7 @@
             "alt": [
                 "DA Miller"
             ],
+            "country": "SA",
             "role": "Batsman",
             "teams": [
                 "DC",
@@ -875,8 +881,8 @@
             "c100": 1,
             "c50": 14,
             "hs": 101,
-            "avg": 35.35,
-            "sr": 139.44
+            "avg": 35.74,
+            "sr": 139.5
         },
         {
             "id": "cs_cc1e8c68",
@@ -898,7 +904,7 @@
             "hs": 24,
             "avg": 9.9,
             "sr": 103.48,
-            "econ": 8.51
+            "econ": 8.49
         },
         {
             "id": "p_135",
@@ -915,15 +921,15 @@
             ],
             "image": "https://upload.wikimedia.org/wikipedia/commons/a/ae/Shreyas_Iyer_snapped_at_the_airport_%28Cropped%29.jpg",
             "m": 147,
-            "r": 4233,
+            "r": 4229,
             "w": 0,
-            "f4": 354,
+            "f4": 353,
             "f6": 182,
             "c100": 1,
             "c50": 32,
             "hs": 101,
-            "avg": 35.57,
-            "sr": 136.77
+            "avg": 35.84,
+            "sr": 136.73
         },
         {
             "id": "p_1013",
@@ -940,15 +946,15 @@
             ],
             "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/SHANE_WATSON_%2811705862116%29.jpg/500px-SHANE_WATSON_%2811705862116%29.jpg",
             "m": 145,
-            "r": 3880,
+            "r": 3874,
             "w": 92,
-            "f4": 377,
+            "f4": 376,
             "f6": 190,
             "c100": 4,
             "c50": 21,
             "hs": 117,
-            "avg": 30.79,
-            "sr": 137.93,
+            "avg": 30.99,
+            "sr": 137.91,
             "econ": 7.93
         },
         {
@@ -970,7 +976,7 @@
             "c50": 0,
             "hs": 9,
             "avg": 10,
-            "econ": 8.17
+            "econ": 8.16
         },
         {
             "id": "p_1002",
@@ -978,6 +984,7 @@
             "alt": [
                 "CH Gayle"
             ],
+            "country": "WI",
             "role": "Batsman",
             "teams": [
                 "KKR",
@@ -986,15 +993,15 @@
             ],
             "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Two_views_of_Chris_Gayle_%2848020785077%29.jpg/500px-Two_views_of_Chris_Gayle_%2848020785077%29.jpg",
             "m": 141,
-            "r": 4997,
+            "r": 4965,
             "w": 18,
-            "f4": 407,
-            "f6": 359,
+            "f4": 404,
+            "f6": 357,
             "c100": 6,
-            "c50": 32,
+            "c50": 31,
             "hs": 175,
-            "avg": 39.66,
-            "sr": 149.34,
+            "avg": 39.72,
+            "sr": 148.96,
             "econ": 7.9
         },
         {
@@ -1013,15 +1020,15 @@
             ],
             "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/Glen_Maxwell_2026_%28cropped%29.jpg/500px-Glen_Maxwell_2026_%28cropped%29.jpg",
             "m": 141,
-            "r": 2820,
+            "r": 2819,
             "w": 41,
             "f4": 237,
             "f6": 161,
             "c100": 0,
             "c50": 18,
             "hs": 95,
-            "avg": 23.9,
-            "sr": 155.12,
+            "avg": 23.89,
+            "sr": 155.15,
             "econ": 8.3
         },
         {
@@ -1038,15 +1045,15 @@
             ],
             "image": "https://upload.wikimedia.org/wikipedia/commons/7/77/Rishabh_Pant.jpg",
             "m": 139,
-            "r": 3879,
+            "r": 3865,
             "w": 0,
-            "f4": 350,
+            "f4": 349,
             "f6": 181,
             "c100": 2,
             "c50": 20,
             "hs": 128,
-            "avg": 33.73,
-            "sr": 146.71
+            "avg": 33.61,
+            "sr": 146.79
         },
         {
             "id": "p_1112",
@@ -1080,6 +1087,7 @@
             "alt": [
                 "AD Russell"
             ],
+            "country": "WI",
             "role": "All-Rounder",
             "teams": [
                 "DC",
@@ -1087,15 +1095,15 @@
             ],
             "image": "https://upload.wikimedia.org/wikipedia/commons/9/9f/Andre_Russell_%281%29.jpg",
             "m": 139,
-            "r": 2655,
+            "r": 2651,
             "w": 123,
-            "f4": 187,
+            "f4": 186,
             "f6": 223,
             "c100": 0,
             "c50": 12,
             "hs": 88,
-            "avg": 27.95,
-            "sr": 174.1,
+            "avg": 28.2,
+            "sr": 174.18,
             "econ": 9.51
         },
         {
@@ -1104,6 +1112,7 @@
             "alt": [
                 "JC Buttler"
             ],
+            "country": "ENG",
             "role": "Wicket-Keeper",
             "teams": [
                 "GT",
@@ -1112,15 +1121,15 @@
             ],
             "image": "https://upload.wikimedia.org/wikipedia/commons/0/01/Jos_Buttler_in_2023.jpg",
             "m": 138,
-            "r": 4647,
+            "r": 4646,
             "w": 0,
             "f4": 458,
             "f6": 211,
             "c100": 7,
             "c50": 28,
             "hs": 124,
-            "avg": 39.38,
-            "sr": 149.66
+            "avg": 39.71,
+            "sr": 149.73
         },
         {
             "id": "p_136",
@@ -1178,15 +1187,15 @@
             ],
             "image": "https://upload.wikimedia.org/wikipedia/commons/8/81/Yuvraj_Singh_appointed_as_Ulysse_Nardin_watch_brand_ambassador.jpeg",
             "m": 132,
-            "r": 2754,
+            "r": 2750,
             "w": 36,
-            "f4": 218,
+            "f4": 217,
             "f6": 149,
             "c100": 0,
             "c50": 13,
             "hs": 83,
-            "avg": 24.81,
-            "sr": 129.78,
+            "avg": 24.77,
+            "sr": 129.72,
             "econ": 7.44
         },
         {
@@ -1213,7 +1222,7 @@
             "hs": 21,
             "avg": 6.05,
             "sr": 103.6,
-            "econ": 8.66
+            "econ": 8.67
         },
         {
             "id": "p_1117",
@@ -1231,15 +1240,15 @@
             ],
             "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/61/2_38_Agarwal_mugshot.jpg/500px-2_38_Agarwal_mugshot.jpg",
             "m": 130,
-            "r": 2764,
+            "r": 2756,
             "w": 0,
-            "f4": 275,
+            "f4": 273,
             "f6": 100,
             "c100": 1,
             "c50": 13,
             "hs": 106,
-            "avg": 23.03,
-            "sr": 133.79
+            "avg": 22.97,
+            "sr": 133.53
         },
         {
             "id": "cs_fb2d1dda",
@@ -1279,15 +1288,15 @@
                 "SRH"
             ],
             "m": 125,
-            "r": 1497,
+            "r": 1496,
             "w": 10,
             "f4": 98,
             "f6": 62,
             "c100": 0,
             "c50": 8,
             "hs": 64,
-            "avg": 17.61,
-            "sr": 127.62,
+            "avg": 17.6,
+            "sr": 127.65,
             "econ": 8.64
         },
         {
@@ -1345,6 +1354,7 @@
             "alt": [
                 "TA Boult"
             ],
+            "country": "NZ",
             "role": "Bowler",
             "teams": [
                 "DC",
@@ -1363,7 +1373,7 @@
             "c50": 0,
             "hs": 17,
             "avg": 9.3,
-            "econ": 8.51
+            "econ": 8.49
         },
         {
             "id": "p_115",
@@ -1371,6 +1381,7 @@
             "alt": [
                 "MP Stoinis"
             ],
+            "country": "AUS",
             "role": "All-Rounder",
             "teams": [
                 "DC",
@@ -1423,6 +1434,7 @@
             "alt": [
                 "SL Malinga"
             ],
+            "country": "SL",
             "role": "Bowler",
             "teams": [
                 "MI"
@@ -1494,6 +1506,7 @@
             "alt": [
                 "Q de Kock"
             ],
+            "country": "SA",
             "role": "Wicket-Keeper",
             "teams": [
                 "DC",
@@ -1505,15 +1518,15 @@
             ],
             "image": "https://upload.wikimedia.org/wikipedia/commons/6/67/QUINTON_DE_KOCK_%2815681398316%29.jpg",
             "m": 118,
-            "r": 3444,
+            "r": 3441,
             "w": 0,
             "f4": 334,
             "f6": 143,
             "c100": 3,
             "c50": 24,
             "hs": 140,
-            "avg": 31.03,
-            "sr": 134.9
+            "avg": 31.28,
+            "sr": 134.94
         },
         {
             "id": "p_191",
@@ -1676,6 +1689,7 @@
             "alt": [
                 "BB McCullum"
             ],
+            "country": "NZ",
             "role": "Wicket-Keeper",
             "teams": [
                 "CSK",
@@ -1684,15 +1698,15 @@
             ],
             "image": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Brendon_McCullum_ONZM_%28cropped%29.jpg",
             "m": 109,
-            "r": 2882,
+            "r": 2880,
             "w": 0,
             "f4": 293,
             "f6": 130,
             "c100": 2,
             "c50": 13,
             "hs": 158,
-            "avg": 27.71,
-            "sr": 131.6
+            "avg": 27.69,
+            "sr": 131.75
         },
         {
             "id": "p_1093",
@@ -1750,6 +1764,7 @@
             "alt": [
                 "N Pooran"
             ],
+            "country": "WI",
             "role": "Wicket-Keeper",
             "teams": [
                 "LSG",
@@ -1764,8 +1779,8 @@
             "c100": 0,
             "c50": 15,
             "hs": 87,
-            "avg": 30.45,
-            "sr": 163.77
+            "avg": 31.59,
+            "sr": 164.09
         },
         {
             "id": "cs_41eb4a4f",
@@ -1786,7 +1801,7 @@
             "hs": 26,
             "avg": 11.07,
             "sr": 113.14,
-            "econ": 8.42
+            "econ": 8.39
         },
         {
             "id": "cs_30a45b23",
@@ -1797,15 +1812,15 @@
                 "RR"
             ],
             "m": 103,
-            "r": 2495,
+            "r": 2485,
             "w": 0,
-            "f4": 226,
+            "f4": 225,
             "f6": 60,
             "c100": 1,
             "c50": 11,
             "hs": 101,
-            "avg": 34.65,
-            "sr": 128.28
+            "avg": 34.51,
+            "sr": 128.09
         },
         {
             "id": "p_1073",
@@ -1822,15 +1837,15 @@
             ],
             "image": "https://upload.wikimedia.org/wikipedia/commons/7/7f/Irfan_Pathan72.jpg",
             "m": 103,
-            "r": 1150,
+            "r": 1139,
             "w": 80,
-            "f4": 88,
-            "f6": 38,
+            "f4": 87,
+            "f6": 37,
             "c100": 0,
             "c50": 1,
             "hs": 60,
-            "avg": 21.7,
-            "sr": 121.05,
+            "avg": 21.49,
+            "sr": 120.4,
             "econ": 7.78
         },
         {
@@ -1864,6 +1879,7 @@
             "alt": [
                 "K Rabada"
             ],
+            "country": "SA",
             "role": "Bowler",
             "teams": [
                 "DC",
@@ -1873,7 +1889,7 @@
             "image": "https://upload.wikimedia.org/wikipedia/commons/0/08/Rabada.jpg",
             "m": 101,
             "r": 262,
-            "w": 151,
+            "w": 148,
             "f4": 21,
             "f6": 11,
             "c100": 0,
@@ -1881,7 +1897,7 @@
             "hs": 44,
             "avg": 13.1,
             "sr": 109.62,
-            "econ": 8.79
+            "econ": 8.8
         },
         {
             "id": "p_344",
@@ -1935,7 +1951,7 @@
             "alt": [
                 "JH Kallis"
             ],
-            "country": "RSA",
+            "country": "SA",
             "role": "All-Rounder",
             "teams": [
                 "KKR",
@@ -1990,15 +2006,15 @@
                 "RR"
             ],
             "m": 97,
-            "r": 1879,
+            "r": 1875,
             "w": 9,
-            "f4": 136,
+            "f4": 135,
             "f6": 108,
             "c100": 0,
             "c50": 9,
             "hs": 95,
-            "avg": 25.39,
-            "sr": 144.32,
+            "avg": 25.68,
+            "sr": 144.23,
             "econ": 9.69
         },
         {
@@ -2103,7 +2119,7 @@
             "alt": [
                 "DW Steyn"
             ],
-            "country": "RSA",
+            "country": "SA",
             "role": "Bowler",
             "teams": [
                 "RCB",
@@ -2120,7 +2136,7 @@
             "hs": 19,
             "avg": 7.59,
             "sr": 104.38,
-            "econ": 6.94
+            "econ": 6.92
         },
         {
             "id": "p_133",
@@ -2128,6 +2144,7 @@
             "alt": [
                 "SO Hetmyer"
             ],
+            "country": "WI",
             "role": "Batsman",
             "teams": [
                 "DC",
@@ -2136,15 +2153,15 @@
             ],
             "image": "https://upload.wikimedia.org/wikipedia/commons/8/8a/Shimron_Hetmyer.jpg",
             "m": 94,
-            "r": 1566,
+            "r": 1560,
             "w": 0,
-            "f4": 99,
+            "f4": 98,
             "f6": 96,
             "c100": 0,
             "c50": 5,
             "hs": 75,
-            "avg": 27.47,
-            "sr": 149.29
+            "avg": 27.37,
+            "sr": 149.28
         },
         {
             "id": "p_1074",
@@ -2254,15 +2271,15 @@
             ],
             "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/AARON_FINCH_%286299558883%29.jpg/500px-AARON_FINCH_%286299558883%29.jpg",
             "m": 92,
-            "r": 2092,
+            "r": 2091,
             "w": 1,
             "f4": 214,
             "f6": 78,
             "c100": 0,
             "c50": 15,
             "hs": 88,
-            "avg": 24.9,
-            "sr": 127.95
+            "avg": 24.89,
+            "sr": 128.2
         },
         {
             "id": "p_1141",
@@ -2342,6 +2359,7 @@
             "alt": [
                 "DR Smith"
             ],
+            "country": "WI",
             "role": "Batsman",
             "teams": [
                 "CSK",
@@ -2395,15 +2413,15 @@
                 "RCB"
             ],
             "m": 90,
-            "r": 975,
+            "r": 974,
             "w": 85,
             "f4": 61,
             "f6": 55,
             "c100": 0,
             "c50": 3,
             "hs": 73,
-            "avg": 24.38,
-            "sr": 141.92,
+            "avg": 24.35,
+            "sr": 141.98,
             "econ": 8.21
         },
         {
@@ -2551,7 +2569,7 @@
         {
             "id": "p_1030",
             "name": "JP Duminy",
-            "country": "RSA",
+            "country": "SA",
             "role": "All-Rounder",
             "teams": [
                 "DC",
@@ -2586,15 +2604,15 @@
             ],
             "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/Eoin_Morgan_2.jpg/500px-Eoin_Morgan_2.jpg",
             "m": 83,
-            "r": 1406,
+            "r": 1405,
             "w": 0,
             "f4": 112,
             "f6": 64,
             "c100": 0,
             "c50": 5,
             "hs": 68,
-            "avg": 22.68,
-            "sr": 122.47
+            "avg": 22.66,
+            "sr": 122.6
         },
         {
             "id": "p_168",
@@ -2639,7 +2657,7 @@
             "c100": 2,
             "c50": 18,
             "hs": 124,
-            "avg": 33.24,
+            "avg": 33.68,
             "sr": 152.8
         },
         {
@@ -2690,7 +2708,7 @@
             "alt": [
                 "CH Morris"
             ],
-            "country": "RSA",
+            "country": "SA",
             "role": "All-Rounder",
             "teams": [
                 "CSK",
@@ -2700,7 +2718,7 @@
             ],
             "m": 81,
             "r": 618,
-            "w": 96,
+            "w": 95,
             "f4": 41,
             "f6": 35,
             "c100": 0,
@@ -2708,7 +2726,7 @@
             "hs": 82,
             "avg": 22.07,
             "sr": 155.28,
-            "econ": 8.03
+            "econ": 8.01
         },
         {
             "id": "p_1026",
@@ -2742,15 +2760,15 @@
                 "PBKS"
             ],
             "m": 80,
-            "r": 1808,
+            "r": 1802,
             "w": 0,
             "f4": 200,
-            "f6": 40,
+            "f6": 39,
             "c100": 1,
             "c50": 10,
             "hs": 110,
-            "avg": 28.25,
-            "sr": 123.5
+            "avg": 28.6,
+            "sr": 123.26
         },
         {
             "id": "p_123",
@@ -2758,6 +2776,7 @@
             "alt": [
                 "PJ Cummins"
             ],
+            "country": "AUS",
             "role": "Bowler",
             "teams": [
                 "DC",
@@ -2817,15 +2836,15 @@
             ],
             "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Kane_Williamson_in_2019.jpg/330px-Kane_Williamson_in_2019.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
             "m": 79,
-            "r": 2132,
+            "r": 2128,
             "w": 0,
-            "f4": 186,
+            "f4": 185,
             "f6": 64,
             "c100": 0,
             "c50": 18,
             "hs": 89,
-            "avg": 35.53,
-            "sr": 125.63
+            "avg": 35.47,
+            "sr": 125.62
         },
         {
             "id": "p_275",
@@ -2935,13 +2954,13 @@
             ],
             "m": 78,
             "r": 15,
-            "w": 91,
+            "w": 90,
             "f4": 1,
             "f6": 0,
             "c100": 0,
             "c50": 0,
             "hs": 6,
-            "econ": 9
+            "econ": 8.99
         },
         {
             "id": "cs_3d7e087f",
@@ -3059,15 +3078,15 @@
                 "KKR"
             ],
             "m": 72,
-            "r": 1398,
+            "r": 1394,
             "w": 0,
-            "f4": 115,
+            "f4": 114,
             "f6": 67,
             "c100": 0,
             "c50": 6,
-            "hs": 87,
-            "avg": 34.1,
-            "sr": 146.23
+            "hs": 83,
+            "avg": 34,
+            "sr": 145.97
         },
         {
             "id": "v2018_118",
@@ -3105,15 +3124,15 @@
             ],
             "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Shaun_Marsh.jpg/500px-Shaun_Marsh.jpg",
             "m": 71,
-            "r": 2489,
+            "r": 2477,
             "w": 0,
-            "f4": 269,
+            "f4": 266,
             "f6": 78,
             "c100": 1,
             "c50": 20,
             "hs": 115,
-            "avg": 39.51,
-            "sr": 133.03
+            "avg": 39.95,
+            "sr": 132.74
         },
         {
             "id": "p_1063",
@@ -3121,6 +3140,7 @@
             "alt": [
                 "KC Sangakkara"
             ],
+            "country": "SL",
             "role": "Wicket-Keeper",
             "teams": [
                 "PBKS",
@@ -3167,19 +3187,20 @@
                 "SRH"
             ],
             "m": 71,
-            "r": 859,
+            "r": 857,
             "w": 2,
             "f4": 55,
             "f6": 55,
             "c100": 0,
             "c50": 0,
             "hs": 45,
-            "avg": 19.09,
-            "sr": 148.62
+            "avg": 19.48,
+            "sr": 148.78
         },
         {
             "id": "p_1012",
             "name": "Shakib Al Hasan",
+            "country": "BAN",
             "role": "All-Rounder",
             "teams": [
                 "KKR",
@@ -3187,15 +3208,15 @@
             ],
             "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/Shakib_Al_Hasan_%284%29_%28cropped%29.jpg/500px-Shakib_Al_Hasan_%284%29_%28cropped%29.jpg",
             "m": 71,
-            "r": 795,
+            "r": 793,
             "w": 63,
             "f4": 73,
             "f6": 21,
             "c100": 0,
             "c50": 2,
             "hs": 66,
-            "avg": 19.39,
-            "sr": 124.41,
+            "avg": 19.83,
+            "sr": 124.49,
             "econ": 7.44
         },
         {
@@ -3224,6 +3245,7 @@
             "alt": [
                 "AK Markram"
             ],
+            "country": "SA",
             "role": "Batsman",
             "teams": [
                 "LSG",
@@ -3239,8 +3261,8 @@
             "c100": 0,
             "c50": 10,
             "hs": 68,
-            "avg": 29.84,
-            "sr": 135.41,
+            "avg": 30.38,
+            "sr": 135.52,
             "econ": 9.61
         },
         {
@@ -3314,6 +3336,7 @@
             "alt": [
                 "JC Archer"
             ],
+            "country": "ENG",
             "role": "Bowler",
             "teams": [
                 "MI",
@@ -3398,6 +3421,7 @@
             "alt": [
                 "TH David"
             ],
+            "country": "AUS",
             "role": "Batsman",
             "teams": [
                 "MI",
@@ -3420,6 +3444,7 @@
             "alt": [
                 "M Muralitharan"
             ],
+            "country": "SL",
             "role": "Bowler",
             "teams": [
                 "CSK",
@@ -3428,13 +3453,13 @@
             "image": "https://upload.wikimedia.org/wikipedia/commons/c/c6/Photograph_of_Muttiah_Muralitharan.jpg",
             "m": 66,
             "r": 20,
-            "w": 64,
+            "w": 63,
             "f4": 1,
             "f6": 0,
             "c100": 0,
             "c50": 0,
             "hs": 6,
-            "econ": 6.7
+            "econ": 6.68
         },
         {
             "id": "cs_fe763256",
@@ -3462,6 +3487,7 @@
             "alt": [
                 "H Klaasen"
             ],
+            "country": "SA",
             "role": "Wicket-Keeper",
             "teams": [
                 "RCB",
@@ -3511,6 +3537,7 @@
             "alt": [
                 "SM Curran"
             ],
+            "country": "ENG",
             "role": "All-Rounder",
             "teams": [
                 "CSK",
@@ -3662,19 +3689,20 @@
             "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/JAMES_FAULKNER_%2811704434875%29_%28cropped%29.jpg/500px-JAMES_FAULKNER_%2811704434875%29_%28cropped%29.jpg",
             "m": 60,
             "r": 527,
-            "w": 61,
+            "w": 59,
             "f4": 36,
             "f6": 23,
             "c100": 0,
             "c50": 0,
             "hs": 46,
-            "avg": 20.27,
-            "sr": 135.13,
-            "econ": 8.72
+            "avg": 21.08,
+            "sr": 135.48,
+            "econ": 8.69
         },
         {
             "id": "p_371",
             "name": "Mustafizur Rahman",
+            "country": "BAN",
             "role": "Bowler",
             "teams": [
                 "CSK",
@@ -3745,7 +3773,7 @@
         {
             "id": "p_1004",
             "name": "Imran Tahir",
-            "country": "RSA",
+            "country": "SA",
             "role": "Bowler",
             "teams": [
                 "CSK",
@@ -3816,6 +3844,7 @@
             "alt": [
                 "MA Starc"
             ],
+            "country": "AUS",
             "role": "Bowler",
             "teams": [
                 "DC",
@@ -3833,7 +3862,7 @@
             "hs": 29,
             "avg": 9.25,
             "sr": 91.74,
-            "econ": 8.83
+            "econ": 8.82
         },
         {
             "id": "cs_d5130a30",
@@ -3901,6 +3930,7 @@
             "alt": [
                 "JO Holder"
             ],
+            "country": "WI",
             "role": "All-Rounder",
             "teams": [
                 "CSK",
@@ -4120,7 +4150,7 @@
             "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/MITCHELL_JOHNSON_%2811705174114%29_%28cropped%29.jpg/500px-MITCHELL_JOHNSON_%2811705174114%29_%28cropped%29.jpg",
             "m": 54,
             "r": 167,
-            "w": 62,
+            "w": 61,
             "f4": 10,
             "f6": 7,
             "c100": 0,
@@ -4128,7 +4158,7 @@
             "hs": 16,
             "avg": 12.85,
             "sr": 101.83,
-            "econ": 8.3
+            "econ": 8.29
         },
         {
             "id": "p_1127",
@@ -4136,6 +4166,7 @@
             "alt": [
                 "TG Southee"
             ],
+            "country": "NZ",
             "role": "Bowler",
             "teams": [
                 "CSK",
@@ -4163,6 +4194,7 @@
             "alt": [
                 "TM Head"
             ],
+            "country": "AUS",
             "role": "Batsman",
             "teams": [
                 "RCB",
@@ -4262,6 +4294,7 @@
             "alt": [
                 "LH Ferguson"
             ],
+            "country": "NZ",
             "role": "Bowler",
             "teams": [
                 "GT",
@@ -4272,13 +4305,13 @@
             "image": "https://upload.wikimedia.org/wikipedia/commons/1/1d/Lockie_Ferguson.jpg",
             "m": 52,
             "r": 72,
-            "w": 54,
+            "w": 52,
             "f4": 7,
             "f6": 2,
             "c100": 0,
             "c50": 0,
             "hs": 24,
-            "econ": 9.19
+            "econ": 9.21
         },
         {
             "id": "p_1138",
@@ -4313,6 +4346,7 @@
             "alt": [
                 "JR Hazlewood"
             ],
+            "country": "AUS",
             "role": "Bowler",
             "teams": [
                 "CSK",
@@ -4335,6 +4369,7 @@
             "alt": [
                 "TM Dilshan"
             ],
+            "country": "SL",
             "role": "Batsman",
             "teams": [
                 "DC",
@@ -4359,6 +4394,7 @@
             "alt": [
                 "LS Livingstone"
             ],
+            "country": "ENG",
             "role": "All-Rounder",
             "teams": [
                 "PBKS",
@@ -4401,6 +4437,7 @@
         {
             "id": "p_122",
             "name": "Noor Ahmad",
+            "country": "AFG",
             "role": "Bowler",
             "teams": [
                 "CSK",
@@ -4544,6 +4581,7 @@
             "alt": [
                 "A Nortje"
             ],
+            "country": "SA",
             "role": "Bowler",
             "teams": [
                 "DC",
@@ -4567,21 +4605,22 @@
             "alt": [
                 "T Stubbs"
             ],
+            "country": "SA",
             "role": "Batsman",
             "teams": [
                 "DC",
                 "MI"
             ],
             "m": 47,
-            "r": 986,
+            "r": 980,
             "w": 4,
             "f4": 69,
-            "f6": 47,
+            "f6": 46,
             "c100": 0,
             "c50": 5,
             "hs": 71,
-            "avg": 39.44,
-            "sr": 151.93
+            "avg": 39.2,
+            "sr": 151.23
         },
         {
             "id": "p_1088",
@@ -4597,15 +4636,15 @@
             ],
             "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/Cameron_White.jpg/500px-Cameron_White.jpg",
             "m": 47,
-            "r": 971,
+            "r": 954,
             "w": 1,
             "f4": 76,
-            "f6": 38,
+            "f6": 36,
             "c100": 0,
             "c50": 6,
             "hs": 78,
-            "avg": 26.97,
-            "sr": 127.76
+            "avg": 26.5,
+            "sr": 126.36
         },
         {
             "id": "p_1149",
@@ -4875,17 +4914,12 @@
             "sr": 140.63
         },
         {
-            "id": "p_196",
-            "name": "Nitish Kumar Reddy",
-            "alt": [
-                "Nithish Kumar Reddy"
-            ],
-            "country": "IND",
+            "id": "cs_aad0c365",
+            "name": "Nithish Kumar Reddy",
             "role": "All-Rounder",
             "teams": [
                 "SRH"
             ],
-            "image": "https://upload.wikimedia.org/wikipedia/commons/1/1e/Nitish_Kumar_Reddy_BGT_2024_%28cropped%29_2.jpg",
             "m": 42,
             "r": 787,
             "w": 13,
@@ -5014,6 +5048,7 @@
             "alt": [
                 "PD Salt"
             ],
+            "country": "ENG",
             "role": "Wicket-Keeper",
             "teams": [
                 "DC",
@@ -5157,6 +5192,7 @@
             "alt": [
                 "R Powell"
             ],
+            "country": "WI",
             "role": "Batsman",
             "teams": [
                 "DC",
@@ -5316,6 +5352,7 @@
             "alt": [
                 "M Theekshana"
             ],
+            "country": "SL",
             "role": "Bowler",
             "teams": [
                 "CSK",
@@ -5361,15 +5398,15 @@
                 "SRH"
             ],
             "m": 37,
-            "r": 424,
+            "r": 422,
             "w": 31,
             "f4": 23,
             "f6": 26,
             "c100": 0,
             "c50": 0,
             "hs": 40,
-            "avg": 19.27,
-            "sr": 137.22,
+            "avg": 19.18,
+            "sr": 137.46,
             "econ": 8.73
         },
         {
@@ -5446,7 +5483,7 @@
             "alt": [
                 "HH Gibbs"
             ],
-            "country": "RSA",
+            "country": "SA",
             "role": "Batsman",
             "teams": [
                 "MI"
@@ -5536,7 +5573,7 @@
                 "AP Tare"
             ],
             "country": "IND",
-            "role": "Wicketkeeper",
+            "role": "Wicket-Keeper",
             "teams": [
                 "DC",
                 "MI",
@@ -5579,7 +5616,7 @@
             "alt": [
                 "J Botha"
             ],
-            "country": "RSA",
+            "country": "SA",
             "role": "All-Rounder",
             "teams": [
                 "DC",
@@ -5626,6 +5663,7 @@
             "alt": [
                 "DL Vettori"
             ],
+            "country": "NZ",
             "role": "Bowler",
             "teams": [
                 "DC",
@@ -5668,7 +5706,7 @@
             "c50": 0,
             "hs": 30,
             "avg": 8.1,
-            "econ": 9.62
+            "econ": 9.61
         },
         {
             "id": "p_909",
@@ -5685,13 +5723,13 @@
             ],
             "m": 34,
             "r": 33,
-            "w": 24,
+            "w": 23,
             "f4": 3,
             "f6": 0,
             "c100": 0,
             "c50": 0,
             "hs": 12,
-            "econ": 8.95
+            "econ": 8.97
         },
         {
             "id": "p_329",
@@ -5720,6 +5758,7 @@
             "alt": [
                 "R Shepherd"
             ],
+            "country": "WI",
             "role": "All-Rounder",
             "teams": [
                 "LSG",
@@ -5766,7 +5805,7 @@
             "alt": [
                 "WD Parnell"
             ],
-            "country": "RSA",
+            "country": "SA",
             "role": "Bowler",
             "teams": [
                 "DC",
@@ -5851,6 +5890,7 @@
             "alt": [
                 "M Pathirana"
             ],
+            "country": "SL",
             "role": "Bowler",
             "teams": [
                 "CSK",
@@ -5886,8 +5926,8 @@
             "c100": 0,
             "c50": 8,
             "hs": 93,
-            "avg": 35.71,
-            "sr": 137.34
+            "avg": 36.9,
+            "sr": 137.52
         },
         {
             "id": "p_216",
@@ -5910,12 +5950,8 @@
             "sr": 168.86
         },
         {
-            "id": "v2018_384",
-            "name": "Dwaraka Ravi Teja",
-            "alt": [
-                "DB Ravi Teja"
-            ],
-            "country": "IND",
+            "id": "cs_b720a5d6",
+            "name": "DB Ravi Teja",
             "role": "Batsman",
             "teams": [
                 "SRH"
@@ -5975,6 +6011,7 @@
             "alt": [
                 "SE Rutherford"
             ],
+            "country": "WI",
             "role": "Batsman",
             "teams": [
                 "DC",
@@ -5999,7 +6036,7 @@
             "alt": [
                 "MV Boucher"
             ],
-            "country": "RSA",
+            "country": "SA",
             "role": "Wicket-Keeper",
             "teams": [
                 "KKR",
@@ -6103,6 +6140,7 @@
             "alt": [
                 "ST Jayasuriya"
             ],
+            "country": "SL",
             "role": "All-Rounder",
             "teams": [
                 "MI"
@@ -6126,6 +6164,7 @@
             "alt": [
                 "CJ Anderson"
             ],
+            "country": "NZ",
             "role": "All-Rounder",
             "teams": [
                 "DC",
@@ -6247,6 +6286,7 @@
             "alt": [
                 "LMP Simmons"
             ],
+            "country": "WI",
             "role": "Batsman",
             "teams": [
                 "MI"
@@ -6269,7 +6309,7 @@
             "alt": [
                 "GC Smith"
             ],
-            "country": "RSA",
+            "country": "SA",
             "role": "Batsman",
             "teams": [
                 "RR"
@@ -6292,6 +6332,7 @@
             "alt": [
                 "JD Ryder"
             ],
+            "country": "NZ",
             "role": "All-Rounder",
             "teams": [
                 "RCB"
@@ -6331,16 +6372,12 @@
             "sr": 112.64
         },
         {
-            "id": "p_1109",
-            "name": "Ryan ten Doeschate",
-            "alt": [
-                "RN ten Doeschate"
-            ],
+            "id": "cs_4ec07775",
+            "name": "RN ten Doeschate",
             "role": "Batsman",
             "teams": [
                 "KKR"
             ],
-            "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Ryan_ten_doeschate.jpg/500px-Ryan_ten_doeschate.jpg",
             "m": 29,
             "r": 326,
             "w": 2,
@@ -6421,6 +6458,7 @@
             "alt": [
                 "WG Jacks"
             ],
+            "country": "ENG",
             "role": "All-Rounder",
             "teams": [
                 "MI",
@@ -6482,6 +6520,7 @@
             "alt": [
                 "E Lewis"
             ],
+            "country": "WI",
             "role": "Batsman",
             "teams": [
                 "LSG",
@@ -6505,6 +6544,7 @@
             "alt": [
                 "D Brevis"
             ],
+            "country": "SA",
             "role": "Batsman",
             "teams": [
                 "CSK",
@@ -6650,6 +6690,7 @@
             "alt": [
                 "RD Rickelton"
             ],
+            "country": "SA",
             "role": "Wicket-Keeper",
             "teams": [
                 "MI"
@@ -6748,17 +6789,13 @@
             "sr": 144.71
         },
         {
-            "id": "p_1116",
-            "name": "Colin de Grandhomme",
-            "alt": [
-                "C de Grandhomme"
-            ],
-            "role": "All-Rounder",
+            "id": "cs_94d7f855",
+            "name": "C de Grandhomme",
+            "role": "Batsman",
             "teams": [
                 "KKR",
                 "RCB"
             ],
-            "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/2018.02.03.20.52.20-AUSvNZL_T20_NZL_innings%2C_SCG_%2838618201470%29_%28de_Grandhomme_cropped%29.jpg/500px-2018.02.03.20.52.20-AUSvNZL_T20_NZL_innings%2C_SCG_%2838618201470%29_%28de_Grandhomme_cropped%29.jpg",
             "m": 25,
             "r": 303,
             "w": 6,
@@ -6799,6 +6836,7 @@
             "alt": [
                 "KK Cooper"
             ],
+            "country": "WI",
             "role": "Bowler",
             "teams": [
                 "RR"
@@ -7007,6 +7045,7 @@
         {
             "id": "p_1076",
             "name": "Mohammad Nabi",
+            "country": "AFG",
             "role": "Bowler",
             "teams": [
                 "MI",
@@ -7014,15 +7053,15 @@
             ],
             "image": "https://upload.wikimedia.org/wikipedia/commons/4/49/Mohammad_Nabi-Australia.jpg",
             "m": 24,
-            "r": 221,
+            "r": 215,
             "w": 15,
             "f4": 18,
-            "f6": 12,
+            "f6": 11,
             "c100": 0,
             "c50": 0,
-            "hs": 37,
-            "avg": 13,
-            "sr": 145.39,
+            "hs": 31,
+            "avg": 13.44,
+            "sr": 143.33,
             "econ": 7.44
         },
         {
@@ -7262,7 +7301,7 @@
             "alt": [
                 "RR Rossouw"
             ],
-            "country": "RSA",
+            "country": "SA",
             "role": "Batsman",
             "teams": [
                 "DC",
@@ -7305,6 +7344,7 @@
             "alt": [
                 "DJG Sammy"
             ],
+            "country": "WI",
             "role": "All-Rounder",
             "teams": [
                 "RCB",
@@ -7454,6 +7494,7 @@
             "alt": [
                 "E Malinga"
             ],
+            "country": "SL",
             "role": "Bowler",
             "teams": [
                 "SRH"
@@ -7805,6 +7846,7 @@
         {
             "id": "p_148",
             "name": "Azmatullah Omarzai",
+            "country": "AFG",
             "role": "All-Rounder",
             "teams": [
                 "GT",
@@ -7945,7 +7987,7 @@
             "c100": 0,
             "c50": 0,
             "hs": 4,
-            "econ": 9.17
+            "econ": 9.14
         },
         {
             "id": "p_265",
@@ -7992,6 +8034,7 @@
             "alt": [
                 "R Ravindra"
             ],
+            "country": "NZ",
             "role": "All-Rounder",
             "teams": [
                 "CSK"
@@ -8033,6 +8076,7 @@
             "alt": [
                 "D Ferreira"
             ],
+            "country": "SA",
             "role": "All-Rounder",
             "teams": [
                 "DC",
@@ -8157,6 +8201,7 @@
         {
             "id": "p_1066",
             "name": "Naveen-ul-Haq",
+            "country": "AFG",
             "role": "Bowler",
             "teams": [
                 "LSG"
@@ -8177,6 +8222,7 @@
             "alt": [
                 "N Burger"
             ],
+            "country": "SA",
             "role": "Bowler",
             "teams": [
                 "RR"
@@ -8219,6 +8265,7 @@
             "alt": [
                 "JP Inglis"
             ],
+            "country": "AUS",
             "role": "Wicket-Keeper",
             "teams": [
                 "LSG",
@@ -8256,10 +8303,10 @@
             "sr": 122.76
         },
         {
-            "id": "cs_7daedf2f",
+            "id": "v2018_252",
             "name": "KB Arun Karthik",
             "country": "IND",
-            "role": "Wicketkeeper",
+            "role": "Wicket-Keeper",
             "teams": [
                 "CSK",
                 "RCB"
@@ -8297,6 +8344,7 @@
             "alt": [
                 "NT Ellis"
             ],
+            "country": "AUS",
             "role": "Bowler",
             "teams": [
                 "CSK",
@@ -8632,6 +8680,7 @@
             "alt": [
                 "DJ Mitchell"
             ],
+            "country": "NZ",
             "role": "All-Rounder",
             "teams": [
                 "CSK",
@@ -8724,6 +8773,7 @@
             "alt": [
                 "KA Jamieson"
             ],
+            "country": "NZ",
             "role": "Bowler",
             "teams": [
                 "DC",
@@ -8843,6 +8893,7 @@
             "alt": [
                 "GD Phillips"
             ],
+            "country": "NZ",
             "role": "Batsman",
             "teams": [
                 "GT",
@@ -8933,6 +8984,7 @@
             "alt": [
                 "G Coetzee"
             ],
+            "country": "SA",
             "role": "Bowler",
             "teams": [
                 "GT",
@@ -9120,15 +9172,15 @@
             ],
             "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Martin_Guptill_MNZM_%28cropped%29.jpg/330px-Martin_Guptill_MNZM_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
             "m": 13,
-            "r": 271,
+            "r": 270,
             "w": 0,
             "f4": 24,
             "f6": 15,
             "c100": 0,
             "c50": 1,
             "hs": 50,
-            "avg": 22.58,
-            "sr": 137.56
+            "avg": 22.5,
+            "sr": 137.76
         },
         {
             "id": "v2018_34",
@@ -9158,7 +9210,7 @@
             "id": "v2018_179",
             "name": "CM Gautam",
             "country": "IND",
-            "role": "Wicketkeeper",
+            "role": "Wicket-Keeper",
             "teams": [
                 "DC",
                 "MI"
@@ -9178,7 +9230,7 @@
             "id": "v2018_181",
             "name": "N Jagadeesan",
             "country": "IND",
-            "role": "Wicketkeeper",
+            "role": "Wicket-Keeper",
             "teams": [
                 "CSK",
                 "KKR"
@@ -9200,6 +9252,7 @@
             "alt": [
                 "J Overton"
             ],
+            "country": "ENG",
             "role": "All-Rounder",
             "teams": [
                 "CSK"
@@ -9377,6 +9430,7 @@
             "alt": [
                 "XC Bartlett"
             ],
+            "country": "AUS",
             "role": "Bowler",
             "teams": [
                 "PBKS"
@@ -9602,13 +9656,13 @@
             ],
             "m": 12,
             "r": 51,
-            "w": 16,
+            "w": 14,
             "f4": 3,
             "f6": 2,
             "c100": 0,
             "c50": 0,
             "hs": 23,
-            "econ": 6.92
+            "econ": 6.82
         },
         {
             "id": "cs_0604ef16",
@@ -9695,6 +9749,7 @@
             "alt": [
                 "SH Johnson"
             ],
+            "country": "AUS",
             "role": "Bowler",
             "teams": [
                 "CSK",
@@ -9790,11 +9845,12 @@
             "econ": 9.63
         },
         {
-            "id": "cs_bf74b130",
+            "id": "p_285",
             "name": "Finn Allen",
             "alt": [
                 "FH Allen"
             ],
+            "country": "NZ",
             "role": "Wicket-Keeper",
             "teams": [
                 "KKR"
@@ -9987,6 +10043,7 @@
             "alt": [
                 "AF Milne"
             ],
+            "country": "NZ",
             "role": "Bowler",
             "teams": [
                 "CSK",
@@ -10082,6 +10139,7 @@
         {
             "id": "p_169",
             "name": "AM Ghazanfar",
+            "country": "AFG",
             "role": "Bowler",
             "teams": [
                 "MI"
@@ -10136,6 +10194,7 @@
             "alt": [
                 "P Nissanka"
             ],
+            "country": "SL",
             "role": "Batsman",
             "teams": [
                 "DC"
@@ -10246,12 +10305,8 @@
         },
         {
             "id": "cs_addbde6c",
-            "name": "Navdeep Saini",
-            "alt": [
-                "N Saini"
-            ],
-            "country": "IND",
-            "role": "Bowler",
+            "name": "N Saini",
+            "role": "Batsman",
             "teams": [
                 "PBKS"
             ],
@@ -10400,13 +10455,13 @@
             ],
             "m": 10,
             "r": 10,
-            "w": 11,
+            "w": 9,
             "f4": 1,
             "f6": 0,
             "c100": 0,
             "c50": 0,
             "hs": 7,
-            "econ": 8.2
+            "econ": 8.14
         },
         {
             "id": "m2025_483",
@@ -10480,7 +10535,7 @@
             "c100": 0,
             "c50": 0,
             "hs": 2,
-            "econ": 7.45
+            "econ": 7.13
         },
         {
             "id": "p_217",
@@ -10520,12 +10575,8 @@
             "econ": 8.74
         },
         {
-            "id": "m2025_372",
-            "name": "Sandeep Warrier",
-            "alt": [
-                "S Sandeep Warrier"
-            ],
-            "country": "IND",
+            "id": "cs_cdc6bdba",
+            "name": "S Sandeep Warrier",
             "role": "Bowler",
             "teams": [
                 "GT",
@@ -10640,6 +10691,7 @@
             "alt": [
                 "JG Bethell"
             ],
+            "country": "ENG",
             "role": "All-Rounder",
             "teams": [
                 "RCB"
@@ -10764,6 +10816,7 @@
             "alt": [
                 "C Bosch"
             ],
+            "country": "SA",
             "role": "All-Rounder",
             "teams": [
                 "MI"
@@ -10823,7 +10876,7 @@
                 "SP Jackson"
             ],
             "country": "IND",
-            "role": "Wicketkeeper",
+            "role": "Wicket-Keeper",
             "teams": [
                 "KKR"
             ],
@@ -10837,8 +10890,8 @@
             "hs": 16
         },
         {
-            "id": "cs_4885bbe6",
-            "name": "Yuvraj Singh",
+            "id": "p_269",
+            "name": "Yudhvir Singh Charak",
             "alt": [
                 "Yudhvir Singh"
             ],
@@ -10848,7 +10901,6 @@
                 "LSG",
                 "RR"
             ],
-            "image": "https://upload.wikimedia.org/wikipedia/commons/8/81/Yuvraj_Singh_appointed_as_Ulysse_Nardin_watch_brand_ambassador.jpeg",
             "m": 9,
             "r": 22,
             "w": 8,
@@ -10900,6 +10952,7 @@
             "alt": [
                 "MJ Henry"
             ],
+            "country": "NZ",
             "role": "Bowler",
             "teams": [
                 "CSK",
@@ -10948,13 +11001,13 @@
             ],
             "m": 9,
             "r": 3,
-            "w": 10,
+            "w": 9,
             "f4": 0,
             "f6": 0,
             "c100": 0,
             "c50": 0,
             "hs": 3,
-            "econ": 8.64
+            "econ": 8.4
         },
         {
             "id": "cs_acd4f5dc",
@@ -11102,7 +11155,7 @@
             "c100": 0,
             "c50": 1,
             "hs": 64,
-            "sr": 136.88
+            "sr": 137.86
         },
         {
             "id": "p_1142",
@@ -11194,16 +11247,11 @@
         },
         {
             "id": "cs_297b26da",
-            "name": "Yuvraj Singh",
-            "alt": [
-                "Yashpal Singh"
-            ],
-            "country": "IND",
-            "role": "All-Rounder",
+            "name": "Yashpal Singh",
+            "role": "Batsman",
             "teams": [
                 "KKR"
             ],
-            "image": "https://upload.wikimedia.org/wikipedia/commons/8/81/Yuvraj_Singh_appointed_as_Ulysse_Nardin_watch_brand_ambassador.jpeg",
             "m": 8,
             "r": 47,
             "w": 0,
@@ -11252,6 +11300,7 @@
             "alt": [
                 "AJ Hosein"
             ],
+            "country": "WI",
             "role": "Bowler",
             "teams": [
                 "CSK",
@@ -11289,12 +11338,8 @@
             "econ": 8.72
         },
         {
-            "id": "v2018_230",
-            "name": "Sachithra Senanayake",
-            "alt": [
-                "SMSM Senanayake"
-            ],
-            "country": "SL",
+            "id": "cs_4c4fa80b",
+            "name": "SMSM Senanayake",
             "role": "Bowler",
             "teams": [
                 "KKR"
@@ -11516,6 +11561,7 @@
             "alt": [
                 "N Thushara"
             ],
+            "country": "SL",
             "role": "Bowler",
             "teams": [
                 "MI",
@@ -12160,6 +12206,7 @@
             "alt": [
                 "TL Seifert"
             ],
+            "country": "NZ",
             "role": "Wicket-Keeper",
             "teams": [
                 "DC",
@@ -12489,6 +12536,7 @@
             "alt": [
                 "JA Duffy"
             ],
+            "country": "NZ",
             "role": "Bowler",
             "teams": [
                 "RCB"
@@ -12714,7 +12762,7 @@
                 "L Ronchi"
             ],
             "country": "NZ",
-            "role": "Wicketkeeper",
+            "role": "Wicket-Keeper",
             "teams": [
                 "MI"
             ],
@@ -12868,12 +12916,13 @@
             "hs": 8
         },
         {
-            "id": "p_285",
-            "name": "Finn Allen",
+            "id": "cs_b52ffbbd",
+            "name": "Fabian Allen",
             "alt": [
                 "FA Allen"
             ],
-            "role": "Wicket-Keeper",
+            "country": "WI",
+            "role": "All-Rounder",
             "teams": [
                 "MI",
                 "PBKS"
@@ -13058,18 +13107,13 @@
             "hs": 1
         },
         {
-            "id": "v2018_303",
-            "name": "Marchant de Lange",
-            "alt": [
-                "M de Lange"
-            ],
-            "country": "SA",
+            "id": "cs_d4eef961",
+            "name": "M de Lange",
             "role": "Bowler",
             "teams": [
                 "KKR",
                 "MI"
             ],
-            "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/1_36_Marchant_de_Lange.jpg/330px-1_36_Marchant_de_Lange.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
             "m": 5,
             "r": 1,
             "w": 5,
@@ -13210,7 +13254,7 @@
                 "SU Parakh"
             ],
             "country": "IND",
-            "role": "Batter",
+            "role": "Batsman",
             "teams": [
                 "DC"
             ],
@@ -13230,7 +13274,7 @@
                 "NS Naik"
             ],
             "country": "IND",
-            "role": "Wicketkeeper",
+            "role": "Wicket-Keeper",
             "teams": [
                 "KKR",
                 "PBKS"
@@ -13287,7 +13331,7 @@
                 "ER Dwivedi"
             ],
             "country": "IND",
-            "role": "Wicketkeeper",
+            "role": "Wicket-Keeper",
             "teams": [],
             "m": 4,
             "r": 24,
@@ -13437,6 +13481,7 @@
             "alt": [
                 "KT Maphaka"
             ],
+            "country": "SA",
             "role": "Bowler",
             "teams": [
                 "MI",
@@ -13678,7 +13723,7 @@
             "alt": [
                 "GF Linde"
             ],
-            "country": "RSA",
+            "country": "SA",
             "role": "All-Rounder",
             "teams": [
                 "LSG"
@@ -14380,6 +14425,7 @@
             "alt": [
                 "T Banton"
             ],
+            "country": "ENG",
             "role": "Wicket-Keeper",
             "teams": [
                 "KKR"
@@ -14547,6 +14593,7 @@
             "alt": [
                 "L Wood"
             ],
+            "country": "ENG",
             "role": "Bowler",
             "teams": [
                 "MI"
@@ -14568,7 +14615,7 @@
                 "P Chopra"
             ],
             "country": "IND",
-            "role": "Wicketkeeper",
+            "role": "Wicket-Keeper",
             "teams": [
                 "RR"
             ],
@@ -14603,6 +14650,7 @@
             "alt": [
                 "LG Pretorius"
             ],
+            "country": "SA",
             "role": "Batsman",
             "teams": [
                 "RR"
@@ -14689,7 +14737,7 @@
                 "PSP Handscomb"
             ],
             "country": "AUS",
-            "role": "Wicketkeeper",
+            "role": "Wicket-Keeper",
             "teams": [],
             "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Peter_Handscomb_20251017.jpg/330px-Peter_Handscomb_20251017.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
             "m": 2,
@@ -14835,7 +14883,7 @@
             "alt": [
                 "KA Maharaj"
             ],
-            "country": "RSA",
+            "country": "SA",
             "role": "Bowler",
             "teams": [
                 "RR"
@@ -14908,14 +14956,9 @@
         },
         {
             "id": "cs_4b4d1957",
-            "name": "Praveen Kumar",
-            "alt": [
-                "PM Sarvesh Kumar"
-            ],
-            "country": "IND",
+            "name": "PM Sarvesh Kumar",
             "role": "Bowler",
             "teams": [],
-            "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Praveen_Kumar.jpg/500px-Praveen_Kumar.jpg",
             "m": 2,
             "r": 1,
             "w": 1,
@@ -15215,12 +15258,8 @@
             "hs": 20
         },
         {
-            "id": "m2025_486",
-            "name": "Prayas Ray Barman",
-            "alt": [
-                "P Ray Barman"
-            ],
-            "country": "IND",
+            "id": "cs_441c72ae",
+            "name": "P Ray Barman",
             "role": "Batsman",
             "teams": [
                 "RCB"
@@ -15324,6 +15363,7 @@
             "alt": [
                 "MP Breetzke"
             ],
+            "country": "SA",
             "role": "Batsman",
             "teams": [
                 "LSG"
@@ -15488,13 +15528,9 @@
             "hs": 4
         },
         {
-            "id": "m2025_247",
-            "name": "Litton Das",
-            "alt": [
-                "Liton Das"
-            ],
-            "country": "BAN",
-            "role": "Wicket-Keeper",
+            "id": "cs_0404d43c",
+            "name": "Liton Das",
+            "role": "Batsman",
             "teams": [
                 "KKR"
             ],
@@ -15883,7 +15919,7 @@
             "alt": [
                 "D Jansen"
             ],
-            "country": "RSA",
+            "country": "SA",
             "role": "All-Rounder",
             "teams": [
                 "MI"
@@ -15898,13 +15934,9 @@
             "hs": 0
         },
         {
-            "id": "p_1174",
-            "name": "Gurnoor Singh Brar",
-            "alt": [
-                "Gurnoor Brar"
-            ],
-            "country": "IND",
-            "role": "Bowler",
+            "id": "cs_99258814",
+            "name": "Gurnoor Brar",
+            "role": "Batsman",
             "teams": [
                 "PBKS"
             ],
@@ -16020,6 +16052,7 @@
             "alt": [
                 "MJ Owen"
             ],
+            "country": "AUS",
             "role": "Batsman",
             "teams": [
                 "PBKS"
@@ -16073,6 +16106,7 @@
             "alt": [
                 "D Madushanka"
             ],
+            "country": "SL",
             "role": "Bowler",
             "teams": [
                 "SRH"
@@ -16112,6 +16146,7 @@
             "alt": [
                 "BJ Dwarshuis"
             ],
+            "country": "AUS",
             "role": "All-Rounder",
             "teams": [
                 "PBKS"
@@ -16311,7 +16346,7 @@
                 "KH Devdhar"
             ],
             "country": "IND",
-            "role": "Wicketkeeper",
+            "role": "Wicket-Keeper",
             "teams": [],
             "m": 1,
             "r": 0,

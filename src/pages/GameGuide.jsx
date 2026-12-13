@@ -39,7 +39,7 @@ const FAQS = [
   },
   {
     q: 'Can I play solo against AI Bots?',
-    a: 'Yes. Create a room, select your team, and click the "Fill bots" button at the top of the lobby. Smart AI franchise managers will immediately fill all remaining empty franchises with authentic bidding personalities.',
+    a: 'Yes. Choose Solo vs Bots on the homepage to jump straight into an instant offline auction against 9 AI franchises. If you create a private multiplayer room, you can also click "Fill bots" in the lobby to fill remaining empty teams (Fill bots is hidden in public and matchmaking rooms).',
   },
   {
     q: 'Is CrickAuction completely free to play?',

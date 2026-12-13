@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import { Clock, Flame, RotateCcw, Trophy } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Check, Clock, Download, Flame, RotateCcw, Trophy } from 'lucide-react';
 import PageBackground from '../../../../components/PageBackground.jsx';
 import { AuctionMobileBannerAd, AuctionRoomAd, DEFAULT_AUCTION_ROOM_SLOT, DEFAULT_SIDEBAR_ACTIVITY_SLOT } from '../../../../components/AdSlot.jsx';
 import useDocumentTitle from '../../../../hooks/useDocumentTitle.js';
@@ -9,6 +9,7 @@ import { useMiniGamesData } from '../../shared/hooks/useMiniGamesData.js';
 import { HOL_CATEGORIES, HOL_CATEGORY_BY_ID, getPlayerStatValue } from '../engine/statCategories.js';
 import { useHigherOrLower } from '../hooks/useHigherOrLower.js';
 import ComparisonPlayerCard from '../components/ComparisonPlayerCard.jsx';
+import { downloadMiniGameScoreCard } from '../../shared/utils/shareScoreCard.js';
 
 export default function HigherOrLowerPage() {
   useDocumentTitle();
@@ -16,14 +17,72 @@ export default function HigherOrLowerPage() {
   const { status, meta, players, error } = useMiniGamesData();
   const game = useHigherOrLower(players);
 
+  const [saved, setSaved] = useState(false);
+  const savedTimerRef = useRef(null);
+
+  useEffect(() => () => clearTimeout(savedTimerRef.current), []);
+
   useEffect(() => {
     if (typeof window === 'undefined') return;
     try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (_) {}
   }, []);
 
+  useEffect(() => {
+    if (status !== 'ready') return;
+    const onKeyDown = (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const tag = e.target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
+
+      const key = e.key.toLowerCase();
+      if (!game.revealed && !game.gameOver && game.question) {
+        if (e.key === 'ArrowUp' || key === 'h') {
+          e.preventDefault();
+          game.submitGuess('higher');
+          return;
+        }
+        if (e.key === 'ArrowDown' || key === 'l') {
+          e.preventDefault();
+          game.submitGuess('lower');
+          return;
+        }
+      }
+      if (key === 'r' || (game.gameOver && e.key === 'Enter')) {
+        e.preventDefault();
+        game.restart();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [status, game.revealed, game.gameOver, game.question, game.submitGuess, game.restart]);
+
   const statMeta = game.question ? HOL_CATEGORY_BY_ID.get(game.question.statKey) : null;
   const leftVal = game.question ? getPlayerStatValue(game.question.left, game.question.statKey) : null;
   const rightVal = game.question ? getPlayerStatValue(game.question.right, game.question.statKey) : null;
+
+  const handleDownloadCard = async () => {
+    const categoryLabel = HOL_CATEGORY_BY_ID.get(game.category)?.label || 'Mixed Mode';
+    await downloadMiniGameScoreCard(
+      {
+        gameTitle: 'Higher or Lower',
+        categoryLabel,
+        scoreLabel: 'Score',
+        scoreValue: game.streak,
+        statusLabel: game.timeLeft <= 0 ? "Time's Up" : 'Game Over',
+        matchup: game.question && statMeta ? {
+          left: game.question.left,
+          right: game.question.right,
+          statLabel: statMeta.label,
+          leftValue: leftVal !== null ? statMeta.format(leftVal) : '—',
+          rightValue: rightVal !== null ? statMeta.format(rightVal) : '—',
+        } : null,
+      },
+      `crickauction-higher-lower-streak-${game.streak}.png`
+    );
+    setSaved(true);
+    clearTimeout(savedTimerRef.current);
+    savedTimerRef.current = setTimeout(() => setSaved(false), 2000);
+  };
 
   return (
     <div className="relative min-h-screen bg-transparent text-white">
@@ -96,7 +155,7 @@ export default function HigherOrLowerPage() {
               {game.feedback && (
                 <div
                   role="status"
-                  className={`flex items-center justify-between gap-3 rounded-xl border px-3 py-2 text-xs font-semibold ${
+                  className={`flex flex-wrap items-center justify-between gap-2 sm:gap-3 rounded-xl border px-3 py-2 text-xs font-semibold ${
                     game.feedback.type === 'correct'
                       ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200'
                       : 'border-red-500/30 bg-red-500/10 text-red-200'
@@ -106,10 +165,14 @@ export default function HigherOrLowerPage() {
                   {game.gameOver && (
                     <button
                       type="button"
-                      onClick={game.restart}
-                      className="inline-flex shrink-0 cursor-pointer touch-manipulation items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 font-pixel text-[9px] uppercase tracking-wider text-black hover:bg-slate-200"
+                      onClick={handleDownloadCard}
+                      className={`inline-flex shrink-0 cursor-pointer touch-manipulation items-center gap-1.5 rounded-lg border px-3 py-1.5 font-pixel text-[9px] uppercase tracking-wider transition-colors ${
+                        saved
+                          ? 'border-emerald-400/50 bg-emerald-500/20 text-emerald-200'
+                          : 'border-white/20 bg-white/10 text-white hover:bg-white/20'
+                      }`}
                     >
-                      <RotateCcw size={12} /> Play Again
+                      {saved ? <Check size={12} /> : <Download size={12} />} {saved ? 'Saved!' : 'Download'}
                     </button>
                   )}
                 </div>

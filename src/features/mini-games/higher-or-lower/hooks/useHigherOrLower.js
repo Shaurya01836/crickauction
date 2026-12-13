@@ -16,6 +16,13 @@ export function useHigherOrLower(players) {
   );
 
   const rngRef = useRef(null);
+  const advanceTimerRef = useRef(null);
+  const clearAdvanceTimer = useCallback(() => {
+    if (advanceTimerRef.current) {
+      clearTimeout(advanceTimerRef.current);
+      advanceTimerRef.current = null;
+    }
+  }, []);
   const [question, setQuestion] = useState(null);
   const [streak, setStreak] = useState(0);
   const [recentIds, setRecentIds] = useState([]);
@@ -25,7 +32,8 @@ export function useHigherOrLower(players) {
   const [timeLeft, setTimeLeft] = useState(10);
 
   useEffect(() => {
-    if (!players.length) return;
+    clearAdvanceTimer();
+    if (!players.length) return undefined;
     rngRef.current = createSeededRng(`hol:${category}:${runNonce}:${Date.now()}:${Math.random()}`);
     const q = createNextQuestion(players, null, category, [], rngRef.current);
     setQuestion(q);
@@ -35,7 +43,8 @@ export function useHigherOrLower(players) {
     setFeedback(null);
     setGameOver(false);
     setTimeLeft(10);
-  }, [players, category, runNonce]);
+    return clearAdvanceTimer;
+  }, [players, category, runNonce, clearAdvanceTimer]);
 
   useEffect(() => {
     if (!question || revealed || gameOver) return;
@@ -72,7 +81,9 @@ export function useHigherOrLower(players) {
         setStreak(nextStreak);
         setFeedback({ type: 'correct', text: 'Correct!' });
         playCorrectSound();
-        setTimeout(() => {
+        clearAdvanceTimer();
+        advanceTimerRef.current = setTimeout(() => {
+          advanceTimerRef.current = null;
           const rng = rngRef.current || createSeededRng(Date.now());
           const nextRecent = [...recentIds.slice(-14), question.right.id];
           const nextQ = createNextQuestion(players, question.right, category, nextRecent, rng);
@@ -97,7 +108,7 @@ export function useHigherOrLower(players) {
         }));
       }
     },
-    [question, revealed, gameOver, streak, recentIds, players, category]
+    [question, revealed, gameOver, streak, recentIds, players, category, clearAdvanceTimer]
   );
 
   const restart = useCallback(() => {
