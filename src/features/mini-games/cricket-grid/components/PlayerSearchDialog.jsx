@@ -4,13 +4,26 @@ import PlayerAvatarImg from '../../shared/components/PlayerAvatarImg.jsx';
 
 export default function PlayerSearchDialog({ open, title, players, usedPlayerIds, onSelect, onClose }) {
   const [query, setQuery] = useState('');
+  const [viewportHeight, setViewportHeight] = useState(null);
   const inputRef = useRef(null);
 
   useEffect(() => {
-    if (open) {
-      setQuery('');
-      setTimeout(() => inputRef.current?.focus(), 20);
+    if (!open) {
+      setViewportHeight(null);
+      return undefined;
     }
+    setQuery('');
+    const timer = setTimeout(() => inputRef.current?.focus(), 20);
+    const vv = typeof window !== 'undefined' ? window.visualViewport : null;
+    const syncHeight = () => {
+      if (vv) setViewportHeight(Math.max(220, Math.floor(vv.height) - 24));
+    };
+    syncHeight();
+    vv?.addEventListener('resize', syncHeight);
+    return () => {
+      clearTimeout(timer);
+      vv?.removeEventListener('resize', syncHeight);
+    };
   }, [open]);
 
   const matches = useMemo(() => {
@@ -31,11 +44,12 @@ export default function PlayerSearchDialog({ open, title, players, usedPlayerIds
       role="dialog"
       aria-modal="true"
       aria-label={title || 'Select Player'}
-      className="fixed inset-0 z-[100] flex items-end justify-center bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+      className="fixed inset-0 z-[100] flex items-start justify-center bg-black/75 px-2 pt-3 backdrop-blur-sm sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md rounded-t-3xl border border-white/15 bg-[#0e1015] p-4 shadow-2xl sm:rounded-3xl sm:p-5"
+        style={viewportHeight ? { maxHeight: `${viewportHeight}px` } : undefined}
+        className="flex w-full max-w-md max-h-[calc(100dvh-1.5rem)] flex-col rounded-2xl border border-white/15 bg-[#0e1015] p-3.5 shadow-2xl sm:max-h-[85vh] sm:rounded-3xl sm:p-5"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-3 flex items-center justify-between gap-2">
@@ -62,7 +76,7 @@ export default function PlayerSearchDialog({ open, title, players, usedPlayerIds
           />
         </div>
 
-        <ul className="max-h-72 space-y-1.5 overflow-y-auto pr-1">
+        <ul className="min-h-0 flex-1 space-y-1.5 overflow-y-auto pr-1">
           {matches.length === 0 ? (
             <li className="py-6 text-center text-xs text-slate-400">No matching players found.</li>
           ) : (

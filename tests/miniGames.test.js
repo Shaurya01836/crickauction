@@ -9,6 +9,9 @@ import {
   validateGridGuess,
 } from '../src/features/mini-games/cricket-grid/engine/gridGenerator.js';
 import { createNextQuestion, evaluateComparison } from '../src/features/mini-games/higher-or-lower/engine/comparisonEngine.js';
+import { buildCareerClues, getCareerPathPool } from '../src/features/mini-games/career-path/engine/careerPathEngine.js';
+import { createOddOneOutQuestion } from '../src/features/mini-games/odd-one-out/engine/oddOneOutEngine.js';
+import { createAdvanceScheduler } from '../src/features/mini-games/shared/utils/advanceTimer.js';
 import { getEligiblePlayersForStat, getPlayerStatValue } from '../src/features/mini-games/higher-or-lower/engine/statCategories.js';
 import { createSeededRng, getIstDateKey } from '../src/features/mini-games/shared/utils/seededRandom.js';
 import { readStorageJson } from '../src/features/mini-games/shared/utils/storage.js';
@@ -163,5 +166,53 @@ test('Generated dataset normalizes RSA/Wicketkeeper/Batter, separates Finn/Fabia
   assert.equal(players.find((p) => p.name === 'Dwayne Bravo')?.country, 'WI');
   assert.equal(players.find((p) => p.name === 'Brendon McCullum')?.country, 'NZ');
   assert.equal(players.find((p) => p.name === 'Sam Curran')?.country, 'ENG');
+});
+
+test('Career Path engine selects multi-franchise players and builds 3 progressive clues', () => {
+  const pool = getCareerPathPool(players);
+  assert.ok(pool.length >= 100);
+  assert.ok(pool.every((p) => p.teams.length >= 2 && p.country));
+  const dk = pool.find((p) => p.name === 'Dinesh Karthik');
+  assert.ok(dk);
+  assert.deepEqual(dk.yrs, [2008, 2024]);
+  const clues = buildCareerClues(dk);
+  assert.equal(clues.length, 3);
+  assert.match(clues[0].value, /Wicket-Keeper/);
+  assert.match(clues[1].value, /2008 – 2024/);
+  assert.equal(clues[2].label, 'Name Hint');
+  assert.equal(clues[2].value, '__n__h __r___k');
+  assert.equal(/[A-Za-z]{2}/.test(clues[2].value), false, 'Masked hint must not expose 2+ adjacent letters');
+});
+
+test('Odd One Out engine picks 3 team players and 1 non-team player', () => {
+  const rng = createSeededRng('ooo:test:1');
+  const q = createOddOneOutQuestion(players, [], rng);
+  assert.ok(q && q.team && q.options.length === 4);
+  const insiders = q.options.filter((p) => p.teams.includes(q.team));
+  const outsiders = q.options.filter((p) => !p.teams.includes(q.team));
+  assert.equal(insiders.length, 3);
+  assert.equal(outsiders.length, 1);
+  assert.equal(outsiders[0].id, q.oddPlayerId);
+});
+
+test('Advance scheduler cancels pending callback when cleared on reset or category change', () => {
+  const timers = new Map();
+  let nextId = 1;
+  const fakeSet = (fn) => {
+    const id = nextId++;
+    timers.set(id, fn);
+    return id;
+  };
+  const fakeClear = (id) => {
+    timers.delete(id);
+  };
+
+  const scheduler = createAdvanceScheduler(fakeSet, fakeClear);
+  let fired = false;
+  scheduler.schedule(() => { fired = true; }, 900);
+  assert.equal(timers.size, 1);
+  scheduler.clear();
+  assert.equal(timers.size, 0);
+  assert.equal(fired, false);
 });
 

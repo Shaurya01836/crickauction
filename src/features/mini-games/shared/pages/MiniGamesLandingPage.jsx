@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import PageBackground from '../../../../components/PageBackground.jsx';
 import useDocumentTitle from '../../../../hooks/useDocumentTitle.js';
 import MiniGameHeader from '../components/MiniGameHeader.jsx';
-import { CricketGridStage, HigherOrLowerStage } from '../components/MiniGameArt.jsx';
+import { CareerPathStage, CricketGridStage, HigherOrLowerStage, OddOneOutStage } from '../components/MiniGameArt.jsx';
 import { readStorageJson } from '../utils/storage.js';
 
 const GAMES = [
@@ -25,6 +25,24 @@ const GAMES = [
     bestLabel: 'Best streak',
     best: () => readStorageJson('ca_mg_higher_lower_v1', {})?.stats?.bestStreak || 0,
   },
+  {
+    id: 'career-path',
+    title: 'Career Path',
+    preview: <CareerPathStage />,
+    description: 'Identify the cricketer from their IPL franchise journey and progressive career clues.',
+    accent: '#38bdf8',
+    bestLabel: 'Best streak',
+    best: () => readStorageJson('ca_mg_career_path_v1', {})?.stats?.bestStreak || 0,
+  },
+  {
+    id: 'odd-one-out',
+    title: 'Odd One Out',
+    preview: <OddOneOutStage />,
+    description: '4 players, 1 franchise. Spot the cricketer who never played for that team.',
+    accent: '#fb7185',
+    bestLabel: 'Best streak',
+    best: () => readStorageJson('ca_mg_odd_one_out_v1', {})?.stats?.bestStreak || 0,
+  },
 ];
 
 export default function MiniGamesLandingPage() {
@@ -36,7 +54,7 @@ export default function MiniGamesLandingPage() {
       <MiniGameHeader />
       <main className="relative z-10 mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-12 lg:py-16">
         <h1 className="font-pixel text-3xl uppercase tracking-tight sm:text-5xl">Mini Games</h1>
-        <p className="mt-2 text-sm text-slate-400 sm:text-base">Test your IPL knowledge with two solo challenges.</p>
+        <p className="mt-2 text-sm text-slate-400 sm:text-base">Test your IPL knowledge with four solo challenges.</p>
         <div className="mt-6 grid gap-5 md:mt-9 md:grid-cols-2 md:gap-6">
           {GAMES.map(game => (
             <Link

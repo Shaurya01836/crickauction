@@ -1,0 +1,48 @@
+import { createSeededRng } from '../../shared/utils/seededRandom.js';
+
+export const CAREER_PATH_MAX_TRIES = 3;
+
+export function getCareerPathPool(players) {
+  return players.filter(
+    (p) => Array.isArray(p.teams) && p.teams.length >= 2 && (p.m || 0) >= 25 && Boolean(p.country)
+  );
+}
+
+export function pickCareerPathTarget(pool, recentIds = [], seed) {
+  if (!pool.length) return null;
+  const rng = createSeededRng(seed);
+  const fresh = pool.filter((p) => !recentIds.includes(p.id));
+  const candidates = fresh.length ? fresh : pool;
+  return candidates[Math.floor(rng() * candidates.length)];
+}
+
+/**
+ * Masks the leading letter of every word and reveals only isolated interior/trailing
+ * letters so players cannot type a prefix or 2-letter substring into search.
+ */
+export function smartMaskPlayerName(name) {
+  return String(name || '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word) => {
+      const len = word.length;
+      if (len <= 2) return '_'.repeat(len);
+      const reveal = new Set(len >= 6 ? [2, len - 1] : [Math.floor(len / 2)]);
+      return [...word].map((ch, idx) => (reveal.has(idx) ? ch : '_')).join('');
+    })
+    .join(' ');
+}
+
+export function buildCareerClues(player) {
+  if (!player) return [];
+  const eraText = Array.isArray(player.yrs) && player.yrs.length === 2
+    ? `${player.yrs[0]} – ${player.yrs[1]} · ${player.m} Matches`
+    : `${player.m} IPL Matches`;
+
+  return [
+    { label: 'Role & Country', value: `${player.role} · ${player.country}` },
+    { label: 'IPL Era', value: eraText },
+    { label: 'Name Hint', value: smartMaskPlayerName(player.name) },
+  ];
+}

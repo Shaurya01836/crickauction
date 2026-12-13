@@ -1,4 +1,4 @@
-﻿import { ArrowDown, ArrowUp, Check } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUp, Check, X } from 'lucide-react';
 
 function StageFrame({ children, glow }) {
   return (
@@ -56,6 +56,83 @@ export function HigherOrLowerStage() {
           </div>
         ))}
         <span className="absolute left-1/2 top-1/2 grid size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-4 border-[#201b35] bg-[#c5adff] font-pixel text-lg text-[#201b35]">VS</span>
+      </div>
+    </StageFrame>
+  );
+}
+
+export function CareerPathStage() {
+  const teams = ['DC', 'MI', 'KKR', 'RCB'];
+  const letters = ['', '', 'n', '', '', 'h'];
+  return (
+    <StageFrame glow="#0284c7">
+      <div className="flex -rotate-3 flex-col items-center gap-3 rounded-2xl border border-sky-200/30 bg-[#081a2b] p-3.5 shadow-[0_7px_0_#04101c,0_18px_24px_#0006]">
+        <div className="flex items-center gap-1.5">
+          {teams.map((t, idx) => (
+            <div key={t} className="flex items-center gap-1">
+              <span className="rounded-lg border border-sky-200/40 bg-[#38bdf8] px-2.5 py-1.5 font-pixel text-[10px] text-[#052236] shadow-[inset_0_-3px_#0284c7]">
+                {t}
+              </span>
+              {idx < teams.length - 1 && <ArrowRight size={11} strokeWidth={3} className="text-sky-300/80" />}
+            </div>
+          ))}
+        </div>
+        <div className="flex items-center gap-1.5">
+          {letters.map((ch, idx) => (
+            <div
+              key={idx}
+              className={`grid h-9 w-8 place-items-center rounded-lg border font-pixel text-xs uppercase ${
+                ch
+                  ? 'border-sky-100/60 bg-[#38bdf8] text-[#052236] shadow-[inset_0_-3px_#0284c7]'
+                  : 'border-white/15 bg-white/10 text-transparent'
+              }`}
+            >
+              {ch || '.'}
+            </div>
+          ))}
+        </div>
+      </div>
+    </StageFrame>
+  );
+}
+
+export function OddOneOutStage() {
+  const jerseys = [
+    { label: 'MI', color: '#60a5fa', odd: false },
+    { label: 'MI', color: '#60a5fa', odd: false },
+    { label: '?', color: '#fb7185', odd: true },
+    { label: 'MI', color: '#60a5fa', odd: false },
+  ];
+  return (
+    <StageFrame glow="#be123c">
+      <div className="grid rotate-3 grid-cols-2 gap-2.5 rounded-2xl border border-rose-200/30 bg-[#230913] p-3 shadow-[0_7px_0_#13040a,0_18px_24px_#0006]">
+        {jerseys.map((j, idx) => (
+          <div
+            key={idx}
+            className={`relative flex h-16 w-24 items-center justify-center rounded-xl border ${
+              j.odd
+                ? 'scale-110 -rotate-3 border-white bg-[#fb7185] text-[#2a0612] shadow-lg'
+                : 'border-white/15 bg-white/10'
+            }`}
+          >
+            {j.odd ? (
+              <span className="inline-flex items-center gap-1 font-pixel text-sm">
+                <X size={15} strokeWidth={4} /> ?
+              </span>
+            ) : (
+              <div
+                className="grid h-11 w-14 place-items-center pt-1 font-pixel text-[9px] text-black/85"
+                style={{
+                  backgroundColor: j.color,
+                  clipPath: 'polygon(32% 0,40% 0,44% 8%,56% 8%,60% 0,68% 0,100% 24%,89% 49%,77% 41%,77% 100%,23% 100%,23% 41%,11% 49%,0 24%)',
+                  backgroundImage: 'repeating-linear-gradient(120deg,transparent 0 5px,#0001 5px 7px)',
+                }}
+              >
+                {j.label}
+              </div>
+            )}
+          </div>
+        ))}
       </div>
     </StageFrame>
   );

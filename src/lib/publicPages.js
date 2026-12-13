@@ -14,9 +14,11 @@ export const publicPages = {
   ],
   '/about': ['About CrickAuction | Online Cricket Auction Simulator', 'CrickAuction is an independent, fan-made cricket auction game for solo and multiplayer mock auctions.'],
   '/stats': ['Cricket Auction Stats | CrickAuction', 'Explore player prices, popular picks and franchise trends from completed cloud auctions over the last seven days.'],
-  '/mini-games': ['Cricket Mini Games | CrickAuction', 'Play free IPL trivia games in your browser. Solve Cricket Grid or compare player stats in Higher or Lower.'],
+  '/mini-games': ['Cricket Mini Games | CrickAuction', 'Play free IPL trivia games in your browser. Solve Cricket Grid, Career Path, Odd One Out or Higher or Lower.'],
   '/mini-games/cricket-grid': ['IPL Cricket Grid | CrickAuction', 'Fill a 3×3 grid in nine guesses by matching IPL players to franchises, nationalities and career milestones.'],
   '/mini-games/higher-or-lower': ['IPL Higher or Lower | CrickAuction', 'Compare IPL players and guess who has the higher or lower career stat for runs, wickets, sixes and more.'],
+  '/mini-games/career-path': ['IPL Career Path Trivia | CrickAuction', 'Name the IPL cricketer from their franchise history and progressive career clues.'],
+  '/mini-games/odd-one-out': ['IPL Odd One Out | CrickAuction', 'Spot the one cricketer out of four who never played for the given IPL franchise.'],
   '/privacy': ['Privacy Policy | CrickAuction', 'Learn how CrickAuction collects and uses your data.'],
   '/terms': ['Terms of Service | CrickAuction', 'Read the terms for playing games and using CrickAuction.']
 };

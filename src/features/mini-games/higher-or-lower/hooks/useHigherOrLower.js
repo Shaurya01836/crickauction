@@ -4,6 +4,7 @@ import { HOL_CATEGORY_BY_ID } from '../engine/statCategories.js';
 import { createSeededRng } from '../../shared/utils/seededRandom.js';
 import { readStorageJson, writeStorageJson } from '../../shared/utils/storage.js';
 import { playCorrectSound, playTickSound, playWrongSound } from '../../shared/utils/soundEffects.js';
+import { createAdvanceScheduler } from '../../shared/utils/advanceTimer.js';
 
 const STORAGE_KEY = 'ca_mg_higher_lower_v1';
 
@@ -16,13 +17,9 @@ export function useHigherOrLower(players) {
   );
 
   const rngRef = useRef(null);
-  const advanceTimerRef = useRef(null);
-  const clearAdvanceTimer = useCallback(() => {
-    if (advanceTimerRef.current) {
-      clearTimeout(advanceTimerRef.current);
-      advanceTimerRef.current = null;
-    }
-  }, []);
+  const schedulerRef = useRef(null);
+  if (!schedulerRef.current) schedulerRef.current = createAdvanceScheduler();
+  const clearAdvanceTimer = useCallback(() => schedulerRef.current.clear(), []);
   const [question, setQuestion] = useState(null);
   const [streak, setStreak] = useState(0);
   const [recentIds, setRecentIds] = useState([]);
@@ -81,9 +78,7 @@ export function useHigherOrLower(players) {
         setStreak(nextStreak);
         setFeedback({ type: 'correct', text: 'Correct!' });
         playCorrectSound();
-        clearAdvanceTimer();
-        advanceTimerRef.current = setTimeout(() => {
-          advanceTimerRef.current = null;
+        schedulerRef.current.schedule(() => {
           const rng = rngRef.current || createSeededRng(Date.now());
           const nextRecent = [...recentIds.slice(-14), question.right.id];
           const nextQ = createNextQuestion(players, question.right, category, nextRecent, rng);
@@ -108,7 +103,7 @@ export function useHigherOrLower(players) {
         }));
       }
     },
-    [question, revealed, gameOver, streak, recentIds, players, category, clearAdvanceTimer]
+    [question, revealed, gameOver, streak, recentIds, players, category]
   );
 
   const restart = useCallback(() => {

@@ -143,6 +143,53 @@ function drawMatchupPlayerCard(ctx, { x, y, w, h, player, img, statLabel, statVa
   ctx.fillText(String(statValue ?? '—'), x + w / 2, divY + 90);
 }
 
+function drawOddOneOutOptionCard(ctx, { x, y, w, h, player, img, isOdd, isPickedWrong }) {
+  roundRectPath(ctx, x, y, w, h, 26);
+  ctx.fillStyle = isOdd
+    ? 'rgba(16, 185, 129, 0.12)'
+    : isPickedWrong
+    ? 'rgba(239, 68, 68, 0.10)'
+    : '#12141a';
+  ctx.fill();
+  ctx.strokeStyle = isOdd
+    ? 'rgba(52, 211, 153, 0.65)'
+    : isPickedWrong
+    ? 'rgba(248, 113, 113, 0.55)'
+    : 'rgba(255, 255, 255, 0.12)';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  const imgSize = 152;
+  const imgX = x + 24;
+  const imgY = y + (h - imgSize) / 2;
+  drawCoverImage(ctx, img, imgX, imgY, imgSize, imgSize, 22);
+
+  const textX = imgX + imgSize + 24;
+  const textW = w - (textX - x) - 20;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+
+  const metaText = [player?.role, player?.country].filter(Boolean).join(' · ').toUpperCase();
+  ctx.font = `800 16px ${FONT_SANS}`;
+  ctx.fillStyle = isOdd ? '#6ee7b7' : isPickedWrong ? '#fca5a5' : '#94a3b8';
+  ctx.fillText(truncateText(ctx, metaText || 'IPL PLAYER', textW), textX, y + 60);
+
+  ctx.font = `900 28px ${FONT_SANS}`;
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText(truncateText(ctx, player?.name || 'Player', textW), textX, y + 102);
+
+  const teamsText = Array.isArray(player?.teams) && player.teams.length ? player.teams.join(' · ') : '';
+  ctx.font = `700 18px ${FONT_SANS}`;
+  ctx.fillStyle = '#94a3b8';
+  ctx.fillText(truncateText(ctx, teamsText, textW), textX, y + 142);
+
+  if (isOdd || isPickedWrong) {
+    ctx.font = `800 15px ${FONT_SANS}`;
+    ctx.fillStyle = isOdd ? '#6ee7b7' : '#fca5a5';
+    ctx.fillText(isOdd ? 'ODD ONE OUT' : 'YOUR PICK', textX, y + 184);
+  }
+}
+
 /**
  * Renders a 1080x1080 social share card onto an offscreen canvas.
  */
@@ -154,6 +201,7 @@ export async function renderScoreCardCanvas(options) {
     scoreValue = 0,
     statusLabel = 'Game Over',
     matchup = null,
+    oddOneOut = null,
     contextTitle = '',
     contextValue = '',
   } = options;
@@ -212,35 +260,39 @@ export async function renderScoreCardCanvas(options) {
   ctx.lineTo(size - pad - 48, pad + 106);
   ctx.stroke();
 
+function drawScoreBanner(ctx, { x, y, w, h, scoreLabel, scoreValue, statusLabel }) {
+  roundRectPath(ctx, x, y, w, h, 28);
+  ctx.fillStyle = '#12141a';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.textAlign = 'left';
+  ctx.font = `800 19px ${FONT_SANS}`;
+  ctx.fillStyle = '#94a3b8';
+  ctx.fillText(String(scoreLabel).toUpperCase(), x + 36, y + 40);
+
+  ctx.font = `900 58px ${FONT_SANS}`;
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText(String(scoreValue), x + 36, y + 86);
+
+  drawPill(ctx, String(statusLabel).toUpperCase(), x + w - 148, y + h / 2, {
+    bg: 'rgba(239, 68, 68, 0.14)',
+    border: 'rgba(248, 113, 113, 0.45)',
+    color: '#fca5a5',
+    fontSize: 20,
+    padX: 28,
+    padY: 13,
+  });
+}
+
   if (matchup?.left && matchup?.right) {
     const bannerX = pad + 48;
     const bannerY = pad + 132;
     const bannerW = cardW - 96;
     const bannerH = 128;
-    roundRectPath(ctx, bannerX, bannerY, bannerW, bannerH, 28);
-    ctx.fillStyle = '#12141a';
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    ctx.textAlign = 'left';
-    ctx.font = `800 19px ${FONT_SANS}`;
-    ctx.fillStyle = '#94a3b8';
-    ctx.fillText(String(scoreLabel).toUpperCase(), bannerX + 36, bannerY + 40);
-
-    ctx.font = `900 58px ${FONT_SANS}`;
-    ctx.fillStyle = '#ffffff';
-    ctx.fillText(String(scoreValue), bannerX + 36, bannerY + 86);
-
-    drawPill(ctx, String(statusLabel).toUpperCase(), bannerX + bannerW - 148, bannerY + bannerH / 2, {
-      bg: 'rgba(239, 68, 68, 0.14)',
-      border: 'rgba(248, 113, 113, 0.45)',
-      color: '#fca5a5',
-      fontSize: 20,
-      padX: 28,
-      padY: 13,
-    });
+    drawScoreBanner(ctx, { x: bannerX, y: bannerY, w: bannerW, h: bannerH, scoreLabel, scoreValue, statusLabel });
 
     ctx.textAlign = 'center';
     ctx.font = `800 20px ${FONT_SANS}`;
@@ -297,6 +349,38 @@ export async function renderScoreCardCanvas(options) {
     ctx.fillStyle = '#ffffff';
     ctx.fillText('VS', vsX, vsY + 1);
     ctx.restore();
+  } else if (oddOneOut?.options?.length === 4) {
+    const bannerX = pad + 48;
+    const bannerY = pad + 132;
+    const bannerW = cardW - 96;
+    const bannerH = 128;
+    drawScoreBanner(ctx, { x: bannerX, y: bannerY, w: bannerW, h: bannerH, scoreLabel, scoreValue, statusLabel });
+
+    ctx.textAlign = 'center';
+    ctx.font = `900 26px ${FONT_SANS}`;
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillText(`WHO NEVER PLAYED FOR ${String(oddOneOut.team || '').toUpperCase()}?`, size / 2, bannerY + bannerH + 46);
+
+    const imgs = await Promise.all(oddOneOut.options.map((p) => resolvePlayerImage(p)));
+    const gridY = bannerY + bannerH + 82;
+    const gap = 24;
+    const oCardW = (bannerW - gap) / 2;
+    const oCardH = 242;
+
+    oddOneOut.options.forEach((p, idx) => {
+      const col = idx % 2;
+      const row = Math.floor(idx / 2);
+      drawOddOneOutOptionCard(ctx, {
+        x: bannerX + col * (oCardW + gap),
+        y: gridY + row * (oCardH + gap),
+        w: oCardW,
+        h: oCardH,
+        player: p,
+        img: imgs[idx],
+        isOdd: p.id === oddOneOut.oddPlayerId,
+        isPickedWrong: p.id === oddOneOut.selectedId && p.id !== oddOneOut.oddPlayerId,
+      });
+    });
   } else {
     ctx.textAlign = 'center';
     ctx.font = `900 44px ${FONT_SANS}`;

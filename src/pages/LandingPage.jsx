@@ -2,7 +2,7 @@ import ServerSwitcher from '../components/ServerSwitcher';
 import { MEGA2025_TEAM_CONFIG } from "../data/mega2025Players";
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { CricketGridStage, HigherOrLowerStage } from "../features/mini-games/shared/components/MiniGameArt";
+import { CareerPathStage, CricketGridStage, HigherOrLowerStage, OddOneOutStage } from "../features/mini-games/shared/components/MiniGameArt";
 
 function AuctionStatsLink() {
   return (
@@ -309,6 +309,18 @@ const MINI_GAME_PROMOS = [
     title: 'Higher or Lower',
     description: 'Beat the 10s timer by guessing which cricketer has higher IPL sixes, runs, or wickets.',
     preview: <HigherOrLowerStage />,
+  },
+  {
+    to: '/mini-games/career-path',
+    title: 'Career Path',
+    description: 'Name the IPL cricketer from their franchise journey and progressive clues.',
+    preview: <CareerPathStage />,
+  },
+  {
+    to: '/mini-games/odd-one-out',
+    title: 'Odd One Out',
+    description: '4 players, 1 franchise. Spot the cricketer who never played for that team in 10s.',
+    preview: <OddOneOutStage />,
   },
 ];
 
@@ -1357,6 +1369,8 @@ const LandingPage = () => {
                     {[
                       { to: "/mini-games/cricket-grid", title: "Cricket Grid", meta: "3×3 Puzzle", tag: "Unlimited" },
                       { to: "/mini-games/higher-or-lower", title: "Higher or Lower", meta: "IPL Stats", tag: "Unlimited" },
+                      { to: "/mini-games/career-path", title: "Career Path", meta: "Franchise Path", tag: "Unlimited" },
+                      { to: "/mini-games/odd-one-out", title: "Odd One Out", meta: "4-Player Pick", tag: "Unlimited" },
                     ].map((g) => (
                       <Link
                         key={g.to}
