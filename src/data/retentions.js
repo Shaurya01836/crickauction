@@ -633,8 +633,8 @@ export const IPL_2027_RETENTIONS = {
   },
   "LSG": {
     "name": "LSG",
-    "totalSpent": 82.55,
-    "remainingPurse": 47.45,
+    "totalSpent": 79.15,
+    "remainingPurse": 50.85,
     "players": [
       {
         "id": "p_121",
@@ -690,14 +690,6 @@ export const IPL_2027_RETENTIONS = {
         "role": "Bowler",
         "price": 4,
         "isOverseas": false,
-        "isTraded": false
-      },
-      {
-        "id": "p_116",
-        "name": "Mitch Marsh",
-        "role": "All-Rounder",
-        "price": 3.4,
-        "isOverseas": true,
         "isTraded": false
       },
       {

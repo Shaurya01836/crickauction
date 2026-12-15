@@ -307,13 +307,21 @@ export const officialMiniProfiles = MINI_AUCTION_PLAYERS.map(entry => {
 
 // The first 468 indices belong to saved Mini rooms predating the December list.
 const legacyCount = 468;
+const MINI_WITHDRAWN_IDS = new Set([
+  'p_1187', // Jake Fraser-McGurk (withdrew from IPL 2027)
+  'p_116',  // Mitchell Marsh (withdrew from IPL 2027 / removed from LSG)
+]);
+
 export const miniPlayerPool = [...IPL_PLAYERS.slice(0, legacyCount), ...officialMiniProfiles, ...IPL_PLAYERS.slice(legacyCount)];
 export function getMiniAuctionPoolIndices(releasedIds = []) {
-  const indices = officialMiniProfiles.map((_, i) => legacyCount + i);
+  const indices = officialMiniProfiles.reduce(
+    (acc, p, i) => (MINI_WITHDRAWN_IDS.has(p.id) ? acc : [...acc, legacyCount + i]),
+    []
+  );
   const officialIds = new Set(officialMiniProfiles.map(p => p.id));
   const released = new Set(releasedIds);
   miniPlayerPool.forEach((p, index) => {
-    if (released.has(p.id) && !officialIds.has(p.id)) indices.push(index);
+    if (released.has(p.id) && !officialIds.has(p.id) && !MINI_WITHDRAWN_IDS.has(p.id)) indices.push(index);
   });
   return indices;
 }
