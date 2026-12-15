@@ -288,9 +288,10 @@ export const MINI_AUCTION_PLAYERS = [
   { number: 282, setNumber: 39, set: "UAL9", name: "Sumit Sharma", country: "India", category: "Uncapped", reserveLakh: 30, playerId: null },
 ];
 
-const countryCodes = { India: 'IND', Australia: 'AUS', England: 'ENG', 'New Zealand': 'NZ', 'South Africa': 'SA', 'Sri Lanka': 'SL', 'West Indies': 'WI', Afghanistan: 'AFG', Zimbabwe: 'ZIM', USA: 'USA' };
+const countryCodes = { India: 'IND', Australia: 'AUS', England: 'ENG', 'New Zealand': 'NZ', 'South Africa': 'SA', 'Sri Lanka': 'SL', 'West Indies': 'WI', 'Afghanistan': 'AFG', Zimbabwe: 'ZIM', USA: 'USA' };
 const roles = { BA: 'Batsman', WK: 'Wicket-Keeper', AL: 'All-Rounder', FA: 'Bowler', SP: 'Bowler' };
-export const officialMiniProfiles = MINI_AUCTION_PLAYERS.map(entry => {
+
+function toMiniProfile(entry) {
   const original = IPL_PLAYERS.find(p => p.id === entry.playerId);
   const country = countryCodes[entry.country];
   const basePrice = entry.reserveLakh / 100;
@@ -303,25 +304,43 @@ export const officialMiniProfiles = MINI_AUCTION_PLAYERS.map(entry => {
       ? original.image
       : getPlayerAvatar(entry.name, country),
   };
-});
+}
+
+export const officialMiniProfiles = MINI_AUCTION_PLAYERS.map(toMiniProfile);
+
+// Late IPL 2027 Mini additions appended after existing indexed entries to preserve saved rooms.
+const APPENDED_MINI_PLAYERS = [
+  { number: 283, setNumber: 1, set: "BA1", name: "Mayank Agarwal", country: "India", category: "Capped", reserveLakh: 75, playerId: "p_1117" },
+  { number: 284, setNumber: 1, set: "BA1", name: "Devon Conway", country: "New Zealand", category: "Capped", reserveLakh: 200, playerId: "p_1195" },
+  { number: 285, setNumber: 3, set: "WK1", name: "Rahmanullah Gurbaz", country: "Afghanistan", category: "Capped", reserveLakh: 200, playerId: "p_1186" },
+];
+export const appendedMiniProfiles = APPENDED_MINI_PLAYERS.map(toMiniProfile);
 
 // The first 468 indices belong to saved Mini rooms predating the December list.
 const legacyCount = 468;
 const MINI_WITHDRAWN_IDS = new Set([
-  'p_1187', // Jake Fraser-McGurk (withdrew from IPL 2027)
-  'p_116',  // Mitchell Marsh (withdrew from IPL 2027 / removed from LSG)
+  'p_1187',      // Jake Fraser-McGurk (withdrew from IPL 2027)
+  'p_116',       // Mitchell Marsh (withdrew from IPL 2027 / removed from LSG)
+  'p_1199',      // Michael Bracewell (withdrew from IPL 2027)
+  'mini2027_129',// David Wiese (withdrew from IPL 2027)
 ]);
 
-export const miniPlayerPool = [...IPL_PLAYERS.slice(0, legacyCount), ...officialMiniProfiles, ...IPL_PLAYERS.slice(legacyCount)];
+const legacyTail = IPL_PLAYERS.slice(legacyCount);
+const appendedOffset = legacyCount + officialMiniProfiles.length + legacyTail.length;
+export const miniPlayerPool = [...IPL_PLAYERS.slice(0, legacyCount), ...officialMiniProfiles, ...legacyTail, ...appendedMiniProfiles];
+
 export function getMiniAuctionPoolIndices(releasedIds = []) {
   const indices = officialMiniProfiles.reduce(
     (acc, p, i) => (MINI_WITHDRAWN_IDS.has(p.id) ? acc : [...acc, legacyCount + i]),
     []
   );
-  const officialIds = new Set(officialMiniProfiles.map(p => p.id));
+  appendedMiniProfiles.forEach((p, i) => {
+    if (!MINI_WITHDRAWN_IDS.has(p.id)) indices.push(appendedOffset + i);
+  });
+  const officialIds = new Set([...officialMiniProfiles, ...appendedMiniProfiles].map(p => p.id));
   const released = new Set(releasedIds);
   miniPlayerPool.forEach((p, index) => {
     if (released.has(p.id) && !officialIds.has(p.id) && !MINI_WITHDRAWN_IDS.has(p.id)) indices.push(index);
   });
-  return indices;
+  return indices.sort((a, b) => (miniPlayerPool[a].miniSetNumber ?? Infinity) - (miniPlayerPool[b].miniSetNumber ?? Infinity));
 }

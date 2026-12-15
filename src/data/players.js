@@ -437,7 +437,7 @@ export const IPL_PLAYERS = [
       "avg": 23.03,
       "bb": "5/35"
     },
-    "rating": 80,
+    "rating": 84,
     "traits": [
       "Powerplay Bowler",
       "Express Pace",
@@ -716,7 +716,7 @@ export const IPL_PLAYERS = [
       "sr": 146.79,
       "hs": "128*"
     },
-    "rating": 80,
+    "rating": 81,
     "team": "DC",
     "retentionPrice": 15,
     "isRetained": true,
@@ -1480,7 +1480,7 @@ export const IPL_PLAYERS = [
       "sr": 149.17,
       "hs": "108*"
     },
-    "rating": 83,
+    "rating": 79,
     "team": "GT",
     "retentionPrice": 8.5,
     "isRetained": true,
@@ -1986,7 +1986,7 @@ export const IPL_PLAYERS = [
       "runs": 1982,
       "sr": 133.83
     },
-    "rating": 83,
+    "rating": 80,
     "team": "RCB",
     "retentionPrice": 5.75,
     "isRetained": true,
@@ -10918,7 +10918,18 @@ export const IPL_PLAYERS = [
       "Express Pace",
       "Middle-Overs Enforcer"
     ]
-  }
+  },
+  { "id": "p_1207", "name": "Bailapudi Yeswanth", "role": "Bowler", "type": "Indian", "country": "IND", "basePrice": 0.3, "set": "Set 3", "rating": 57, "stats": { "matches": 0 } },
+  { "id": "p_1208", "name": "Ashwin Hebbar", "role": "Batsman", "type": "Indian", "country": "IND", "basePrice": 0.3, "set": "Set 3", "rating": 58, "stats": { "matches": 0 } },
+  { "id": "p_1209", "name": "SDNV Prasad", "role": "Wicket-Keeper", "type": "Indian", "country": "IND", "basePrice": 0.3, "set": "Set 3", "rating": 57, "stats": { "matches": 0 } },
+  { "id": "p_1210", "name": "Shaik Rasheed", "role": "Batsman", "type": "Indian", "country": "IND", "basePrice": 0.3, "set": "Set 3", "rating": 59, "stats": { "matches": 5 } },
+  { "id": "p_1211", "name": "Ayush Vartak", "role": "All-Rounder", "type": "Indian", "country": "IND", "basePrice": 0.3, "set": "Set 3", "rating": 57, "stats": { "matches": 0 } },
+  { "id": "p_1212", "name": "Aaryavir Sehwag", "role": "Batsman", "type": "Indian", "country": "IND", "basePrice": 0.3, "set": "Set 3", "rating": 57, "stats": { "matches": 0 } },
+  { "id": "p_1213", "name": "Vikalp Tiwari", "role": "All-Rounder", "type": "Indian", "country": "IND", "basePrice": 0.3, "set": "Set 3", "rating": 57, "stats": { "matches": 0 } },
+  { "id": "p_1214", "name": "Ajay Dev Goud", "role": "All-Rounder", "type": "Indian", "country": "IND", "basePrice": 0.3, "set": "Set 3", "rating": 57, "stats": { "matches": 0 } },
+  { "id": "p_1215", "name": "Anvay Dravid", "role": "Wicket-Keeper", "type": "Indian", "country": "IND", "basePrice": 0.3, "set": "Set 3", "rating": 57, "stats": { "matches": 0 } },
+  { "id": "p_1216", "name": "Shivalik Sharma", "role": "All-Rounder", "type": "Indian", "country": "IND", "basePrice": 0.3, "set": "Set 3", "rating": 58, "stats": { "matches": 0 } },
+  { "id": "p_1217", "name": "Raj Limbani", "role": "Bowler", "type": "Indian", "country": "IND", "basePrice": 0.3, "set": "Set 3", "rating": 58, "stats": { "matches": 0 } }
 ];
 
 // Upgrade legacy circle avatars while preserving jerseys with an explicit country.

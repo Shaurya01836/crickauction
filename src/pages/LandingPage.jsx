@@ -49,6 +49,7 @@ import {
   Wifi,
   Plane,
   Globe,
+  Lock,
   History,
   RefreshCw,
   Clock,
@@ -1275,28 +1276,34 @@ const LandingPage = () => {
                     </button>
                   </div>
 
-                  {/* Public Lobby or Local Offline Mode */}
+                  {/* Public / Private Room Visibility or Local Offline Mode */}
                   {!playSolo ? (
-                    <div className="p-2.5 sm:p-3 bg-white/[0.02] border border-white/5 rounded-xl flex items-center justify-between gap-2.5">
-                      <div className="min-w-0">
-                        <h3 className="text-[10px] font-black uppercase text-white tracking-wider flex items-center gap-1.5">
-                          <Globe size={13} className="text-slate-400" />
-                          Public Room
-                        </h3>
-                        <p className="text-[8px] sm:text-[8.5px] text-gray-400">
-                          {isPublicRoom ? "Open the Join tab to browse public rooms." : "Private room (invite code only)"}
-                        </p>
+                    <div className="px-2.5 py-1.5 sm:px-3 sm:py-2 bg-white/[0.02] border border-white/5 rounded-xl flex items-center justify-between gap-2">
+                      <h3 className="text-[10px] font-black uppercase text-white tracking-wider">
+                        Room Privacy
+                      </h3>
+                      <div className="grid grid-cols-2 rounded-lg border border-white/10 bg-black/40 p-0.5">
+                        <button
+                          type="button"
+                          onClick={() => setIsPublicRoom(false)}
+                          aria-pressed={!isPublicRoom}
+                          className={`inline-flex items-center justify-center gap-1 rounded-md px-2.5 py-1 text-[9px] font-black uppercase tracking-wider cursor-pointer transition-colors ${
+                            !isPublicRoom ? "bg-emerald-400 text-black" : "text-slate-400 hover:text-white"
+                          }`}
+                        >
+                          <Lock size={11} /> Private
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setIsPublicRoom(true)}
+                          aria-pressed={isPublicRoom}
+                          className={`inline-flex items-center justify-center gap-1 rounded-md px-2.5 py-1 text-[9px] font-black uppercase tracking-wider cursor-pointer transition-colors ${
+                            isPublicRoom ? "bg-emerald-400 text-black" : "text-slate-400 hover:text-white"
+                          }`}
+                        >
+                          <Globe size={11} /> Public
+                        </button>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => setIsPublicRoom(!isPublicRoom)}
-                        aria-label="Toggle public lobby"
-                        className={`w-9 h-5 rounded-full transition-colors p-0.5 flex items-center cursor-pointer shrink-0 ${
-                          isPublicRoom ? "bg-emerald-400 justify-end" : "bg-white/10 justify-start"
-                        }`}
-                      >
-                        <div className="w-3.5 h-3.5 rounded-full bg-slate-900 shadow-md" />
-                      </button>
                     </div>
                   ) : (
                     <div className="p-2.5 sm:p-3 bg-emerald-500/[0.04] border border-emerald-500/20 rounded-xl flex items-center justify-between gap-2.5">
@@ -1352,8 +1359,8 @@ const LandingPage = () => {
                   </button>
                 </div>
 
-                {/* Solo mini games */}
-                <div>
+                {/* Solo mini games (mobile/tablet only; laptop shows full promo grid below) */}
+                <div className="lg:hidden">
                   <div className="flex items-center justify-between mb-1.5 ml-0.5">
                     <h2 className="text-[10px] sm:text-[11px] font-black uppercase text-gray-400 tracking-wider">
                       Mini Games

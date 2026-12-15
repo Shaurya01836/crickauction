@@ -183,12 +183,13 @@ test('Auqib Nabi (p_1173) is retained in DC and duplicate p_311 is removed, neve
 
 test('Mini draws the official list exactly once with its reserve prices and no retained players', () => {
   const miniOrder = generatePlayerOrder('mini');
-  assert.equal(miniOrder.length, 281);
+  assert.equal(miniOrder.length, 282);
   const retained = new Set(Object.values(IPL_2027_RETENTIONS).flatMap(t => t.players.map(p => p.id)));
   const draw = miniOrder.map(i => miniPlayerPool[i]);
-  assert.equal(new Set(draw.map(p => p.id)).size, 281);
+  assert.equal(new Set(draw.map(p => p.id)).size, 282);
+  const withdrawn = new Set(['p_1187', 'p_1199', 'mini2027_129']);
   for (const entry of MINI_AUCTION_PLAYERS) {
-    if (entry.playerId === 'p_1187') continue;
+    if (withdrawn.has(entry.playerId ?? `mini2027_${entry.number}`)) continue;
     const p = draw.find(p => p.name === entry.name);
     assert.equal(p.basePrice, entry.reserveLakh / 100);
     assert.equal(p.miniSetNumber, entry.setNumber);
@@ -238,7 +239,7 @@ test('calculateCustomTeamState: dynamic purse refunds when user releases a playe
 
   // When generating mini lot order with user release, Rahul Chahar is included!
   const customOrder = generatePlayerOrder('mini', { userReleasedPlayerIds: [rahul.id] });
-  assert.equal(customOrder.length, 282, 'Custom release adds a lot');
+  assert.equal(customOrder.length, 283, 'Custom release adds a lot');
   const hasRahul = customOrder.some((idx) => miniPlayerPool[idx].id === rahul.id);
   assert.ok(hasRahul, 'Rahul Chahar must now be present in the auction pool');
 });
@@ -277,7 +278,7 @@ test('localAuctionEngine: INIT_AUCTION in mini mode initializes authentic squads
   assert.equal(gtTeam.squad.length, 22, 'GT starting squad must have 22 retained players');
 
   // Verify first live lot is from the unassigned open pool
-  assert.equal(state.playerOrder.length, 281, 'Official Mini pool');
+  assert.equal(state.playerOrder.length, 282, 'Official Mini pool');
   const firstPlayer = miniPlayerPool[state.playerOrder[0]];
   assert.ok(firstPlayer, 'First live lot must exist');
   assert.ok(!firstPlayer.team, 'First lot player must not have an assigned team');
@@ -285,7 +286,7 @@ test('localAuctionEngine: INIT_AUCTION in mini mode initializes authentic squads
 });
 
 test('player images: every player has a valid image (Wikipedia URL if available, initial SVG fallback otherwise)', () => {
-  assert.equal(IPL_PLAYERS.length, 468);
+  assert.equal(IPL_PLAYERS.length, 479);
   const bracewellIdx = IPL_PLAYERS.findIndex((p) => p.id === 'p_1199');
   assert.ok(bracewellIdx !== -1 && IPL_PLAYERS[bracewellIdx].name === 'Michael Bracewell');
   assert.equal(generatePlayerOrder('mini').includes(bracewellIdx), false, 'Michael Bracewell must be excluded from mini');
@@ -350,6 +351,40 @@ test('IPL 2027 Mini exclusions: JFM (p_1187) & Mitchell Marsh (p_116) excluded, 
   const withReleasedOrder = generatePlayerOrder('mini', { userReleasedPlayerIds: ['p_1187', 'p_116'] });
   assert.equal(withReleasedOrder.includes(jfmPoolIdx), false, 'Released-player logic must not reintroduce JFM (p_1187)');
   assert.equal(withReleasedOrder.includes(marshPoolIdx), false, 'Released-player logic must not reintroduce Mitchell Marsh (p_116)');
+});
+
+test('IPL 2027 Mini pool update: Bracewell/Wiese excluded, Kusal Mendis retained in pool, Agarwal/Conway/Gurbaz appended cleanly', () => {
+  const withdrawnIds = ['p_1199', 'mini2027_129'];
+  const defaultOrder = generatePlayerOrder('mini');
+  const withReleased = generatePlayerOrder('mini', { userReleasedPlayerIds: withdrawnIds });
+
+  const mendisIdx = miniPlayerPool.findLastIndex(p => p.id === 'mini2027_17');
+  assert.ok(mendisIdx >= 468 && mendisIdx < 750);
+  assert.equal(defaultOrder.includes(mendisIdx), true, 'Kusal Mendis (SLC) must remain in new mini queues');
+
+  for (const id of withdrawnIds) {
+    const idx = miniPlayerPool.findLastIndex(p => p.id === id);
+    assert.ok(idx >= 468 && idx < 750, `${id} must stay at its original indexed slot`);
+    assert.equal(defaultOrder.includes(idx), false, `${id} must be excluded from new mini queues`);
+    assert.equal(withReleased.includes(idx), false, `${id} must not be reintroduced via releasedIds`);
+    assert.equal(defaultOrder.some(i => miniPlayerPool[i].id === id), false, `${id} must not appear anywhere in new mini queues`);
+    assert.equal(withReleased.some(i => miniPlayerPool[i].id === id), false, `${id} must not be reintroduced via releasedIds`);
+  }
+
+  const expectedAppended = [
+    { id: 'p_1117', name: 'Mayank Agarwal', set: 'BA1', miniSetNumber: 1, basePrice: 0.75 },
+    { id: 'p_1195', name: 'Devon Conway', set: 'BA1', miniSetNumber: 1, basePrice: 2 },
+    { id: 'p_1186', name: 'Rahmanullah Gurbaz', set: 'WK1', miniSetNumber: 3, basePrice: 2 },
+  ];
+  expectedAppended.forEach((exp) => {
+    const idx = miniPlayerPool.findLastIndex(p => p.id === exp.id);
+    assert.ok(idx >= 750, `${exp.name} must be appended at the end of miniPlayerPool`);
+    const entry = miniPlayerPool[idx];
+    assert.equal(entry.set, exp.set);
+    assert.equal(entry.miniSetNumber, exp.miniSetNumber);
+    assert.equal(entry.basePrice, exp.basePrice);
+    assert.equal(defaultOrder.includes(idx), true, `${exp.name} must appear in new mini queues`);
+  });
 });
 
 

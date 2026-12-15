@@ -1,6 +1,6 @@
 import { IPL_PLAYERS } from '../data/players.js';
 import { HUNDRED_PLAYERS } from '../data/hundredPlayers.js';
-import { getMiniAuctionPoolIndices, miniPlayerPool, officialMiniProfiles } from '../data/miniAuctionPlayers.js';
+import { appendedMiniProfiles, getMiniAuctionPoolIndices, miniPlayerPool, officialMiniProfiles } from '../data/miniAuctionPlayers.js';
 import { vintagePlayerPool } from '../data/vintagePlayers.js';
 import { buildMega2025InitialTeams, MEGA2025_TEAM_CONFIG, mega2025PlayerPool } from '../data/mega2025Players.js';
 import { legendPlayerPool } from '../data/legendPlayers.js';
@@ -10,7 +10,7 @@ const mega2025ExclusiveRetentions = buildMega2025InitialTeams(Object.keys(MEGA20
   .flatMap(team => team.squad.filter(player => player.id.startsWith('m2025_ret_')));
 const legendExclusivePlayers = legendPlayerPool.filter(p => p.id.startsWith('leg_'));
 export const ALL_PLAYERS = [...IPL_PLAYERS, ...HUNDRED_PLAYERS, ...officialMiniProfiles.filter(p => p.id.startsWith('mini2027_')), ...vintagePlayerPool, ...mega2025PlayerPool, ...mega2025ExclusiveRetentions, ...legendExclusivePlayers];
-const officialMiniById = new Map(officialMiniProfiles.map(p => [p.id, p]));
+const officialMiniById = new Map([...officialMiniProfiles, ...appendedMiniProfiles].map(p => [p.id, p]));
 const legendById = new Map(legendPlayerPool.map(p => [p.id, p]));
 export function auctionPlayerById(id, auction) {
   if (auction?.settings?.miniRoster === '2027-12-03' && officialMiniById.has(id)) return officialMiniById.get(id);
