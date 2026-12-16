@@ -183,11 +183,11 @@ test('Auqib Nabi (p_1173) is retained in DC and duplicate p_311 is removed, neve
 
 test('Mini draws the official list exactly once with its reserve prices and no retained players', () => {
   const miniOrder = generatePlayerOrder('mini');
-  assert.equal(miniOrder.length, 282);
+  assert.equal(miniOrder.length, 295);
   const retained = new Set(Object.values(IPL_2027_RETENTIONS).flatMap(t => t.players.map(p => p.id)));
   const draw = miniOrder.map(i => miniPlayerPool[i]);
-  assert.equal(new Set(draw.map(p => p.id)).size, 282);
-  const withdrawn = new Set(['p_1187', 'p_1199', 'mini2027_129']);
+  assert.equal(new Set(draw.map(p => p.id)).size, 295);
+  const withdrawn = new Set(['p_1187', 'mini2027_17', 'mini2027_79', 'mini2027_82', 'p_1199', 'mini2027_129']);
   for (const entry of MINI_AUCTION_PLAYERS) {
     if (withdrawn.has(entry.playerId ?? `mini2027_${entry.number}`)) continue;
     const p = draw.find(p => p.name === entry.name);
@@ -203,12 +203,12 @@ test('cloud and Solo Mini use official opening bids and preserve the legacy prof
   command(room, 'guest', { type:'join', team:'CSK' }, 1000);
   command(room, 'host', { type:'start' }, 1000);
   const id = room.currentAuction.playerId;
-  assert.equal(id, MINI_AUCTION_PLAYERS[0].playerId);
+  assert.equal(id, 'p_194');
   command(room, 'host', { type:'bid', expectedPlayerId:id }, 1001);
-  assert.equal(room.currentAuction.currentBid, 2);
+  assert.equal(room.currentAuction.currentBid, 0.75);
   const solo = localAuctionReducer(null, { type:'INIT_AUCTION', roomId:'MINI-SOLO',
     humanUser:{ uid:'host', team:'MI' }, auctionType:'mini' });
-  assert.equal(localAuctionReducer(solo, { type:'PLACE_BID', bidderId:'host', now:1001 }).currentAuction.currentBid, 2);
+  assert.equal(localAuctionReducer(solo, { type:'PLACE_BID', bidderId:'host', now:1001 }).currentAuction.currentBid, 0.75);
   const legacyIndex = IPL_PLAYERS.findIndex(p => p.id === id);
   assert.equal(miniPlayerPool[legacyIndex], IPL_PLAYERS[legacyIndex]);
   assert.equal(auctionPlayerById(id, {auctionType:'mini'}), IPL_PLAYERS[legacyIndex]);
@@ -239,7 +239,7 @@ test('calculateCustomTeamState: dynamic purse refunds when user releases a playe
 
   // When generating mini lot order with user release, Rahul Chahar is included!
   const customOrder = generatePlayerOrder('mini', { userReleasedPlayerIds: [rahul.id] });
-  assert.equal(customOrder.length, 283, 'Custom release adds a lot');
+  assert.equal(customOrder.length, 296, 'Custom release adds a lot');
   const hasRahul = customOrder.some((idx) => miniPlayerPool[idx].id === rahul.id);
   assert.ok(hasRahul, 'Rahul Chahar must now be present in the auction pool');
 });
@@ -278,7 +278,7 @@ test('localAuctionEngine: INIT_AUCTION in mini mode initializes authentic squads
   assert.equal(gtTeam.squad.length, 22, 'GT starting squad must have 22 retained players');
 
   // Verify first live lot is from the unassigned open pool
-  assert.equal(state.playerOrder.length, 282, 'Official Mini pool');
+  assert.equal(state.playerOrder.length, 295, 'Official Mini pool');
   const firstPlayer = miniPlayerPool[state.playerOrder[0]];
   assert.ok(firstPlayer, 'First live lot must exist');
   assert.ok(!firstPlayer.team, 'First lot player must not have an assigned team');
@@ -353,14 +353,10 @@ test('IPL 2027 Mini exclusions: JFM (p_1187) & Mitchell Marsh (p_116) excluded, 
   assert.equal(withReleasedOrder.includes(marshPoolIdx), false, 'Released-player logic must not reintroduce Mitchell Marsh (p_116)');
 });
 
-test('IPL 2027 Mini pool update: Bracewell/Wiese excluded, Kusal Mendis retained in pool, Agarwal/Conway/Gurbaz appended cleanly', () => {
-  const withdrawnIds = ['p_1199', 'mini2027_129'];
+test('IPL 2027 Mini pool update: 16.12.26 exclusions & 19 appended players verified', () => {
+  const withdrawnIds = ['mini2027_17', 'mini2027_79', 'mini2027_82', 'p_1199', 'mini2027_129'];
   const defaultOrder = generatePlayerOrder('mini');
   const withReleased = generatePlayerOrder('mini', { userReleasedPlayerIds: withdrawnIds });
-
-  const mendisIdx = miniPlayerPool.findLastIndex(p => p.id === 'mini2027_17');
-  assert.ok(mendisIdx >= 468 && mendisIdx < 750);
-  assert.equal(defaultOrder.includes(mendisIdx), true, 'Kusal Mendis (SLC) must remain in new mini queues');
 
   for (const id of withdrawnIds) {
     const idx = miniPlayerPool.findLastIndex(p => p.id === id);

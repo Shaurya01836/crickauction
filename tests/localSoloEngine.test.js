@@ -38,7 +38,7 @@ test('Solo Mini accepts a full-purse bid after skipping the first set with bots'
     type: 'INIT_AUCTION', auctionType: 'mini', roomId: 'SOLO-MINI01',
     humanUser: { uid: 'human_1', team: 'GT' }, seed: 100, now,
   });
-  for (let lot = 0; lot < 8; lot++) {
+  for (let lot = 0; lot < 5; lot++) {
     assert.equal(auctionPlayerById(state.currentAuction.playerId, state).miniSetNumber, 1);
     state = localAuctionReducer(state, { type: 'SKIP_LOT', now: now += 5000 });
     state = localAuctionReducer(state, { type: 'ADVANCE_LOT', now: now += 5000 });

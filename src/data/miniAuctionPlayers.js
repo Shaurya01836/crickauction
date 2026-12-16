@@ -4,11 +4,11 @@ import { computeFallbackRating } from '../lib/playerRatings.js';
 import { getPlayerAvatar } from '../lib/auctionDisplay.js';
 // A null playerId means the profile match is pending review.
 export const MINI_AUCTION_PLAYERS = [
-  { number: 1, setNumber: 1, set: "BA1", name: "Bevon Jacobs", country: "New Zealand", category: "Capped", reserveLakh: 200, playerId: "p_1194" },
-  { number: 2, setNumber: 1, set: "BA1", name: "Daryl Mitchell", country: "New Zealand", category: "Capped", reserveLakh: 200, playerId: "p_351" },
+  { number: 1, setNumber: 40, set: "BA2", name: "Bevon Jacobs", country: "New Zealand", category: "Capped", reserveLakh: 200, playerId: "p_1194" },
+  { number: 2, setNumber: 40, set: "BA2", name: "Daryl Mitchell", country: "New Zealand", category: "Capped", reserveLakh: 200, playerId: "p_351" },
   { number: 3, setNumber: 1, set: "BA1", name: "Jake Fraser-McGurk", country: "Australia", category: "Capped", reserveLakh: 200, playerId: "p_1187" },
   { number: 4, setNumber: 1, set: "BA1", name: "Karun Nair", country: "India", category: "Capped", reserveLakh: 75, playerId: "p_194" },
-  { number: 5, setNumber: 1, set: "BA1", name: "Pathum Nissanka", country: "Sri Lanka", category: "Capped", reserveLakh: 75, playerId: "p_343" },
+  { number: 5, setNumber: 40, set: "BA2", name: "Pathum Nissanka", country: "Sri Lanka", category: "Capped", reserveLakh: 75, playerId: "p_343" },
   { number: 6, setNumber: 1, set: "BA1", name: "Shimron Hetmyer", country: "West Indies", category: "Capped", reserveLakh: 200, playerId: "p_133" },
   { number: 7, setNumber: 1, set: "BA1", name: "Sineth Jayawardena", country: "Sri Lanka", category: "Capped", reserveLakh: 75, playerId: null },
   { number: 8, setNumber: 2, set: "AL1", name: "Ben Stokes", country: "England", category: "Capped", reserveLakh: 200, playerId: "p_1190" },
@@ -18,7 +18,7 @@ export const MINI_AUCTION_PLAYERS = [
   { number: 12, setNumber: 2, set: "AL1", name: "Nathan Smith", country: "New Zealand", category: "Capped", reserveLakh: 100, playerId: null },
   { number: 13, setNumber: 2, set: "AL1", name: "Rachin Ravindra", country: "New Zealand", category: "Capped", reserveLakh: 200, playerId: "p_280" },
   { number: 14, setNumber: 2, set: "AL1", name: "Shamar Springer", country: "West Indies", category: "Capped", reserveLakh: 75, playerId: null },
-  { number: 15, setNumber: 2, set: "AL1", name: "Wanindu Hasaranga", country: "Sri Lanka", category: "Capped", reserveLakh: 200, playerId: "p_282" },
+  { number: 15, setNumber: 25, set: "AL4", name: "Wanindu Hasaranga", country: "Sri Lanka", category: "Capped", reserveLakh: 200, playerId: "p_282" },
   { number: 16, setNumber: 3, set: "WK1", name: "Connor Esterhuizen", country: "South Africa", category: "Capped", reserveLakh: 75, playerId: "p_1162" },
   { number: 17, setNumber: 3, set: "WK1", name: "Kusal Mendis", country: "Sri Lanka", category: "Capped", reserveLakh: 100, playerId: null },
   { number: 18, setNumber: 3, set: "WK1", name: "Rahul Tripathi", country: "India", category: "Capped", reserveLakh: 75, playerId: "p_344" },
@@ -288,7 +288,7 @@ export const MINI_AUCTION_PLAYERS = [
   { number: 282, setNumber: 39, set: "UAL9", name: "Sumit Sharma", country: "India", category: "Uncapped", reserveLakh: 30, playerId: null },
 ];
 
-const countryCodes = { India: 'IND', Australia: 'AUS', England: 'ENG', 'New Zealand': 'NZ', 'South Africa': 'SA', 'Sri Lanka': 'SL', 'West Indies': 'WI', 'Afghanistan': 'AFG', Zimbabwe: 'ZIM', USA: 'USA' };
+const countryCodes = { India: 'IND', Australia: 'AUS', England: 'ENG', 'New Zealand': 'NZ', 'South Africa': 'SA', 'Sri Lanka': 'SL', 'West Indies': 'WI', 'Afghanistan': 'AFG', Zimbabwe: 'ZIM', USA: 'USA', Bangladesh: 'BAN' };
 const roles = { BA: 'Batsman', WK: 'Wicket-Keeper', AL: 'All-Rounder', FA: 'Bowler', SP: 'Bowler' };
 
 function toMiniProfile(entry) {
@@ -308,11 +308,27 @@ function toMiniProfile(entry) {
 
 export const officialMiniProfiles = MINI_AUCTION_PLAYERS.map(toMiniProfile);
 
-// Late IPL 2027 Mini additions appended after existing indexed entries to preserve saved rooms.
+// Late IPL 2027 Mini additions (including 16.12.26 updated list) appended after existing indexed entries.
 const APPENDED_MINI_PLAYERS = [
   { number: 283, setNumber: 1, set: "BA1", name: "Mayank Agarwal", country: "India", category: "Capped", reserveLakh: 75, playerId: "p_1117" },
-  { number: 284, setNumber: 1, set: "BA1", name: "Devon Conway", country: "New Zealand", category: "Capped", reserveLakh: 200, playerId: "p_1195" },
-  { number: 285, setNumber: 3, set: "WK1", name: "Rahmanullah Gurbaz", country: "Afghanistan", category: "Capped", reserveLakh: 200, playerId: "p_1186" },
+  { number: 294, setNumber: 1, set: "BA1", name: "Devon Conway", country: "New Zealand", category: "Capped", reserveLakh: 200, playerId: "p_1195" },
+  { number: 297, setNumber: 3, set: "WK1", name: "Rahmanullah Gurbaz", country: "Afghanistan", category: "Capped", reserveLakh: 200, playerId: "p_1186" },
+  { number: 284, setNumber: 40, set: "BA2", name: "Shamim Hossain", country: "Bangladesh", category: "Capped", reserveLakh: 75, playerId: null },
+  { number: 285, setNumber: 25, set: "AL4", name: "George Linde", country: "South Africa", category: "Capped", reserveLakh: 125, playerId: "p_911" },
+  { number: 286, setNumber: 30, set: "FA5", name: "Hasan Mahmud", country: "Bangladesh", category: "Capped", reserveLakh: 75, playerId: null },
+  { number: 287, setNumber: 30, set: "FA5", name: "Nahid Rana", country: "Bangladesh", category: "Capped", reserveLakh: 200, playerId: null },
+  { number: 288, setNumber: 30, set: "FA5", name: "Taskin Ahmed", country: "Bangladesh", category: "Capped", reserveLakh: 75, playerId: null },
+  { number: 289, setNumber: 34, set: "UBA6", name: "Swastik Chhikara", country: "India", category: "Uncapped", reserveLakh: 30, playerId: null },
+  { number: 290, setNumber: 39, set: "UAL9", name: "Utkarsh Singh", country: "India", category: "Uncapped", reserveLakh: 30, playerId: null },
+  { number: 291, setNumber: 34, set: "UBA6", name: "Abhinav Tejrana", country: "India", category: "Uncapped", reserveLakh: 30, playerId: null },
+  { number: 292, setNumber: 36, set: "UFA6", name: "Navdeep Saini", country: "India", category: "Uncapped", reserveLakh: 50, playerId: "p_909" },
+  { number: 293, setNumber: 39, set: "UAL9", name: "Ajay Kookana", country: "India", category: "Uncapped", reserveLakh: 30, playerId: null },
+  { number: 295, setNumber: 40, set: "BA2", name: "Jordan Hermann", country: "South Africa", category: "Capped", reserveLakh: 75, playerId: null },
+  { number: 296, setNumber: 40, set: "BA2", name: "Tim Robinson", country: "New Zealand", category: "Capped", reserveLakh: 75, playerId: null },
+  { number: 298, setNumber: 3, set: "WK1", name: "Sam Harper", country: "Australia", category: "Capped", reserveLakh: 75, playerId: null },
+  { number: 299, setNumber: 34, set: "UBA6", name: "Joshua Brown", country: "Australia", category: "Uncapped", reserveLakh: 40, playerId: null },
+  { number: 300, setNumber: 40, set: "BA2", name: "Pavan Rathnayake", country: "Sri Lanka", category: "Capped", reserveLakh: 75, playerId: null },
+  { number: 301, setNumber: 40, set: "BA2", name: "Tawhid Hridoy", country: "Bangladesh", category: "Capped", reserveLakh: 75, playerId: null },
 ];
 export const appendedMiniProfiles = APPENDED_MINI_PLAYERS.map(toMiniProfile);
 
@@ -321,6 +337,9 @@ const legacyCount = 468;
 const MINI_WITHDRAWN_IDS = new Set([
   'p_1187',      // Jake Fraser-McGurk (withdrew from IPL 2027)
   'p_116',       // Mitchell Marsh (withdrew from IPL 2027 / removed from LSG)
+  'mini2027_17', // Kusal Mendis (not in updated 16.12.26 IPL list)
+  'mini2027_79', // Will Sutherland (not in updated 16.12.26 IPL list)
+  'mini2027_82', // Riley Meredith (not in updated 16.12.26 IPL list)
   'p_1199',      // Michael Bracewell (withdrew from IPL 2027)
   'mini2027_129',// David Wiese (withdrew from IPL 2027)
 ]);
