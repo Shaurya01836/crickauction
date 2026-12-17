@@ -12,27 +12,58 @@ const links = Object.entries(publicPages).map(([path, [title]]) =>
   `<a href="${path}">${escape(title.split(' | ')[0])}</a>`
 ).join(' · ');
 
+const organizationSchema = {
+  '@type': 'Organization',
+  '@id': `${origin}/#organization`,
+  name: 'CrickAuction',
+  url: `${origin}/`,
+  logo: `${origin}/favicon.svg`,
+  sameAs: ['https://github.com/Shaurya01836/crickauction']
+};
+
 for (const [path, [title, description, ...paragraphs]] of Object.entries(publicPages)) {
   const url = origin + path;
-  const schema = {
-    '@context': 'https://schema.org',
-    '@type': 'WebApplication',
-    name: 'CrickAuction', url, description,
-    image: origin + '/og-image.png',
-    applicationCategory: 'GameApplication', operatingSystem: 'All',
-    browserRequirements: 'Requires JavaScript',
-    offers: { '@type': 'Offer', price: 0, priceCurrency: 'INR' }
-  };
+  const pageName = title.split(' | ')[0];
+  const isHome = path === '/';
+  const isGame = isHome || path.startsWith('/mini-games');
+  const primarySchema = isGame
+    ? {
+        '@type': 'WebApplication',
+        name: isHome ? 'CrickAuction' : pageName,
+        url,
+        description,
+        image: origin + '/og-image.png',
+        applicationCategory: 'GameApplication',
+        operatingSystem: 'All',
+        browserRequirements: 'Requires JavaScript',
+        publisher: { '@id': organizationSchema['@id'] },
+        offers: { '@type': 'Offer', price: 0, priceCurrency: 'INR' }
+      }
+    : {
+        '@type': 'WebPage',
+        name: pageName,
+        url,
+        description,
+        publisher: { '@id': organizationSchema['@id'] }
+      };
+  const schema = isHome
+    ? { '@context': 'https://schema.org', '@graph': [organizationSchema, primarySchema] }
+    : { '@context': 'https://schema.org', ...primarySchema };
   const html = template.replaceAll(escape(publicPages['/'][0]), escape(title))
     .replaceAll(escape(publicPages['/'][1]), escape(description))
     .replaceAll(origin + '/"', url + '"')
-    .replace('</head>', path === '/' ? `<script data-game-schema type="application/ld+json">${JSON.stringify(schema)}</script></head>` : '</head>')
+    .replace('</head>', `<script data-game-schema type="application/ld+json">${JSON.stringify(schema)}</script></head>`)
     .replace('<div id="root"></div>', `<div id="root"><main data-seo-fallback style="max-width:44rem;margin:4rem auto;padding:1rem;line-height:1.6">
-      <h1>${escape(title.split(' | ')[0])}</h1>
+      <h1>${escape(pageName)}</h1>
       ${[description, ...paragraphs].map(text => `<p>${escape(text)}</p>`).join('')}
       <noscript>Enable JavaScript to open the full site and play.</noscript>
       <nav>${links}</nav></main></div>`);
-  assert.ok(html.includes(`rel="canonical" href="${url}"`) && html.includes(`<title>${escape(title)}</title>`) && html.includes('<h1>'));
+  assert.ok(
+    html.includes(`rel="canonical" href="${url}"`) &&
+    html.includes(`<title>${escape(title)}</title>`) &&
+    html.includes('application/ld+json') &&
+    html.includes('<h1>')
+  );
   const file = path === '/' ? 'dist/index.html' : `dist${path}.html`;
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, html);
