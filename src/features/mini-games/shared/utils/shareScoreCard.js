@@ -193,7 +193,91 @@ function drawOddOneOutOptionCard(ctx, { x, y, w, h, player, img, isOdd, isPicked
 /**
  * Renders a 1080x1080 social share card onto an offscreen canvas.
  */
+async function renderRouletteXI({ lineup, colors }) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1080;
+  canvas.height = 1350;
+  const ctx = canvas.getContext('2d');
+  const images = await Promise.all(lineup.map(p => Promise.all([
+    resolvePlayerImage(p), loadImageWithCors(`/logos/${p.team}.svg`),
+  ])));
+  ctx.fillStyle = '#080e17';
+  ctx.fillRect(0, 0, 1080, 1350);
+  ctx.save();
+  ctx.translate(897, 102);
+  const logos = new Map(lineup.map((player, i) => [player.team, images[i][1]]));
+  const slice = 2 * Math.PI / Object.keys(colors).length;
+  Object.entries(colors).forEach(([team, color], index) => {
+    const angle = index * slice - Math.PI / 2;
+    ctx.beginPath();
+    ctx.arc(0, 0, 72, angle - slice / 2, angle + slice / 2);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 44;
+    ctx.stroke();
+    const logo = logos.get(team);
+    if (!logo) return;
+    const x = 72 * Math.cos(angle);
+    const y = 72 * Math.sin(angle);
+    ctx.beginPath();
+    ctx.arc(x, y, 17, 0, 2 * Math.PI);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.drawImage(logo, x - 15, y - 15, 30, 30);
+  });
+  ctx.beginPath();
+  ctx.arc(0, 0, 45, 0, 2 * Math.PI);
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = '#fcd34d';
+  ctx.stroke();
+  ctx.fillStyle = '#fde68a';
+  ctx.font = `900 32px ${FONT_SANS}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('XI', 0, 0);
+  ctx.restore();
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#67e8f9';
+  ctx.font = `800 25px ${FONT_SANS}`;
+  ctx.fillText('CRICKAUCTION   /   FRANCHISE ROULETTE', 56, 56);
+  ctx.font = `900 84px ${FONT_SANS}`;
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText('My Playing XI', 52, 136, 610);
+  lineup.forEach((player, i) => {
+    const y = 248 + 94 * i;
+    const [photo, logo] = images[i];
+    roundRectPath(ctx, 48, y - 43, 984, 86, 16);
+    ctx.fillStyle = '#151e2b';
+    ctx.fill();
+    ctx.fillStyle = colors[player.team];
+    ctx.fillRect(49, y - 28, 6, 56);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = `800 26px ${FONT_SANS}`;
+    ctx.fillText(String(i + 1).padStart(2, '0'), 98, y);
+    drawCoverImage(ctx, photo, 142, y - 35, 70, 70, 12);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `800 34px ${FONT_SANS}`;
+    ctx.fillText(player.name, 238, y - 13, 590);
+    ctx.font = `600 21px ${FONT_SANS}`;
+    ctx.fillStyle = '#adbfd2';
+    ctx.fillText(`${player.role}  ·  ${player.country}`, 239, y + 20);
+    ctx.textAlign = 'right';
+    ctx.font = `800 27px ${FONT_SANS}`;
+    ctx.fillText(player.team, 921, y);
+    if (logo) ctx.drawImage(logo, 940, y - 30, 60, 60);
+  });
+  ctx.fillStyle = '#67e8f9';
+  ctx.font = `700 26px ${FONT_SANS}`;
+  ctx.fillText('crickauction.in', 1024, 1290);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText('Who makes your XI?', 56, 1290);
+  return canvas;
+}
+
 export async function renderScoreCardCanvas(options) {
+  if (options.lineup?.length === 11) return renderRouletteXI(options);
   const {
     gameTitle = 'Higher or Lower',
     categoryLabel = '',
@@ -287,7 +371,51 @@ function drawScoreBanner(ctx, { x, y, w, h, scoreLabel, scoreValue, statusLabel 
   });
 }
 
-  if (matchup?.left && matchup?.right) {
+  if (options.lineup) {
+    const images = await Promise.all(options.lineup.map(p => Promise.all([
+      resolvePlayerImage(p), loadImageWithCors(`/logos/${p.team}.svg`),
+    ])));
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#fcd34d';
+    ctx.font = `900 54px ${FONT_SANS}`;
+    ctx.fillText('My top five', 96, 222);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = `700 23px ${FONT_SANS}`;
+    ctx.fillText('20 SEC PER PICK   /   NO SWAPS', 984, 226);
+    options.lineup.forEach((player, index) => {
+      const first = index === 0;
+      const y = first ? 365 : 524 + (index - 1) * 119;
+      const height = first ? 184 : 106;
+      const photoSize = first ? 148 : 82;
+      const textX = first ? 370 : 302;
+      const [photo, logo] = images[index];
+      const accent = options.rankColors[index];
+      const bg = ctx.createLinearGradient(96, y, 984, y);
+      bg.addColorStop(0, first ? '#483719' : '#1c202b');
+      bg.addColorStop(0.7, '#141923');
+      bg.addColorStop(1, options.colors[player.team] + '55');
+      roundRectPath(ctx, 96, y - height / 2, 888, height, 22);
+      ctx.fillStyle = bg;
+      ctx.fill();
+      ctx.strokeStyle = first ? accent : '#ffffff18';
+      ctx.lineWidth = first ? 3 : 1;
+      ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = accent;
+      ctx.font = `900 ${first ? 62 : 38}px ${FONT_SANS}`;
+      ctx.fillText(String(index + 1), 143, y);
+      drawCoverImage(ctx, photo, 190, y - photoSize / 2, photoSize, photoSize, 16);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `900 ${first ? 48 : 36}px ${FONT_SANS}`;
+      ctx.fillText(player.name, textX, y - 15, 864 - textX);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = `600 23px ${FONT_SANS}`;
+      ctx.fillText(`${player.team}  ·  ${player.role}`, textX, y + (first ? 34 : 23));
+      if (logo) ctx.drawImage(logo, 886, y - 35, 70, 70);
+    });
+  } else if (matchup?.left && matchup?.right) {
     const bannerX = pad + 48;
     const bannerY = pad + 132;
     const bannerW = cardW - 96;
@@ -429,7 +557,7 @@ function drawScoreBanner(ctx, { x, y, w, h, scoreLabel, scoreValue, statusLabel 
   ctx.textAlign = 'right';
   ctx.font = `700 22px ${FONT_SANS}`;
   ctx.fillStyle = '#94a3b8';
-  ctx.fillText('Can you beat my score?', size - pad - 48, size - pad - 42);
+  ctx.fillText(options.lineup?.length === 5 ? 'How would you rank them?' : 'Can you beat my score?', size - pad - 48, size - pad - 42);
 
   return canvas;
 }

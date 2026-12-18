@@ -12,7 +12,7 @@ CrickAuction is an independent, fan-made web application for Indian Premier Leag
 - [Privacy Policy](https://crickauction.in/privacy): How user data is collected, stored, and used.
 - [Terms & Conditions](https://crickauction.in/terms): Terms of service governing the use of CrickAuction.
 - [Auction stats](https://crickauction.in/stats): Recent player prices and popular picks.
-- [Cricket mini games](https://crickauction.in/mini-games): Cricket Grid and Higher or Lower.
+- [Cricket mini games](https://crickauction.in/mini-games): Cricket Grid, Higher or Lower, Career Path, Odd One Out, Blind Ranking and Franchise Roulette.
 
 ## How to play
 

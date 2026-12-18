@@ -2,7 +2,7 @@ import ServerSwitcher from '../components/ServerSwitcher';
 import { MEGA2025_TEAM_CONFIG } from "../data/mega2025Players";
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { CareerPathStage, CricketGridStage, HigherOrLowerStage, OddOneOutStage } from "../features/mini-games/shared/components/MiniGameArt";
+import { CareerPathStage, CricketGridStage, HigherOrLowerStage, OddOneOutStage, RankingStage, RouletteStage } from "../features/mini-games/shared/components/MiniGameArt";
 
 function AuctionStatsLink() {
   return (
@@ -57,7 +57,6 @@ import {
   Cloud,
   Shield,
   ArrowLeftRight,
-  ArrowRight,
 } from "lucide-react";
 import { calculateCustomTeamState } from "../data/retentions";
 import { applyTradeToTeams } from "../lib/tradeEngine";
@@ -285,6 +284,26 @@ const AUCTION_MODE_CONFIG = [
   },
 ];
 
+function AuctionPanelSkeleton() {
+  return (
+    <div role="status" className="lg:col-span-7 min-w-0 space-y-5 p-3 sm:p-6 md:p-7 motion-safe:animate-pulse">
+      <span className="sr-only">Checking your session…</span>
+      <div className="h-12 rounded-xl bg-white/5" />
+      <div className="grid grid-cols-2 gap-3">
+        <div className="h-16 rounded-xl bg-white/5" />
+        <div className="h-16 rounded-xl bg-white/5" />
+      </div>
+      <div className="h-3 w-28 rounded bg-white/10" />
+      <div className="grid grid-cols-5 gap-2">
+        {Array.from({ length: 10 }, (_, i) => (
+          <div key={i} className="aspect-square rounded-xl bg-white/5" />
+        ))}
+      </div>
+      <div className="h-12 rounded-xl bg-white/10" />
+    </div>
+  );
+}
+
 function LandingHero() {
   return (
     <div className="relative mb-5 px-2 text-center sm:mb-7">
@@ -300,10 +319,12 @@ function LandingHero() {
 
 const MINI_GAME_PROMOS = [
   {
-    to: '/mini-games/cricket-grid',
-    title: 'Cricket Grid',
-    description: 'Match IPL franchises, nationalities & stats in a 3×3 puzzle with 9 guesses.',
-    preview: <CricketGridStage />,
+    to: '/mini-games/franchise-roulette', title: 'Franchise Roulette',
+    description: 'Spin for a franchise and build your XI in 11 picks.', preview: <RouletteStage />,
+  },
+  {
+    to: '/mini-games/blind-ranking', title: 'Blind Ranking',
+    description: 'Rank five players without knowing who comes next.', preview: <RankingStage />,
   },
   {
     to: '/mini-games/higher-or-lower',
@@ -312,16 +333,22 @@ const MINI_GAME_PROMOS = [
     preview: <HigherOrLowerStage />,
   },
   {
+    to: '/mini-games/odd-one-out',
+    title: 'Odd One Out',
+    description: '4 players, 1 franchise. Spot the cricketer who never played for that team in 10s.',
+    preview: <OddOneOutStage />,
+  },
+  {
     to: '/mini-games/career-path',
     title: 'Career Path',
     description: 'Name the IPL cricketer from their franchise journey and progressive clues.',
     preview: <CareerPathStage />,
   },
   {
-    to: '/mini-games/odd-one-out',
-    title: 'Odd One Out',
-    description: '4 players, 1 franchise. Spot the cricketer who never played for that team in 10s.',
-    preview: <OddOneOutStage />,
+    to: '/mini-games/cricket-grid',
+    title: 'Cricket Grid',
+    description: 'Match IPL franchises, nationalities & stats in a 3×3 puzzle with 9 guesses.',
+    preview: <CricketGridStage />,
   },
 ];
 
@@ -332,12 +359,12 @@ function MiniGamesPromoSection() {
       className="relative z-10 mx-auto my-10 w-full max-w-6xl sm:my-14"
     >
       <div className="mb-5 flex items-end justify-between gap-3 px-1">
-        <h2 id="mini-games-promo-heading" className="font-pixel text-2xl uppercase tracking-tight sm:text-3xl">
+        <h2 id="mini-games-promo-heading" className="font-pixel text-lg uppercase tracking-tight sm:text-3xl">
           Solo <span className="text-emerald-200">mini games</span>
         </h2>
         <Link
           to="/mini-games"
-          className="text-xs font-bold uppercase tracking-wider text-slate-400 transition-colors hover:text-white"
+          className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-slate-400 transition-colors hover:text-white sm:text-xs"
         >
           All Games →
         </Link>
@@ -356,7 +383,7 @@ function MiniGamesPromoSection() {
                   <h3 className="font-pixel text-base uppercase tracking-tight text-white sm:text-lg">
                     {game.title}
                   </h3>
-                  <span className="rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 font-pixel text-[7px] uppercase tracking-widest text-emerald-300">
+                  <span className="hidden sm:inline rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 font-pixel text-[7px] uppercase tracking-widest text-emerald-300">
                     NEW
                   </span>
                 </div>
@@ -494,7 +521,7 @@ const LandingPage = () => {
     return () => clearInterval(interval);
   }, []);
 
-  const { user, loginWithGoogle, loginAsGuest, logout } = useAuth();
+  const { user, loading: authLoading, loginWithGoogle, loginAsGuest, logout } = useAuth();
   const { createRoom, joinRoomDb } = useAuction();
   const navigate = useNavigate();
 
@@ -765,7 +792,7 @@ const LandingPage = () => {
   };
 
   // ─── Not Signed In: Show Google / Guest Login ───
-  if (!user) {
+  if (authLoading || !user) {
     return (
       <div style={landingBackground} className="relative min-h-screen flex flex-col font-sans text-white overflow-x-clip">
 
@@ -780,11 +807,11 @@ const LandingPage = () => {
         <PanelSurface className="mt-2 sm:mt-3">
           <div className="bg-[#0c0d10] rounded-[2.2rem] border border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-0 items-stretch divide-y divide-y-reverse lg:divide-y-0 lg:divide-x divide-white/10 overflow-hidden">
             {/* Left Side: Live Activity Feed */}
-            <div className="lg:col-span-7 order-last min-w-0 flex flex-col bg-gradient-to-b from-emerald-300/[0.035] to-transparent p-5 md:p-7 relative lg:order-none">
+            <div className={`${authLoading ? "lg:col-span-5" : "lg:col-span-7"} order-last min-w-0 flex flex-col bg-gradient-to-b from-emerald-300/[0.035] to-transparent p-5 md:p-7 relative lg:order-none`}>
               <AuctionActivityFeed stats={auctionStats} />
             </div>
 
-            {/* Right Side: Welcome Login Form */}
+            {authLoading ? <AuctionPanelSkeleton /> : (
             <div className="lg:col-span-5 min-w-0 px-5 py-7 md:p-10 flex flex-col items-center justify-center">
               <h2 className="text-xl font-black uppercase tracking-tight mb-1">
                 {isGuestMode ? "Guest Access" : "Welcome, Manager"}
@@ -883,6 +910,7 @@ const LandingPage = () => {
                 <p className="mt-4 text-xs text-red-500 font-bold">{error}</p>
               )}
             </div>
+            )}
           </div>
         </PanelSurface>
         <AuctionStatsLink />
@@ -1359,50 +1387,6 @@ const LandingPage = () => {
                   </button>
                 </div>
 
-                {/* Solo mini games (mobile/tablet only; laptop shows full promo grid below) */}
-                <div className="lg:hidden">
-                  <div className="flex items-center justify-between mb-1.5 ml-0.5">
-                    <h2 className="text-[10px] sm:text-[11px] font-black uppercase text-gray-400 tracking-wider">
-                      Mini Games
-                    </h2>
-                    <Link
-                      to="/mini-games"
-                      className="text-[9px] font-bold uppercase tracking-wider text-slate-400 hover:text-white transition-colors"
-                    >
-                      All Games →
-                    </Link>
-                  </div>
-                  <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
-                    {[
-                      { to: "/mini-games/cricket-grid", title: "Cricket Grid", meta: "3×3 Puzzle", tag: "Unlimited" },
-                      { to: "/mini-games/higher-or-lower", title: "Higher or Lower", meta: "IPL Stats", tag: "Unlimited" },
-                      { to: "/mini-games/career-path", title: "Career Path", meta: "Franchise Path", tag: "Unlimited" },
-                      { to: "/mini-games/odd-one-out", title: "Odd One Out", meta: "4-Player Pick", tag: "Unlimited" },
-                    ].map((g) => (
-                      <Link
-                        key={g.to}
-                        to={g.to}
-                        className="relative overflow-hidden group/mode rounded-xl p-2 sm:p-2.5 transition-all duration-200 text-left bg-white/[0.02] border border-white/5 hover:bg-white/[0.06] hover:border-white/15 active:scale-[0.98] touch-manipulation"
-                      >
-                        <div className="flex items-center justify-between gap-1.5 mb-1">
-                          <div className="flex items-center gap-1.5 min-w-0">
-                            <span className="text-[11px] sm:text-xs font-bold text-gray-200 group-hover/mode:text-white truncate">
-                              {g.title}
-                            </span>
-                            <span className="text-[6.5px] font-pixel uppercase tracking-widest px-1.5 py-0.5 rounded-full shrink-0 border bg-emerald-500/10 text-emerald-300 border-emerald-500/25">
-                              NEW
-                            </span>
-                          </div>
-                          <ArrowRight size={11} className="text-gray-500 group-hover/mode:text-white shrink-0" />
-                        </div>
-                        <div className="flex items-center justify-between text-[10px] font-medium text-slate-400">
-                          <span>{g.meta}</span>
-                          <span className="text-gray-500">{g.tag}</span>
-                        </div>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
               </form>
             )}
 

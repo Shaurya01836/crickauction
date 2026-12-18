@@ -1,4 +1,6 @@
 import { ArrowDown, ArrowRight, ArrowUp, Check, X } from 'lucide-react';
+import { TEAMS } from '../../../../data/teams.js';
+import { spinStyle, step, wheelBackground } from '../../draft/wheel.js';
 
 function StageFrame({ children, glow }) {
   return (
@@ -7,10 +9,40 @@ function StageFrame({ children, glow }) {
       className="relative flex h-36 select-none items-center justify-center overflow-hidden border-b border-white/10 bg-[#10121a] sm:h-56"
       style={{ backgroundImage: `radial-gradient(ellipse at 50% 110%, ${glow}, transparent 85%)` }}
     >
-      <div className="relative scale-75 motion-safe:transition-transform motion-safe:duration-300 sm:scale-100 sm:motion-safe:group-hover:scale-105">
+      <div className="relative shrink-0 scale-75 motion-safe:transition-transform motion-safe:duration-300 sm:scale-100 sm:motion-safe:group-hover:scale-105">
         {children}
       </div>
     </div>
+  );
+}
+
+export function RankingStage() {
+  return (
+    <StageFrame glow="#8c5014">
+      <div className="flex items-center -space-x-7 font-pixel">
+        {['2', '?', '1'].map((text, i) => (
+          <div key={text} className={`grid h-32 w-24 place-items-center rounded-2xl border-2 text-5xl shadow-xl ${i === 1 ? 'z-10 -translate-y-2 border-amber-100 bg-amber-300 text-slate-950' : 'border-amber-200/60 bg-[#302116] text-amber-200 first:-rotate-12 last:rotate-12'}`}>{text}</div>
+        ))}
+      </div>
+    </StageFrame>
+  );
+}
+
+export function RouletteStage() {
+  return (
+    <StageFrame glow="#12566a">
+      <div className="relative grid size-44 place-items-center rounded-full bg-slate-950 shadow-[0_6px_0_#050b16,0_14px_26px_#0008] ring-2 ring-cyan-100/60 sm:size-48">
+        <div className="absolute inset-1 rounded-full motion-safe:transition-transform motion-safe:duration-700 motion-safe:ease-out motion-safe:group-hover:rotate-[108deg]" style={{ background: wheelBackground }}>
+          {TEAMS.map((team, i) => (
+            <div key={team.id} className="absolute inset-0 flex justify-center pt-2" style={{ transform: `rotate(${i * step}deg)` }}>
+              <img src={team.logo} loading="lazy" alt="" className="size-8 rounded-full bg-white p-0.5 object-contain shadow-md sm:size-9" style={{ transform: `rotate(${-i * step}deg)` }} />
+            </div>
+          ))}
+        </div>
+        <span className={`${spinStyle} relative grid size-16 place-items-center text-lg`}>SPIN</span>
+        <span className="absolute -top-2 border-x-[10px] border-t-[18px] border-x-transparent border-t-white drop-shadow-md" />
+      </div>
+    </StageFrame>
   );
 }
 

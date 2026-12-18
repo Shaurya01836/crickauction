@@ -97,6 +97,33 @@ test('Dinesh Karthik and KB Arun Karthik are separated by Cricsheet ID', () => {
   assert.equal(arun.r, 51);
 });
 
+test('Career Path hints distinguish batting position and all-rounder discipline', () => {
+  const pool = getCareerPathPool(players);
+  for (const [name, label] of [
+    ['Shikhar Dhawan', 'Top-order Batter'], ['David Miller', 'Middle-order Batter'],
+    ['Tim David', 'Lower-middle-order Batter'], ['Glenn Maxwell', 'Batting All-Rounder'],
+    ['Axar Patel', 'Spin Bowling All-Rounder'], ['Dwayne Bravo', 'Pace Bowling All-Rounder'],
+  ]) {
+    const player = pool.find(p => p.name === name);
+    assert.equal(buildCareerClues(player)[0].value, label + ' · ' + player.country);
+  }
+  for (const player of pool.filter(p => ['Batsman', 'All-Rounder'].includes(p.role))) {
+    assert.notEqual(buildCareerClues(player)[0].value, player.role + ' · ' + player.country, player.name);
+  }
+});
+
+test('Bowling hints preserve grid eligibility and fall back for unknown bowlers', () => {
+  const bowlers = getCareerPathPool(players).filter(p => p.role === 'Bowler');
+  const hint = p => buildCareerClues(p)[0].value;
+  assert.equal(hint(bowlers.find(p => p.name === 'Bhuvneshwar Kumar')), 'Pacer · IND');
+  assert.equal(hint(bowlers.find(p => p.name === 'Kuldeep Yadav')), 'Spinner · IND');
+  assert.equal(hint({ name: 'Unknown', role: 'Bowler', country: 'IND' }), 'Bowler · IND');
+  for (const player of bowlers) {
+    assert.match(hint(player), /^(Pacer|Spinner) · /, player.name);
+    assert.ok(GRID_CATEGORY_BY_ID.get('role_Bowler').match(player));
+  }
+});
+
 test('Cricket Grid: Wicketkeeper role spelling variants match Wicket-Keeper clue (Aditya Tare)', () => {
   const wkCat = GRID_CATEGORY_BY_ID.get('role_Wicket-Keeper');
   const miCat = GRID_CATEGORY_BY_ID.get('team_MI');

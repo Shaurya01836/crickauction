@@ -3,18 +3,19 @@ import { Link } from 'react-router-dom';
 import PageBackground from '../../../../components/PageBackground.jsx';
 import useDocumentTitle from '../../../../hooks/useDocumentTitle.js';
 import MiniGameHeader from '../components/MiniGameHeader.jsx';
-import { CareerPathStage, CricketGridStage, HigherOrLowerStage, OddOneOutStage } from '../components/MiniGameArt.jsx';
+import { CareerPathStage, CricketGridStage, HigherOrLowerStage, OddOneOutStage, RankingStage, RouletteStage } from '../components/MiniGameArt.jsx';
 import { readStorageJson } from '../utils/storage.js';
 
 const GAMES = [
   {
-    id: 'cricket-grid',
-    title: 'Cricket Grid',
-    preview: <CricketGridStage />,
-    description: 'Match a player to each pair of clues. You have 9 guesses to fill the grid.',
-    accent: '#87f5cf',
-    bestLabel: 'Best score',
-    best: () => `${readStorageJson('ca_mg_cricket_grid_v1', {})?.stats?.bestScore || 0}/9`,
+    id: 'franchise-roulette', title: 'Franchise Roulette', preview: <RouletteStage />,
+    description: 'Spin for a franchise and draft one player. Build your strongest XI in 11 spins.',
+    accent: '#67e8f9', bestLabel: 'Spins', best: () => 11,
+  },
+  {
+    id: 'blind-ranking', title: 'Blind Ranking', preview: <RankingStage />,
+    description: 'Rank five IPL players with 20 seconds per pick. Run out of time and a random open spot locks in.',
+    accent: '#fcd34d', bestLabel: 'Players', best: () => 5,
   },
   {
     id: 'higher-or-lower',
@@ -26,6 +27,15 @@ const GAMES = [
     best: () => readStorageJson('ca_mg_higher_lower_v1', {})?.stats?.bestStreak || 0,
   },
   {
+    id: 'odd-one-out',
+    title: 'Odd One Out',
+    preview: <OddOneOutStage />,
+    description: '4 players, 1 franchise. Spot the cricketer who never played for that team.',
+    accent: '#fb7185',
+    bestLabel: 'Best streak',
+    best: () => readStorageJson('ca_mg_odd_one_out_v1', {})?.stats?.bestStreak || 0,
+  },
+  {
     id: 'career-path',
     title: 'Career Path',
     preview: <CareerPathStage />,
@@ -35,13 +45,13 @@ const GAMES = [
     best: () => readStorageJson('ca_mg_career_path_v1', {})?.stats?.bestStreak || 0,
   },
   {
-    id: 'odd-one-out',
-    title: 'Odd One Out',
-    preview: <OddOneOutStage />,
-    description: '4 players, 1 franchise. Spot the cricketer who never played for that team.',
-    accent: '#fb7185',
-    bestLabel: 'Best streak',
-    best: () => readStorageJson('ca_mg_odd_one_out_v1', {})?.stats?.bestStreak || 0,
+    id: 'cricket-grid',
+    title: 'Cricket Grid',
+    preview: <CricketGridStage />,
+    description: 'Match a player to each pair of clues. You have 9 guesses to fill the grid.',
+    accent: '#87f5cf',
+    bestLabel: 'Best score',
+    best: () => `${readStorageJson('ca_mg_cricket_grid_v1', {})?.stats?.bestScore || 0}/9`,
   },
 ];
 
@@ -54,7 +64,7 @@ export default function MiniGamesLandingPage() {
       <MiniGameHeader />
       <main className="relative z-10 mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-12 lg:py-16">
         <h1 className="font-pixel text-3xl uppercase tracking-tight sm:text-5xl">Mini Games</h1>
-        <p className="mt-2 text-sm text-slate-400 sm:text-base">Test your IPL knowledge with four solo challenges.</p>
+        <p className="mt-2 text-sm text-slate-400 sm:text-base">Test your IPL knowledge with six solo challenges.</p>
         <div className="mt-6 grid gap-5 md:mt-9 md:grid-cols-2 md:gap-6">
           {GAMES.map(game => (
             <Link

@@ -1,4 +1,5 @@
 import { createSeededRng } from '../../shared/utils/seededRandom.js';
+import { roleHint } from '../../shared/utils/roleHint.js';
 
 export const CAREER_PATH_MAX_TRIES = 3;
 
@@ -41,7 +42,7 @@ export function buildCareerClues(player) {
     : `${player.m} IPL Matches`;
 
   return [
-    { label: 'Role & Country', value: `${player.role} · ${player.country}` },
+    { label: 'Role & Country', value: `${roleHint(player)} · ${player.country}` },
     { label: 'IPL Era', value: eraText },
     { label: 'Name Hint', value: smartMaskPlayerName(player.name) },
   ];

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import PlayerAvatarImg from '../../shared/components/PlayerAvatarImg.jsx';
+import { roleHint } from '../../shared/utils/roleHint.js';
 
 export default function PlayerSearchDialog({ open, title, players, usedPlayerIds, onSelect, onClose }) {
   const [query, setQuery] = useState('');
@@ -93,8 +94,8 @@ export default function PlayerSearchDialog({ open, title, players, usedPlayerIds
                     <PlayerAvatarImg player={p} className="h-10 w-10 shrink-0 rounded-lg bg-black/60 object-cover object-top" />
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-sm font-bold text-white">{p.name}</div>
-                      <div className="truncate text-[10px] uppercase tracking-wider text-slate-400">
-                        {p.role}{p.country ? ` · ${p.country}` : ''}
+                      <div className="text-[10px] uppercase tracking-wider text-slate-400">
+                        {roleHint(p)}{p.country ? ` · ${p.country}` : ''}
                       </div>
                     </div>
                     {used && <span className="text-[9px] font-pixel uppercase text-slate-400">Used</span>}
