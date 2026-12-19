@@ -40,7 +40,7 @@ function truncateText(ctx, text, maxWidth) {
   return `${out}...`;
 }
 
-function loadImageWithCors(src, timeoutMs = 2500) {
+export function loadImageWithCors(src, timeoutMs = 2500) {
   return new Promise((resolve) => {
     if (!src) {
       resolve(null);
@@ -64,7 +64,7 @@ function loadImageWithCors(src, timeoutMs = 2500) {
   });
 }
 
-async function resolvePlayerImage(player) {
+export async function resolvePlayerImage(player) {
   const fallback = getPlayerAvatar(player?.name || 'Player', player?.country || '');
   if (player?.image) {
     const loaded = await loadImageWithCors(player.image, 2500);
@@ -73,7 +73,7 @@ async function resolvePlayerImage(player) {
   return loadImageWithCors(fallback, 1000);
 }
 
-function drawCoverImage(ctx, img, x, y, w, h, radius) {
+export function drawCoverImage(ctx, img, x, y, w, h, radius) {
   ctx.save();
   roundRectPath(ctx, x, y, w, h, radius);
   ctx.clip();
@@ -193,7 +193,7 @@ function drawOddOneOutOptionCard(ctx, { x, y, w, h, player, img, isOdd, isPicked
 /**
  * Renders a 1080x1080 social share card onto an offscreen canvas.
  */
-async function renderRouletteXI({ lineup, colors }) {
+async function renderRouletteXI({ lineup, colors, rating }) {
   const canvas = document.createElement('canvas');
   canvas.width = 1080;
   canvas.height = 1350;
@@ -272,7 +272,7 @@ async function renderRouletteXI({ lineup, colors }) {
   ctx.fillText('crickauction.in', 1024, 1290);
   ctx.textAlign = 'left';
   ctx.fillStyle = '#ffffff';
-  ctx.fillText('Who makes your XI?', 56, 1290);
+  ctx.fillText(rating ? 'XI rating  ' + rating.total.toFixed(1) + '/100' : 'Who makes your XI?', 56, 1290);
   return canvas;
 }
 
@@ -568,7 +568,10 @@ function drawScoreBanner(ctx, { x, y, w, h, scoreLabel, scoreValue, statusLabel 
 export async function downloadMiniGameScoreCard(options, filename = 'crickauction-score.png') {
   if (typeof document === 'undefined') return false;
   const canvas = await renderScoreCardCanvas(options);
+  return downloadCanvas(canvas, filename);
+}
 
+export function downloadCanvas(canvas, filename) {
   const triggerDownload = (href, revokeAfter = false) => {
     const a = document.createElement('a');
     a.href = href;

@@ -1,0 +1,14 @@
+name = "crickauction-battles"
+main = "worker.js"
+compatibility_date = "2026-11-27"
+
+[vars]
+FIREBASE_PROJECT_ID = "ipl-auction-1cdbc"
+
+[[durable_objects.bindings]]
+name = "BATTLES"
+class_name = "Battle"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Battle"]

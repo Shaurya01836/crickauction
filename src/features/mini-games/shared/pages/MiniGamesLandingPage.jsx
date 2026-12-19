@@ -1,5 +1,5 @@
 import { ArrowRight, Trophy } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import GameCardLink from '../components/GameCardLink.jsx';
 import PageBackground from '../../../../components/PageBackground.jsx';
 import useDocumentTitle from '../../../../hooks/useDocumentTitle.js';
 import MiniGameHeader from '../components/MiniGameHeader.jsx';
@@ -64,11 +64,12 @@ export default function MiniGamesLandingPage() {
       <MiniGameHeader />
       <main className="relative z-10 mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-12 lg:py-16">
         <h1 className="font-pixel text-3xl uppercase tracking-tight sm:text-5xl">Mini Games</h1>
-        <p className="mt-2 text-sm text-slate-400 sm:text-base">Test your IPL knowledge with six solo challenges.</p>
+        <p className="mt-2 text-sm text-slate-400 sm:text-base">Play all six games solo or challenge a friend in Franchise Roulette and Blind Ranking.</p>
         <div className="mt-6 grid gap-5 md:mt-9 md:grid-cols-2 md:gap-6">
           {GAMES.map(game => (
-            <Link
+            <GameCardLink
               key={game.id}
+              gameTitle={game.title}
               to={`/mini-games/${game.id}`}
               style={{ '--accent': game.accent }}
               className="group flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#0c0d10] shadow-xl transition-colors hover:border-[var(--accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
@@ -88,7 +89,7 @@ export default function MiniGamesLandingPage() {
                   </span>
                 </div>
               </div>
-            </Link>
+            </GameCardLink>
           ))}
         </div>
       </main>

@@ -1,4 +1,5 @@
 import ServerSwitcher from '../components/ServerSwitcher';
+import GameCardLink from '../features/mini-games/shared/components/GameCardLink.jsx';
 import { MEGA2025_TEAM_CONFIG } from "../data/mega2025Players";
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useNavigate, Link } from "react-router-dom";
@@ -57,6 +58,7 @@ import {
   Cloud,
   Shield,
   ArrowLeftRight,
+  Gamepad2,
 } from "lucide-react";
 import { calculateCustomTeamState } from "../data/retentions";
 import { applyTradeToTeams } from "../lib/tradeEngine";
@@ -159,7 +161,7 @@ const isSessionLocal = (session) =>
 
 const LEAGUE_CONFIG = [
   { id: "ipl", label: "IPL", sublabel: "10 Teams", defaultMode: "mini" },
-  { id: "hundred", label: "The Hundred", sublabel: "8 UK Teams", badge: "NEW", defaultMode: "hundred" },
+  { id: "hundred", label: "The Hundred", sublabel: "8 UK Teams", defaultMode: "hundred" },
 ];
 
 const AUCTION_MODE_CONFIG = [
@@ -313,6 +315,14 @@ function LandingHero() {
       <p className="mx-auto mt-2.5 max-w-[340px] text-balance text-[13px] leading-relaxed text-slate-400 sm:max-w-3xl sm:text-wrap sm:text-base">
         Play a free IPL auction game with friends, join a public room or bid solo against AI.
       </p>
+      <Link
+        to="/mini-games"
+        className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-full border border-emerald-300/30 bg-emerald-300/5 px-3 text-xs font-bold text-emerald-200 transition-colors hover:border-emerald-300/60 hover:bg-emerald-300/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300 sm:gap-2 sm:px-4 sm:text-sm lg:min-h-12 lg:px-5 lg:text-base"
+      >
+        <Gamepad2 size="1.3em" aria-hidden="true" />
+        Play Mini Games
+        <ChevronRight size="1.15em" aria-hidden="true" />
+      </Link>
     </div>
   );
 }
@@ -360,7 +370,7 @@ function MiniGamesPromoSection() {
     >
       <div className="mb-5 flex items-end justify-between gap-3 px-1">
         <h2 id="mini-games-promo-heading" className="font-pixel text-lg uppercase tracking-tight sm:text-3xl">
-          Solo <span className="text-emerald-200">mini games</span>
+          Mini <span className="text-emerald-200">games</span>
         </h2>
         <Link
           to="/mini-games"
@@ -371,22 +381,18 @@ function MiniGamesPromoSection() {
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:gap-6">
         {MINI_GAME_PROMOS.map((game) => (
-          <Link
+          <GameCardLink
             key={game.to}
+            gameTitle={game.title}
             to={game.to}
             className="group flex flex-col justify-between rounded-3xl border border-white/10 bg-[#0c0d10] p-4 transition-colors hover:border-white/25 active:scale-[0.99] sm:p-5"
           >
             <div>
               {game.preview}
               <div className="mt-4 flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <h3 className="font-pixel text-base uppercase tracking-tight text-white sm:text-lg">
-                    {game.title}
-                  </h3>
-                  <span className="hidden sm:inline rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 font-pixel text-[7px] uppercase tracking-widest text-emerald-300">
-                    NEW
-                  </span>
-                </div>
+                <h3 className="font-pixel text-base uppercase tracking-tight text-white sm:text-lg">
+                  {game.title}
+                </h3>
                 <span className="rounded-xl bg-white px-3.5 py-1.5 font-pixel text-[9px] uppercase tracking-wider text-black transition-colors group-hover:bg-slate-200">
                   Play
                 </span>
@@ -395,7 +401,7 @@ function MiniGamesPromoSection() {
                 {game.description}
               </p>
             </div>
-          </Link>
+          </GameCardLink>
         ))}
       </div>
     </section>
@@ -939,7 +945,7 @@ const LandingPage = () => {
         }}
       />
 
-      <MiniGamesPromoSection />
+      <MiniGamesPromoSection key="mini-games" />
 
       <CommunitySection />
 
@@ -1104,17 +1110,6 @@ const LandingPage = () => {
                             {lg.sublabel}
                           </div>
                         </div>
-                        {lg.badge && (
-                          <span
-                            className={`text-[7.5px] font-pixel uppercase tracking-widest px-1.5 py-0.5 rounded-full shrink-0 border ${
-                              isActive
-                                ? "bg-emerald-500/20 text-emerald-300 border-emerald-400/40"
-                                : "bg-emerald-500/10 text-emerald-300 border-emerald-500/25"
-                            }`}
-                          >
-                            {lg.badge}
-                          </span>
-                        )}
                       </button>
                     );
                   })}
@@ -1471,7 +1466,7 @@ const LandingPage = () => {
                       <ChevronDown size={14} className="text-slate-400 transition-transform group-open:rotate-180" />
                     </summary>
                     <div className="grid grid-cols-2 gap-1.5 border-t border-white/5 p-2 sm:grid-cols-3">
-                      {[{ id: "", title: "All auction modes", icon: Globe }, ...AUCTION_MODE_CONFIG].map(({ id, title, icon: Icon }) => (
+                      {[{ id: "", title: "All auction modes", icon: Globe }, ...AUCTION_MODE_CONFIG].map(({ id, title, icon }) => (
                         <button key={id} type="button" aria-pressed={publicRoomMode === id}
                           onClick={e => {
                             setPublicRoomMode(id);
@@ -1480,7 +1475,7 @@ const LandingPage = () => {
                             dropdown.querySelector("summary").focus();
                           }}
                           className="flex items-center gap-1.5 rounded-lg border border-white/5 px-2 py-2.5 text-left text-[10px] font-bold text-slate-400 hover:bg-white/5 aria-pressed:border-white/20 aria-pressed:bg-white/10 aria-pressed:text-white">
-                          <Icon size={13} className="shrink-0" />{title}
+                          {React.createElement(icon, {size: 13, className: "shrink-0"})}{title}
                         </button>
                       ))}
                     </div>
@@ -1980,7 +1975,7 @@ const LandingPage = () => {
         }}
       />
 
-      <MiniGamesPromoSection />
+      <MiniGamesPromoSection key="mini-games" />
 
       <CommunitySection />
 

@@ -1,0 +1,114 @@
+import data from '../public/data/ipl-mini-games.json' with { type: 'json' };
+import { rateXI } from '../src/features/mini-games/draft/rouletteRating.js';
+import { availablePlayers, drawFranchises, drawRanking, randomOpenRank } from '../src/features/mini-games/draft/draft.js';
+import { getEligiblePlayersForStat, HOL_CATEGORY_BY_ID, STAT_KEYS } from '../src/features/mini-games/higher-or-lower/engine/statCategories.js';
+
+const lifetime = 15 * 60_000;
+const random = list => list[Math.floor(Math.random() * list.length)];
+const card = ({id, name, country, team, role, image}) => ({id, name, country, team, role,
+  image: image?.startsWith('data:image/svg+xml') ? undefined : image});
+
+export function createBattle(game, host, now) {
+  return { game, members: [host], phase: 'waiting', deadline: now + lifetime };
+}
+
+export function admitChallenger(room, member, guestOnline) {
+  if (room.phase !== 'waiting' || guestOnline || room.members[0].uid === member.uid) return false;
+  room.members[1] = member;
+  return true;
+}
+
+export function startMatch(room, now) {
+  const ranking = room.game === 'blind-ranking';
+  const stat = ranking ? random(STAT_KEYS) : null;
+  let draw;
+  if (ranking) {
+    const pool = getEligiblePlayersForStat(data.players, stat).filter(p =>
+      p.m >= 15 && p[stat] > 0 && (stat !== 'econ' || p.w >= 10));
+    const values = new Map(pool.map(p => [p.id, p[stat]]));
+    draw = drawRanking(Math.random, values).map(p => ({...card(p), value:values.get(p.id)}));
+  } else {
+    draw = drawFranchises().map(t => t.id);
+  }
+  delete room.ratings;
+  Object.assign(room, {
+    match: crypto.randomUUID(), phase:'playing', round:0, draw, stat,
+    slots: [Array(draw.length).fill(null), Array(draw.length).fill(null)],
+    locked: [false, false], rematch:[false, false], deadline:now + (ranking ? 20000 : 30000),
+  });
+}
+
+function options(room, seat) {
+  return availablePlayers({id:room.draw[room.round]}, room.slots[seat].filter(Boolean));
+}
+
+function place(room, seat, choice, automatic) {
+  const slots = room.slots[seat];
+  if (room.stat) {
+    const rank = automatic ? randomOpenRank(slots) : choice;
+    if (!Number.isInteger(rank) || slots[rank] !== null) return false;
+    slots[rank] = {...room.draw[room.round], automatic};
+  } else {
+    const pool = options(room, seat);
+    const player = automatic ? random(pool) : pool.find(p => p.id === choice);
+    if (!player) return false;
+    slots[room.round] = {...card(player), automatic};
+  }
+  room.locked[seat] = true;
+  return true;
+}
+
+function advance(room, now) {
+  if (!room.locked.every(Boolean)) return;
+  room.round++;
+  room.locked = [false, false];
+  if (room.round === room.draw.length) {
+    room.phase = 'done';
+    if (!room.stat) room.ratings = room.slots.map(rateXI);
+    room.deadline = now + lifetime;
+  } else {
+    room.deadline = now + (room.stat ? 20000 : 30000);
+  }
+}
+
+export function expireRound(room, now) {
+  if (room.phase !== 'playing' || now < room.deadline) return false;
+  for (const seat of [0, 1]) if (!room.locked[seat]) place(room, seat, null, true);
+  advance(room, now);
+  return true;
+}
+
+export function act(room, seat, command, now, opponentOnline = false) {
+  if (!room.members[seat] || !command || command.match !== room.match || now >= room.deadline) return false;
+  if (room.phase === 'done' && command.type === 'rematch' && opponentOnline && !room.rematch[seat]) {
+    room.rematch[seat] = true;
+    if (room.rematch.every(Boolean)) startMatch(room, now);
+    return true;
+  }
+  if (room.phase !== 'playing' || command.type !== 'pick' || room.locked[seat] ||
+      command.round !== room.round || !place(room, seat, command.choice, false)) return false;
+  advance(room, now);
+  return true;
+}
+
+export function view(room, seat, now) {
+  const {game, phase, match, stat, round, deadline, locked, rematch, slots, draw} = room;
+  const base = {game, phase, match, round, deadline, now, seat, locked, rematch,
+    names:room.members.map(m => m.name), category:HOL_CATEGORY_BY_ID.get(stat)?.label};
+  if (phase === 'waiting') return base;
+  if (phase === 'done') {
+    if (!stat) {
+      const ratings = room.ratings ?? slots.map(rateXI);
+      if (ratings.includes(null)) return {...base, slots};
+      const [a,b] = ratings.map(r => r.total);
+      return {...base, slots, ratings, winner:a === b ? null : a > b ? 0 : 1};
+    }
+    const answer = [...draw].sort((a,b) => stat === 'econ' ? a.value-b.value : b.value-a.value);
+    const scores = slots.map(list => list.filter((p,i) => p.id === answer[i].id).length);
+    const picks = slots.map(list => list.map(p => ({...card(p), automatic:p.automatic})));
+    return {...base, slots:picks, winner: scores[0] === scores[1] ? null : scores[0] > scores[1] ? 0 : 1};
+  }
+  if (stat) return {...base, current:card(draw[round]), mine:slots[seat].map(p => p && card(p))};
+  return {...base, team:draw[round], mine:slots[seat], other:slots[1-seat].slice(0,round),
+    choices:locked[seat] ? [] : options(room,seat).map(card)};
+}

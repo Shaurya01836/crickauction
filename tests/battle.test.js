@@ -1,0 +1,187 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { act, admitChallenger, createBattle, expireRound, startMatch, view } from '../battles/game.js';
+import { isOverseasPlayer } from '../src/lib/auctionDisplay.js';
+import { IPL_PLAYERS } from '../src/data/players.js';
+import { TEAMS } from '../src/data/teams.js';
+import data from '../public/data/ipl-mini-games.json' with { type: 'json' };
+import { STAT_KEYS } from '../src/features/mini-games/higher-or-lower/engine/statCategories.js';
+import { createSeededRng } from '../src/features/mini-games/shared/utils/seededRandom.js';
+import { rouletteRoster } from '../src/features/mini-games/draft/draft.js';
+import { rouletteProfiles } from '../src/features/mini-games/draft/rouletteProfiles.js';
+import { rateXI } from '../src/features/mini-games/draft/rouletteRating.js';
+
+function match(game) {
+  const room = createBattle(game, {name:'A',uid:'first'}, 0);
+  room.members.push({name:'B',uid:'second'});
+  startMatch(room, 0);
+  return room;
+}
+
+const pick = (r, choice) => ({type:'pick', choice, match:r.match, round:r.round});
+
+test('all 1v1 categories use solo cards, the surprise rule and distinct verified stats', t => {
+  const rng = createSeededRng('1v1 player selection');
+  const roster = new Map(IPL_PLAYERS.filter(p => TEAMS.some(team => team.id === p.team)).map(p => [p.id,p]));
+  const stats = new Map(data.players.map(p => [p.id,p]));
+  const random = t.mock.method(Math, 'random', rng);
+  for (const [i, stat] of STAT_KEYS.entries()) {
+    for (const chance of [0.39, 0.4]) {
+      random.mock.mockImplementationOnce(() => (i + 0.5) / STAT_KEYS.length);
+      random.mock.mockImplementationOnce(() => chance, random.mock.callCount() + 1);
+      const room = match('blind-ranking');
+      assert.equal(room.stat, stat);
+      assert.equal(new Set(room.draw.map(p => p.value)).size, 5);
+      let surprises = 0;
+      for (const p of room.draw) {
+        const solo = roster.get(p.id);
+        assert.ok(solo);
+        for (const key of ['name','role','country','team']) assert.equal(p[key], solo[key]);
+        assert.equal(p.image, solo.image?.startsWith('data:image/svg+xml') ? undefined : solo.image);
+        assert.equal(p.value, stats.get(p.id)[stat]);
+        if (solo.rating < 80 && (solo.stats?.matches ?? 0) < 80) surprises++;
+        assert.deepEqual(view(room,0,0).current,view(room,1,0).current);
+        expireRound(room,room.deadline);
+      }
+      assert.equal(surprises, chance < 0.4 ? 1 : 0);
+    }
+  }
+});
+
+test('only an offline challenger in a waiting room can be replaced', () => {
+  const host = {uid:'host'}, guest = {uid:'guest'}, friend = {uid:'friend'};
+  const room = createBattle('blind-ranking', host, 0);
+  assert.equal(admitChallenger(room, host, false), false);
+  assert.ok(admitChallenger(room, guest, false));
+  assert.equal(admitChallenger(room, friend, true), false);
+  assert.deepEqual(room.members, [host, guest]);
+  assert.ok(admitChallenger(room, friend, false));
+  startMatch(room, 1);
+  assert.equal(admitChallenger(room, guest, false), false);
+  while (room.phase === 'playing') expireRound(room, room.deadline);
+  assert.equal(admitChallenger(room, guest, false), false);
+  assert.deepEqual(room.members, [host, friend]);
+});
+
+test('ranking hides upcoming players and rival choices, scores exact ranks and requires mutual rematch', () => {
+  const r = match('blind-ranking');
+  assert.equal(r.deadline, 20000);
+  const ordered = [...r.draw].sort((a,b) => r.stat === 'econ' ? a.value-b.value : b.value-a.value);
+  assert.equal(new Set(ordered.map(p => p.value)).size,5);
+  const stale = pick(r, 0);
+  for (const player of r.draw) {
+    const rank = ordered.indexOf(player);
+    assert.equal(view(r,0,0).current.id, view(r,1,0).current.id);
+    assert.equal(act(r,0,pick(r,rank),1),true);
+    assert.equal(act(r,0,pick(r,0),2),false);
+    const rival = view(r,1,1);
+    for (const key of ['slots','draw','other','answer','members']) assert.ok(!(key in rival));
+    assert.ok(!('value' in rival.current));
+    assert.equal(act(r,1,pick(r,(rank+1)%5),3),true);
+    assert.equal(act(r,0,stale,4),false);
+  }
+  for (const seat of [0,1]) {
+    const result = view(r,seat,5);
+    assert.ok(!('ratings' in result));
+    assert.equal(result.winner,0);
+    for (const key of ['answer','scores','draw','mine','other','current']) assert.ok(!(key in result));
+    for (const [s,list] of result.slots.entries()) {
+      assert.deepEqual(list.map(p => p.id), r.slots[s].map(p => p.id));
+      for (const p of list) assert.ok(!('value' in p || 'rating' in p || 'stats' in p));
+    }
+  }
+  const reversed = [...r.slots].reverse();
+  assert.equal(view({...r,slots:reversed},0,5).winner,1);
+  assert.equal(view({...r,slots:[ordered,ordered]},1,5).winner,null);
+  const rematch = {type:'rematch',match:r.match};
+  assert.ok(act(r,0,rematch,6,true));
+  assert.equal(r.phase,'done');
+  assert.equal(act(r,1,rematch,7,false),false);
+  assert.equal(r.phase,'done');
+  assert.deepEqual(r.rematch,[true,false]);
+  assert.ok(act(r,1,rematch,7,true));
+  assert.equal(r.round,0);
+  assert.notEqual(r.match,stale.match);
+  assert.equal(act(r,0,stale,8),false);
+});
+
+test('roulette allows matching picks but enforces franchise, uniqueness and overseas cap', () => {
+  const r = match('franchise-roulette');
+  assert.equal(r.deadline,30000);
+  assert.equal(new Set(r.draw.slice(0,10)).size,10);
+  for (let i=0;i<11;i++) {
+    const a = view(r,0,i);
+    assert.equal(a.team,view(r,1,i).team);
+    assert.ok(a.choices.every(p => p.team === a.team));
+    const player = a.choices.find(p => isOverseasPlayer(p)) || a.choices[0];
+    assert.equal(act(r,0,pick(r,'wrong'),i),false);
+    assert.ok(act(r,0,pick(r,player.id),i));
+    assert.equal(view(r,1,i).other.length,i);
+    assert.ok(act(r,1,pick(r,player.id),i));
+  }
+  assert.equal(r.phase,'done');
+  assert.deepEqual(r.slots[0],r.slots[1]);
+  assert.equal(new Set(r.slots[0].map(p=>p.id)).size,11);
+  assert.equal(r.slots[0].filter(p=>isOverseasPlayer(p)).length,4);
+  assert.ok(!view(r,1,20).scores);
+  assert.equal(view(r,1,20).winner,null);
+  assert.doesNotMatch(JSON.stringify(r), /data:image\/svg/);
+  assert.equal(view(r,0,20).ratings,r.ratings);
+  assert.deepEqual(view(r,1,20).ratings,[rateXI(r.slots[0]),rateXI(r.slots[1])]);
+});
+
+test('Roulette profiles cover recorded IPL positions and XI scoring handles missing history', () => {
+  for (const [id,profile] of Object.entries(rouletteProfiles)) {
+    assert.ok(rouletteRoster.some(p => p.id === id));
+    assert.equal(profile.positions.length,11);
+    assert.ok(profile.positions.every(n => Number.isInteger(n) && n >= 0));
+    assert.ok(profile.positions.reduce((a,b) => a+b) <= profile.games);
+  }
+  const fallback = rouletteRoster.filter(p => !rouletteProfiles[p.id]).slice(0,11);
+  assert.ok(Number.isFinite(rateXI(fallback).total));
+  assert.equal(rateXI(fallback.slice(1)),null);
+  assert.equal(rateXI(Array(11).fill(fallback[0])),null);
+  assert.equal(rateXI([...fallback.slice(1),{id:'unknown'}]),null);
+});
+
+test('Roulette rewards order, treats openers equally and uses roster ratings on both clients', () => {
+  const xi = ['Virat Kohli','Shubman Gill','Suryakumar Yadav','Rishabh Pant','Hardik Pandya',
+    'Rinku Singh','Ravindra Jadeja','Rashid Khan','Mohammed Shami','Trent Boult','Jasprit Bumrah']
+    .map(name => rouletteRoster.find(p => p.name === name));
+  const other = [...xi].reverse();
+  const good = rateXI(xi);
+  const bad = rateXI(other);
+  assert.equal(good.quality,bad.quality);
+  assert.ok(good.position > bad.position && good.total > bad.total);
+  assert.deepEqual(rateXI([xi[1],xi[0],...xi.slice(2)]),good);
+  assert.deepEqual(rateXI(xi.map(({id}) => ({id,rating:1}))),good);
+  const r = match('franchise-roulette');
+  assert.ok(!('ratings' in view(r,0,0)));
+  r.phase = 'done';
+  r.slots = [xi,other];
+  for (const seat of [0,1]) {
+    assert.equal(view(r,seat,0).winner,0);
+    assert.deepEqual(view(r,seat,0).ratings,[good,bad]);
+  }
+  r.slots.reverse();
+  assert.equal(view(r,0,0).winner,1);
+});
+
+for (const game of ['blind-ranking','franchise-roulette']) {
+  test(game + ' resumes after storage roundtrip, fills only missing slots and rejects late picks', () => {
+    let r = match(game);
+    const first = pick(r,r.stat ? 1 : view(r,0,0).choices[0].id);
+    assert.equal(act(r,0,first,r.deadline),false);
+    assert.ok(act(r,0,first,1));
+    r = JSON.parse(JSON.stringify(r));
+    while (r.phase === 'playing') {
+      const now = r.deadline;
+      assert.equal(expireRound(r,now-1),false);
+      assert.ok(expireRound(r,now));
+      assert.equal(expireRound(r,now),false);
+    }
+    assert.equal(r.slots[0].filter(p=>!p.automatic).length,1);
+    assert.ok(r.slots[1].every(p=>p.automatic));
+    assert.equal(expireRound(r,r.deadline),false);
+  });
+}

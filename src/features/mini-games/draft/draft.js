@@ -58,7 +58,7 @@ const purchases = {
 };
 
 const miniProfiles = new Map([...officialMiniProfiles, ...appendedMiniProfiles].map(p => [p.name, p]));
-const rouletteRoster = TEAMS.flatMap(({ id }) => {
+export const rouletteRoster = TEAMS.flatMap(({ id }) => {
   const retained = getOfficialRetentions(id).players;
   return [
     ...roster.filter(p => retained.some(entry => entry.id === p.id)),
@@ -70,10 +70,23 @@ const rouletteRoster = TEAMS.flatMap(({ id }) => {
 const regulars = roster.filter(p => p.rating >= 80 || p.stats?.matches >= 80);
 const surprises = roster.filter(p => !regulars.includes(p));
 
-export function drawRanking(random = Math.random) {
+export function drawRanking(random = Math.random, values) {
   const surprise = random() < 0.4;
-  const draw = shuffleWithRng(regulars, random).slice(0, surprise ? 4 : 5);
-  if (surprise) draw.push(surprises[Math.floor(random() * surprises.length)]);
+  // Scored matches need five distinct values so each rank has exactly one answer.
+  const used = new Set();
+  const eligible = p => !values || (values.has(p.id) && !used.has(values.get(p.id)));
+  const draw = [];
+  for (const player of shuffleWithRng(regulars, random)) {
+    if (!eligible(player)) continue;
+    draw.push(player);
+    if (values) used.add(values.get(player.id));
+    if (surprise && draw.length === 4) {
+      const pool = surprises.filter(eligible);
+      if (pool.length) draw.push(pool[Math.floor(random() * pool.length)]);
+    }
+    if (draw.length === 5) break;
+  }
+  if (draw.length !== 5) throw new Error('Not enough players with distinct ranking values.');
   return shuffleWithRng(draw, random);
 }
 
