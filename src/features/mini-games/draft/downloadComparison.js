@@ -1,6 +1,6 @@
 import { downloadCanvas, drawCoverImage, loadImageWithCors, resolvePlayerImage } from '../shared/utils/shareScoreCard.js';
 
-export async function downloadComparison({slots, names, winner, game, ratings}, title) {
+export async function downloadComparison({slots, names, winner, game, ratings, scores}, title) {
   const canvas = document.createElement('canvas');
   canvas.width = 1080;
   const ranking = game === 'blind-ranking';
@@ -45,8 +45,9 @@ export async function downloadComparison({slots, names, winner, game, ratings}, 
     const accent = accents[seat];
     const x = seat ? 575 : 40;
     box(x,228,465,78,18,accent);
-    text(names[seat],x+18,268,33,ratings ? 302 : 425,'#08131a');
+    text(names[seat],x+18,268,33,ratings || scores ? 302 : 425,'#08131a');
     if (ratings) text(ratings[seat].total.toFixed(1),x+445,268,36,106,'#08131a','right');
+    else if (scores) text(String(scores[seat]),x+445,268,36,106,'#08131a','right');
     for (const [i,p] of players.entries()) {
       const y = 322 + i*step;
       const h = step - 8;
@@ -65,6 +66,6 @@ export async function downloadComparison({slots, names, winner, game, ratings}, 
   }
   text('VS',540,268,22,54,'#fff','center');
   text('crickauction.in/mini-games',40,canvas.height-43,24,530,accents[0]);
-  text(ranking ? 'Our picks' : 'XI rating out of 100',1040,canvas.height-43,24,465,muted,'right');
+  text(ranking ? 'Score out of 100' : 'XI rating out of 100',1040,canvas.height-43,24,465,muted,'right');
   return downloadCanvas(canvas, game + '-1v1.png');
 }

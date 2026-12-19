@@ -90,13 +90,43 @@ export function drawRanking(random = Math.random, values) {
   return shuffleWithRng(draw, random);
 }
 
+const rankPoints = [20, 12, 6, 0, 0];
+
+export function scoreRanking(list, answer) {
+  const ranks = list.map(p => answer.findIndex(a => a.id === p.id));
+  const distance = ranks.reduce((sum, r, i) => sum + rankPoints[Math.abs(i - r)], 0);
+  let pairs = 0;
+  for (let i = 0; i < ranks.length; i++) {
+    for (let j = i + 1; j < ranks.length; j++) {
+      if (ranks[i] < ranks[j]) pairs++;
+    }
+  }
+  const totalPairs = (ranks.length * (ranks.length - 1)) / 2;
+  return Math.round((distance + (totalPairs ? (pairs / totalPairs) * 100 : 0)) / 2);
+}
+
 export function randomOpenRank(slots) {
   const open = slots.flatMap((p, i) => p ? [] : [i]);
   return open[Math.floor(Math.random() * open.length)];
 }
 
-export function drawFranchises() {
-  return [...shuffleWithRng(TEAMS, Math.random), TEAMS[Math.floor(Math.random() * TEAMS.length)]];
+let lastOpenerId = null;
+
+export function drawFranchises(random = Math.random, previousOpenerId = lastOpenerId) {
+  const counts = new Map();
+  const draw = [];
+  for (let i = 0; i < 11; i++) {
+    const pool = TEAMS.filter(team =>
+      (counts.get(team.id) ?? 0) < 2 &&
+      (i > 0 || team.id !== previousOpenerId) &&
+      team.id !== draw[i - 1]?.id
+    );
+    const pick = pool[Math.floor(random() * pool.length)];
+    draw.push(pick);
+    counts.set(pick.id, (counts.get(pick.id) ?? 0) + 1);
+  }
+  lastOpenerId = draw[0].id;
+  return draw;
 }
 
 export function availablePlayers(team, picks) {

@@ -5,7 +5,8 @@ import { isOverseasPlayer } from '../../../lib/auctionDisplay.js';
 import PlayerAvatarImg from '../shared/components/PlayerAvatarImg.jsx';
 import { downloadMiniGameScoreCard } from '../shared/utils/shareScoreCard.js';
 import { playCorrectSound, playTickSound, playWrongSound } from '../shared/utils/soundEffects.js';
-import { availablePlayers, drawFranchises, drawRanking, randomOpenRank, startRankingTimer } from './draft.js';
+import { availablePlayers, drawFranchises, drawRanking, randomOpenRank, scoreRanking, startRankingTimer } from './draft.js';
+import { getEligiblePlayersForStat, HOL_CATEGORY_BY_ID, STAT_KEYS } from '../higher-or-lower/engine/statCategories.js';
 import { TEAMS } from '../../../data/teams.js';
 import { colors } from './wheel.js';
 import { rateXI } from './rouletteRating.js';
@@ -31,7 +32,7 @@ const positions = [
 
 const rankColors = ['#fcd34d', '#cbd5e1', '#f6a46c', '#8c9bb1', '#8c9bb1'];
 
-function Reveal({ player, number, sound, onExpire, room }) {
+function Reveal({ player, number, sound, onExpire, room, category }) {
   const [seconds, setSeconds] = useState(20);
   const tick = useEffectEvent(left => {
     setSeconds(left);
@@ -48,32 +49,48 @@ function Reveal({ player, number, sound, onExpire, room }) {
     return () => clearInterval(timer);
   }, [endsAt]);
 
-  return <div className="text-center">
-    <div className="mb-2 flex items-center justify-between text-xs md:mb-4 font-bold uppercase tracking-widest text-amber-200">
-      {room ? (room.category === 'Economy' ? 'Lowest economy first' : 'Highest ' + room.category.toLowerCase() + ' first') : `Player ${number} of 5`}
-      <span role="timer" className={`rounded-lg px-2 py-1 text-sm tabular-nums normal-case ${seconds <= 5 ? 'bg-red-400/15 text-red-300' : 'bg-amber-300/10'}`}>{seconds}s</span>
+  const cue = category ? (category === 'Economy' ? 'Lowest economy first' : 'Highest ' + category.toLowerCase() + ' first') : null;
+  return <div>
+    <div className="mb-3 flex items-center justify-between gap-3 text-xs">
+      <span className="truncate font-bold uppercase tracking-wider text-slate-300">{cue || `Player ${number} of 5`}</span>
+      <div className="flex shrink-0 items-center gap-2.5">
+        {cue && <span className="font-semibold tabular-nums text-slate-400">{number}/5</span>}
+        <span role="timer" className={`font-bold tabular-nums ${seconds <= 5 ? 'text-red-400' : 'text-amber-300'}`}>{seconds}s</span>
+      </div>
     </div>
-    <div aria-live="polite" className="relative isolate flex items-center gap-4 overflow-hidden rounded-2xl border border-white/15 p-2 md:p-3 text-left md:flex-col md:gap-3 md:py-6 md:text-center"
-      style={{ background: `radial-gradient(ellipse at 20% 0%, ${colors[player.team] || '#745422'}99, transparent 80%), #11141b` }}>
-      <span aria-hidden="true" className="absolute -right-3 -top-8 -z-10 rotate-12 font-pixel text-[10rem] leading-none text-white/5">?</span>
+    <div aria-live="polite" className="flex items-center gap-4 overflow-hidden rounded-xl border border-white/10 bg-[#12151c] p-3 text-left md:flex-col md:gap-3 md:px-5 md:py-7 md:text-center"
+      style={{ backgroundImage: `linear-gradient(180deg, ${colors[player.team] || '#334155'}24 0%, transparent 65%)` }}>
       <div className="relative shrink-0">
-        <PlayerAvatarImg player={player} className="size-[clamp(56px,10svh,88px)] rounded-xl bg-black/30 object-cover object-top shadow-xl ring-1 ring-white/20 md:size-36 lg:size-40" />
-        {colors[player.team] && <img src={`/logos/${player.team}.svg`} alt="" className="absolute -bottom-1 -right-2 size-7 rounded-full bg-white p-1 md:size-11" />}
+        <PlayerAvatarImg player={player} className="size-[clamp(64px,11svh,88px)] rounded-xl bg-black/40 object-cover object-top md:size-36 lg:size-40" />
+        {colors[player.team] && <img src={`/logos/${player.team}.svg`} alt="" className="absolute -bottom-1 -right-1 size-7 rounded-full bg-white p-1 md:size-10" />}
       </div>
-      <div className="min-w-0 md:mt-2">
-        <h2 className="break-words text-base font-black leading-tight tracking-tight md:text-2xl">{player.name}</h2>
-        <p className="mt-1 text-xs font-semibold text-slate-300 md:text-sm">{player.team || player.country} · {player.role}</p>
+      <div className="min-w-0 md:mt-1">
+        <h2 className="break-words text-lg font-extrabold leading-tight tracking-tight text-white md:text-2xl">{player.name}</h2>
+        <p className="mt-1 text-xs font-medium text-slate-400 md:text-sm">{[player.team || player.country, player.role].filter(Boolean).join(' · ')}</p>
       </div>
     </div>
-    <div className="mt-2 h-1 overflow-hidden md:mt-3 rounded-full bg-white/10">
-      <div className={`h-full origin-left motion-safe:transition-transform ${seconds <= 5 ? 'bg-red-400' : 'bg-amber-300'}`} style={{ transform: `scaleX(${seconds / 20})` }} />
+    <div className="mt-3 h-0.5 overflow-hidden bg-white/10">
+      <div className={`h-full origin-left motion-safe:transition-transform motion-safe:duration-200 ${seconds <= 5 ? 'bg-red-400' : 'bg-amber-300'}`} style={{ transform: `scaleX(${seconds / 20})` }} />
     </div>
-    <p className="mt-2 text-xs text-slate-300 md:mt-3 md:text-sm">{room?.locked[room.seat] ? 'Rank locked. Waiting for your friend…' : number === 5 ? 'Last player. One spot left.' : 'Pick a rank or the timer will choose for you.'}</p>
+    <p className="mt-2.5 text-center text-xs text-slate-400">{room?.locked[room.seat] ? 'Rank locked. Waiting for your friend…' : number === 5 ? 'One slot left.' : 'Choose a rank to lock in.'}</p>
   </div>;
 }
 
-export default function Round({ ranking, title, restart, sound, room, send }) {
-  const [draw] = useState(() => room ? [] : ranking ? drawRanking() : drawFranchises());
+export default function Round({ ranking, title, restart, sound, room, send, statPlayers }) {
+  const [setup] = useState(() => {
+    if (room) return { draw: [], stat: null };
+    if (!ranking) return { draw: drawFranchises(), stat: null };
+    if (statPlayers?.length) {
+      const stat = STAT_KEYS[Math.floor(Math.random() * STAT_KEYS.length)];
+      const pool = getEligiblePlayersForStat(statPlayers, stat).filter(p =>
+        p.m >= 15 && p[stat] > 0 && (stat !== 'econ' || p.w >= 10));
+      const values = new Map(pool.map(p => [p.id, p[stat]]));
+      return { stat, draw: drawRanking(Math.random, values).map(p => ({ ...p, value: values.get(p.id) })) };
+    }
+    return { draw: drawRanking(), stat: null };
+  });
+  const { draw, stat } = setup;
+  const statCategory = room?.category ?? HOL_CATEGORY_BY_ID.get(stat)?.label;
   const [localSlots, setSlots] = useState(() => Array(draw.length).fill(null));
   const slots = room?.mine ?? localSlots;
   const locked = room?.locked[room.seat];
@@ -85,6 +102,9 @@ export default function Round({ ranking, title, restart, sound, room, send }) {
   const position = positions[index];
   const done = !room && !current;
   const rating = done && !ranking ? rateXI(picks) : null;
+  const rankingScore = done && ranking && stat
+    ? scoreRanking(picks, [...draw].sort((a, b) => stat === 'econ' ? a.value - b.value : b.value - a.value))
+    : null;
   const compactXI = !ranking && !done;
   const [saving, setSaving] = useState(false);
   const overseas = picks.filter(p => isOverseasPlayer(p)).length;
@@ -120,37 +140,62 @@ export default function Round({ ranking, title, restart, sound, room, send }) {
   }
 
   return <>
-    <div className="mb-2 flex flex-wrap items-center justify-center gap-2 md:mb-5 md:justify-between">
+    <div className={`flex flex-wrap items-center justify-center gap-2 md:justify-between ${ranking && room ? 'mb-2 md:mb-4' : 'md:mb-4'}`}>
       <h1 className="sr-only md:not-sr-only md:font-pixel md:text-3xl">{title}</h1>
-      <span className="text-xs font-bold tabular-nums text-slate-300 md:text-sm">{ranking ? room ? `Player ${index+1} of 5` : <span className="hidden md:inline">No swaps</span> : `${picks.length}/11 picked · ${overseas}/4 overseas`}</span>
+      {ranking && room && <span className="text-xs font-bold tabular-nums text-slate-300 md:text-sm">Player {index+1} of 5</span>}
     </div>
-    <div className="grid grid-cols-1 items-start gap-2 md:grid-cols-2 md:gap-4">
-      <section className={panel}>
+    <div className="grid grid-cols-1 gap-2 md:grid-cols-2 md:gap-4 md:items-stretch">
+      <section className={`${panel} flex flex-col`}>
         {done ? <>
           <h2 role="status" className="font-pixel text-2xl text-emerald-200">{ranking ? 'Ranking locked' : 'Your XI is ready'}</h2>
-          {rating && <Rating rating={rating} />}
+          {rating && <Rating rating={rating} defaultOpen />}
+          {rankingScore != null && <div className="my-4 border-y border-white/10 py-4">
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">{statCategory}</span>
+              <span className="font-pixel text-4xl leading-none text-white">
+                {rankingScore}<span className="ml-1 font-sans text-sm font-medium text-slate-400">/100</span>
+              </span>
+            </div>
+            <div className="mt-3 h-1 overflow-hidden bg-white/10">
+              <div className="h-full origin-left bg-emerald-300" style={{ transform: `scaleX(${rankingScore / 100})` }} />
+            </div>
+          </div>}
           <p className="my-2 text-sm md:my-4 text-slate-300">{ranking ? 'Your top five are in. Share your list with friends.' : 'Save your playing XI and challenge a friend to build theirs.'}</p>
-          <button disabled={saving} onClick={download} className={action + ' w-full bg-emerald-200 text-black'}><Download size={17} />{saving ? 'Preparing image…' : ranking ? 'Download result' : 'Download XI'}</button>
-          {error && <p role="alert">Couldn’t save the image. Try again.</p>}
-          <button onClick={restart} className={action + ' mt-2 w-full bg-white/10'}><RotateCcw size={16} />Play again</button>
-        </> : ranking ? <Reveal key={current.id} player={current} number={index + 1} room={room} sound={sound}
-          onExpire={() => pick(current, randomOpenRank(slots), true)} /> : locked ? <div className="flex min-h-24 items-center gap-3"><Player player={slots[index]} /><LockKeyhole className="ml-auto text-emerald-200" size={18} /></div> : phase === 'choose' ? <>
-          <h2 role="status" className="flex items-center gap-2 rounded-xl border-l-4 bg-white/5 p-2 font-pixel text-sm md:text-lg" style={{ borderColor: colors[current.id] }}><img src={current.logo} alt="" className="size-8 md:size-10" />{current.id} · {position} (#{picks.length + 1})</h2>
-          <p className="my-3 text-xs text-slate-400">{overseas === 4 ? 'Overseas limit reached. Indian players only.' : 'Choose a player for this spot. Your pick is final.'}</p>
-          <div className="max-h-[46dvh] space-y-1 overflow-y-auto md:max-h-[48dvh] md:space-y-2">
-            {(room?.choices ?? availablePlayers(current, picks)).map(p => <button key={p.id} onClick={() => pick(p, picks.length)} className="flex w-full cursor-pointer items-center gap-3 rounded-xl bg-white/5 p-2 hover:bg-cyan-200/10"><Player player={p} /><Plus className="ml-auto shrink-0 text-cyan-200" size={18} /></button>)}
+          <div className="mt-auto pt-2">
+            <button disabled={saving} onClick={download} className={action + ' w-full bg-emerald-200 text-black'}><Download size={17} />{saving ? 'Preparing image…' : ranking ? 'Download result' : 'Download XI'}</button>
+            {error && <p role="alert">Couldn’t save the image. Try again.</p>}
+            <button onClick={restart} className={action + ' mt-2 w-full bg-white/10'}><RotateCcw size={16} />Play again</button>
+          </div>
+        </> : ranking ? <Reveal key={current.id} player={current} number={index + 1} room={room} category={statCategory} sound={sound}
+          onExpire={() => pick(current, randomOpenRank(slots), true)} /> : locked ? <div className="flex min-h-24 items-center gap-3"><Player player={slots[index]} /><LockKeyhole className="ml-auto text-slate-500" size={16} /></div> : phase === 'choose' ? <>
+          <div role="status" className="flex items-center gap-2.5 border-b border-white/10 pb-3">
+            <img src={current.logo} alt="" className="size-8 shrink-0 md:size-9" />
+            <div className="min-w-0 flex-1">
+              <h2 className="font-pixel text-sm text-white md:text-lg">{current.id} · {position}</h2>
+              <p className="text-xs text-slate-400">{overseas === 4 ? 'Overseas limit reached — Indian players only.' : 'Pick one player. Picks are final.'}</p>
+            </div>
+            <span className="shrink-0 text-xs font-semibold tabular-nums text-slate-400">#{picks.length + 1}</span>
+          </div>
+          <div className="mt-1 max-h-[46dvh] divide-y divide-white/[.07] overflow-y-auto md:max-h-[48dvh]">
+            {(room?.choices ?? availablePlayers(current, picks)).map(p => <button key={p.id} onClick={() => pick(p, picks.length)} className="flex w-full cursor-pointer items-center gap-3 px-1 py-2.5 transition-colors hover:bg-white/[.04] active:bg-white/[.07]"><Player player={p} /><Plus className="ml-auto shrink-0 text-slate-500" size={17} /></button>)}
           </div>
         </> : <>
-          <h2 className="text-center font-pixel text-base text-cyan-200 md:text-lg">{picks.length === 10 ? 'Bonus spin' : 'Spin'} · {position} (#{picks.length + 1})</h2>
+          <div className="mb-1 text-center">
+            <h2 className="font-pixel text-base text-white md:text-lg">{picks.length === 10 ? 'Final pick' : position}</h2>
+            <p className="text-xs font-medium text-slate-400">Slot #{picks.length + 1} of 11</p>
+          </div>
           <Wheel automatic={!!room} team={current} spinning={phase === 'spinning'} sound={sound} onSpin={setPhase} />
-          <p className="text-center text-xs text-slate-300 md:text-sm"><span className="hidden md:inline">Each spin fills the next spot in your XI. </span>Remember to pick a wicketkeeper.</p>
+          <p className="mt-auto text-center text-xs text-slate-400 md:text-sm">Remember to pick a wicketkeeper.</p>
         </>}
       </section>
-      <section className={ranking ? panel : 'min-w-0 rounded-2xl border border-white/10 bg-[#0c0d10] p-3 md:rounded-3xl md:px-4'}>
-        <h2 className={`mb-2 font-pixel text-base md:mb-3 md:text-lg ${compactXI ? 'max-md:sr-only' : ''}`}>{ranking ? 'Your top five' : 'Your XI'}</h2>
-        <ol className={ranking ? 'space-y-1.5 md:space-y-2' : compactXI ? 'grid grid-cols-2 gap-x-2 md:block' : ''}>
+      <section className={ranking ? panel : 'min-w-0 rounded-2xl border border-white/10 bg-[#0c0d10] p-3 md:rounded-3xl md:p-5'}>
+        <div className="mb-2 flex items-baseline justify-between gap-2 md:mb-3">
+          <h2 className="font-pixel text-base md:text-lg">{ranking ? 'Your top five' : 'Your XI'}</h2>
+          {!ranking && <span className="text-xs font-semibold tabular-nums text-slate-400">{picks.length}/11 · {overseas}/4 OS</span>}
+        </div>
+        <ol className={ranking ? 'divide-y divide-white/[.07]' : compactXI ? 'grid grid-cols-2 gap-x-2 md:block md:divide-y md:divide-white/[.07]' : 'divide-y divide-white/[.07]'}>
           {slots.map((p, i) => <li key={i} style={ranking ? { '--rank': rankColors[i] } : undefined}>
-            {!ranking ? <div className={`flex items-center border-b border-white/5 md:gap-2 md:text-sm ${compactXI ? 'min-h-[clamp(28px,4.8svh,44px)] gap-1 text-xs leading-tight md:min-h-0' : 'h-9 gap-2 text-[13px]'} md:h-[clamp(32px,5.6dvh,48px)] ${i === picks.length ? 'bg-cyan-300/5 text-cyan-200' : 'text-slate-400'}`}>
+            {!ranking ? <div className={`flex items-center md:gap-2.5 md:text-sm ${compactXI ? 'min-h-[clamp(28px,4.8svh,44px)] gap-1 text-xs leading-tight max-md:border-b max-md:border-white/[.07] md:min-h-0' : 'h-10 gap-2 text-[13px]'} md:h-[clamp(36px,5.6dvh,48px)] ${i === picks.length ? 'bg-white/[.04] px-1 text-white' : 'px-1 text-slate-400'}`}>
               <span className="w-4 shrink-0 text-center text-xs font-bold tabular-nums md:w-6">{i+1}</span>
               {p ? <>
                 <PlayerAvatarImg player={p} className={`size-6 shrink-0 rounded-lg object-cover md:size-7 ${compactXI ? 'max-md:hidden' : ''}`} />
@@ -158,20 +203,17 @@ export default function Round({ ranking, title, restart, sound, room, send }) {
                 <span className={compactXI ? "hidden text-xs md:inline" : "text-xs"}>{p.country}</span>
                 <img src={`/logos/${p.team}.svg`} alt={p.team} className="size-5 shrink-0 md:size-6" />
               </> : positions[i]}
-            </div> : p ? <div className="flex min-h-12 items-center gap-2 rounded-xl border-l-2 border-[var(--rank)] bg-white/5 px-2 py-1 md:min-h-14 md:gap-3 md:py-2">
-              <span className="w-6 shrink-0 text-center font-pixel text-[var(--rank)]">{i+1}</span>
+            </div> : p ? <div className="flex min-h-14 items-center gap-3 py-2 md:min-h-16">
+              <span className="w-6 shrink-0 text-center font-pixel text-lg text-[var(--rank)]">{i+1}</span>
               <Player player={p} />
-              <LockKeyhole className="ml-auto mr-1 shrink-0 text-slate-500" size={14} />
-            </div> : <button disabled={locked} aria-label={`Lock ${current.name} at rank ${i+1}`} onClick={() => pick(current, i)} className="flex min-h-12 w-full md:min-h-14 cursor-pointer items-center gap-3 rounded-xl border border-white/10 bg-white/[.025] px-2 text-sm text-slate-300 transition-colors hover:border-[var(--rank)] hover:bg-white/5 active:bg-white/10">
-              <span className="grid size-9 place-items-center rounded-lg bg-white/5 font-pixel text-lg text-[var(--rank)]">{i+1}</span>
-              Lock in here <Plus className="ml-auto mr-2 text-[var(--rank)]" size={18} />
+              <LockKeyhole className="ml-auto shrink-0 text-slate-600" size={14} />
+            </div> : <button disabled={locked} aria-label={`Lock ${current.name} at rank ${i+1}`} onClick={() => pick(current, i)} className="flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-lg px-1 py-2 text-sm text-slate-400 transition-colors hover:bg-white/[.04] hover:text-white active:bg-white/[.07] disabled:cursor-default disabled:opacity-50 md:min-h-16">
+              <span className="w-6 shrink-0 text-center font-pixel text-lg text-[var(--rank)]">{i+1}</span>
+              <span>Place here</span>
+              <Plus className="ml-auto shrink-0 text-slate-500" size={17} />
             </button>}
           </li>)}
         </ol>
-        {room?.other?.length > 0 && <details className="mt-3 text-xs text-slate-300">
-          <summary className="cursor-pointer py-2">Friend’s picks ({room.other.length})</summary>
-          <ol>{room.other.map((p,i) => <li className="py-1" key={p.id}>{i+1}. {p.name} · {p.team}</li>)}</ol>
-        </details>}
       </section>
     </div>
   </>;

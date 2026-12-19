@@ -7,11 +7,11 @@ const sum = values => values.reduce((total,n) => total+n,0);
 const has = (p, pattern) => p.traits?.some(t => pattern.test(t));
 
 function roleFit(player, position) {
-  if (player.role === 'Bowler') return position >= 8 ? 100 : position === 7 ? 80 : 55;
-  if (has(player,/Opener/)) return position <= 3 ? 100 : position <= 5 ? 80 : 55;
-  if (has(player,/Finisher/)) return position >= 5 && position <= 7 ? 100 : position <= 8 ? 80 : 55;
-  if (player.role === 'All-Rounder') return position >= 4 && position <= 8 ? 95 : 80;
-  return position <= 6 ? 95 : position === 7 ? 80 : 55;
+  if (player.role === 'Bowler') return position >= 8 ? 100 : position === 7 ? 70 : position === 6 ? 30 : 0;
+  if (has(player,/Opener/)) return position <= 3 ? 100 : position <= 5 ? 65 : position <= 7 ? 25 : 0;
+  if (has(player,/Finisher/)) return position >= 5 && position <= 7 ? 100 : position <= 8 ? 70 : position <= 9 ? 30 : 10;
+  if (player.role === 'All-Rounder') return position >= 4 && position <= 8 ? 95 : position === 3 || position === 9 ? 70 : 40;
+  return position <= 6 ? 95 : position === 7 ? 70 : position === 8 ? 35 : 0;
 }
 
 function positionFit(player, position) {
@@ -29,7 +29,7 @@ function positionFit(player, position) {
   frequency.forEach((count,i) => {
     if (count >= Math.min(peak, innings * 0.2)) distance = Math.min(distance,Math.abs(i+1-position));
   });
-  const fit = [100,95,80][distance] ?? 55;
+  const fit = [100, 85, 55, 25, 10][distance] ?? 0;
   const weight = Math.min(1,innings/10);
   return fallback + (fit-fallback)*weight;
 }
@@ -48,13 +48,18 @@ export function rateXI(lineup) {
   const quality = sum(players.map(p => p.rating))/11;
   const position = sum(players.map((p,i) => positionFit(p,i+1)))/11;
   const options = players.filter(bowlingOption);
+  const topBowlers = [...options].sort((a,b) => b.rating - a.rating).slice(0,5);
   const pace = options.some(p => roleHint(p) === 'Pacer' || has(p,/Pace All-Rounder|Express Pace|Death Specialist/));
   const spin = options.some(p => roleHint(p) === 'Spinner' || has(p,/Spin All-Rounder|Spinner/));
-  const bowling = Math.min(5,options.length)*16 + (pace ? 10 : 0) + (spin ? 10 : 0);
+  const bowling = Math.round((sum(topBowlers.map(p => p.rating))/5)*0.8 + (pace ? 10 : 0) + (spin ? 10 : 0));
   const keeper = players.some(p => p.role === 'Wicket-Keeper');
   const depth = players.slice(0,7).filter(p => p.role !== 'Bowler').length;
   const finisher = players.slice(4,7).some(p => has(p,/Finisher/) || (rouletteProfiles[p.id]?.positions.slice(5,7).some(n => n >= 5)));
-  const balance = (keeper ? 45 : 0) + depth*5 + (finisher ? 20 : 0);
-  const total = quality*0.5 + position*0.25 + bowling*0.15 + balance*0.1;
+  const bowlersInTop5 = players.slice(0,5).filter(p => p.role === 'Bowler').length;
+  const battersInTail = players.slice(7).filter(p => p.role === 'Batsman' || p.role === 'Wicket-Keeper').length;
+  const balance = Math.max(0, (keeper ? 35 : 0) + depth*4 + (finisher ? 17 : 0) + (options.length >= 6 ? 10 : 0) + (pace && spin ? 10 : 0) - bowlersInTop5*20 - battersInTail*15);
+  const raw = quality*0.4 + position*0.35 + bowling*0.15 + balance*0.1;
+  const orderFactor = Math.min(1, 0.45 + 0.65*(position/100));
+  const total = raw*orderFactor;
   return {total:Math.round(total*10)/10, quality:Math.round(quality), position:Math.round(position), bowling, balance};
 }

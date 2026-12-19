@@ -75,6 +75,9 @@ function Results({room, title, send}) {
     <div className="grid grid-cols-2 gap-x-3">
       <h2 className="py-2 text-sm font-bold text-emerald-200">You</h2>
       <h2 className="truncate py-2 text-sm font-bold text-amber-200">{room.names[rival]}</h2>
+      {room.scores && [seat,rival].map(s => <div key={s} className="pb-2 font-pixel text-2xl text-white">
+        {room.scores[s]}<span className="ml-1 font-sans text-xs font-medium text-slate-400">/100</span>
+      </div>)}
       {room.ratings && [seat,rival].map(s => <Rating key={s} rating={room.ratings[s]} />)}
       {slots[seat].flatMap((player,i) => [player,slots[rival][i]].map((p,column) =>
         <div key={i + '-' + column} className="flex min-h-14 items-center gap-2 border-t border-white/10 py-1 text-xs sm:text-sm">

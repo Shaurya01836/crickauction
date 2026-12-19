@@ -1,6 +1,6 @@
 import data from '../public/data/ipl-mini-games.json' with { type: 'json' };
 import { rateXI } from '../src/features/mini-games/draft/rouletteRating.js';
-import { availablePlayers, drawFranchises, drawRanking, randomOpenRank } from '../src/features/mini-games/draft/draft.js';
+import { availablePlayers, drawFranchises, drawRanking, randomOpenRank, scoreRanking } from '../src/features/mini-games/draft/draft.js';
 import { getEligiblePlayersForStat, HOL_CATEGORY_BY_ID, STAT_KEYS } from '../src/features/mini-games/higher-or-lower/engine/statCategories.js';
 
 const lifetime = 15 * 60_000;
@@ -28,7 +28,7 @@ export function startMatch(room, now) {
     const values = new Map(pool.map(p => [p.id, p[stat]]));
     draw = drawRanking(Math.random, values).map(p => ({...card(p), value:values.get(p.id)}));
   } else {
-    draw = drawFranchises().map(t => t.id);
+    draw = drawFranchises(Math.random, room.draw?.[0] ?? null).map(t => t.id);
   }
   delete room.ratings;
   Object.assign(room, {
@@ -104,11 +104,15 @@ export function view(room, seat, now) {
       return {...base, slots, ratings, winner:a === b ? null : a > b ? 0 : 1};
     }
     const answer = [...draw].sort((a,b) => stat === 'econ' ? a.value-b.value : b.value-a.value);
-    const scores = slots.map(list => list.filter((p,i) => p.id === answer[i].id).length);
+    const exact = slots.map(list => list.filter((p,i) => p.id === answer[i].id).length);
+    const scores = slots.map(list => scoreRanking(list, answer));
+    const winner = scores[0] === scores[1]
+      ? (exact[0] === exact[1] ? null : exact[0] > exact[1] ? 0 : 1)
+      : (scores[0] > scores[1] ? 0 : 1);
     const picks = slots.map(list => list.map(p => ({...card(p), automatic:p.automatic})));
-    return {...base, slots:picks, winner: scores[0] === scores[1] ? null : scores[0] > scores[1] ? 0 : 1};
+    return {...base, slots:picks, scores, winner};
   }
   if (stat) return {...base, current:card(draw[round]), mine:slots[seat].map(p => p && card(p))};
-  return {...base, team:draw[round], mine:slots[seat], other:slots[1-seat].slice(0,round),
+  return {...base, team:draw[round], mine:slots[seat],
     choices:locked[seat] ? [] : options(room,seat).map(card)};
 }

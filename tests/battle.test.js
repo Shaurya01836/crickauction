@@ -84,12 +84,18 @@ test('ranking hides upcoming players and rival choices, scores exact ranks and r
     const result = view(r,seat,5);
     assert.ok(!('ratings' in result));
     assert.equal(result.winner,0);
-    for (const key of ['answer','scores','draw','mine','other','current']) assert.ok(!(key in result));
+    assert.deepEqual(result.scores,[100,54]);
+    for (const key of ['answer','draw','mine','other','current']) assert.ok(!(key in result));
     for (const [s,list] of result.slots.entries()) {
       assert.deepEqual(list.map(p => p.id), r.slots[s].map(p => p.id));
       for (const p of list) assert.ok(!('value' in p || 'rating' in p || 'stats' in p));
     }
   }
+  const near = [ordered[1], ordered[0], ordered[2], ordered[4], ordered[3]];
+  const flipped = [...ordered].reverse();
+  const nearVsFlip = view({...r, slots:[near, flipped]}, 0, 5);
+  assert.deepEqual(nearVsFlip.scores, [74, 16]);
+  assert.equal(nearVsFlip.winner, 0);
   const reversed = [...r.slots].reverse();
   assert.equal(view({...r,slots:reversed},0,5).winner,1);
   assert.equal(view({...r,slots:[ordered,ordered]},1,5).winner,null);
@@ -108,7 +114,12 @@ test('ranking hides upcoming players and rival choices, scores exact ranks and r
 test('roulette allows matching picks but enforces franchise, uniqueness and overseas cap', () => {
   const r = match('franchise-roulette');
   assert.equal(r.deadline,30000);
-  assert.equal(new Set(r.draw.slice(0,10)).size,10);
+  assert.equal(r.draw.length,11);
+  assert.ok(new Set(r.draw).size >= 6);
+  for (let i=0;i<r.draw.length;i++) {
+    assert.ok(r.draw.filter(t => t === r.draw[i]).length <= 2);
+    if (i > 0) assert.notEqual(r.draw[i], r.draw[i-1]);
+  }
   for (let i=0;i<11;i++) {
     const a = view(r,0,i);
     assert.equal(a.team,view(r,1,i).team);
@@ -116,7 +127,7 @@ test('roulette allows matching picks but enforces franchise, uniqueness and over
     const player = a.choices.find(p => isOverseasPlayer(p)) || a.choices[0];
     assert.equal(act(r,0,pick(r,'wrong'),i),false);
     assert.ok(act(r,0,pick(r,player.id),i));
-    assert.equal(view(r,1,i).other.length,i);
+    assert.ok(!('other' in view(r,1,i)));
     assert.ok(act(r,1,pick(r,player.id),i));
   }
   assert.equal(r.phase,'done');
