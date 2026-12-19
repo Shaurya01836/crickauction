@@ -2,7 +2,7 @@ import confetti from 'canvas-confetti';
 
 let audioCtx = null;
 
-function getCtx() {
+export function getGameAudioContext() {
   if (typeof window === 'undefined') return null;
   const Ctx = window.AudioContext || window.webkitAudioContext;
   if (!Ctx) return null;
@@ -13,7 +13,7 @@ function getCtx() {
 
 function playTone(freq, startOffset, duration, type = 'triangle', volume = 0.08) {
   try {
-    const ctx = getCtx();
+    const ctx = getGameAudioContext();
     if (!ctx) return;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();

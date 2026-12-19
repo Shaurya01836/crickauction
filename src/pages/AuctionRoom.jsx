@@ -42,6 +42,7 @@ import ArchivedAuctionNotice from '../components/ArchivedAuctionNotice';
 import PageBackground from '../components/PageBackground';
 import ConfirmDialog from '../components/ConfirmDialog';
 import AuctionCountdown from '../components/AuctionCountdown';
+import { warmAudioWhenIdle } from '../lib/warmAudioWhenIdle.js';
 import { AuctionRoomAd, AuctionTeamsInFeedAd, AuctionSidebarActivityAd, DEFAULT_AUCTION_ROOM_SLOT } from '../components/AdSlot';
 import useRoomServer from '../hooks/useRoomServer';
 import { SERVER_LOCAL, withServerParam } from '../lib/auctionServers';
@@ -682,6 +683,7 @@ const AuctionRoom = () => {
    const isMini = currentAuction?.auctionType === 'mini' || currentAuction?.type === 'mini';
 
    const playerCategories = useMemo(() => {
+      if (!showPlayersOverlay) return null;
       const soldIds = new Set();
       const soldWithBids = {};
       roomTeams.forEach(t => {
@@ -740,9 +742,10 @@ const AuctionRoom = () => {
             ? bandSetLabel(p)
             : '';
       return { upcoming, sold, unsold, poolSet };
-   }, [currentAuction?.playerOrder, currentAuction?.auctionType, currentAuction?.type, displayAuctionState?.playerId, roomTeams]);
+   }, [showPlayersOverlay, currentAuction?.playerOrder, currentAuction?.auctionType, currentAuction?.settings, roomMode, displayAuctionState?.playerId, roomTeams]);
 
    const playerSections = useMemo(() => {
+      if (!playerCategories) return [];
       let players = [];
       if (activeOverlayTab === 'pool') {
          players = playerCategories.upcoming;
@@ -802,6 +805,9 @@ const AuctionRoom = () => {
 
    useEffect(() => {
       if (typeof window === 'undefined') return;
+      const cancelWarmup = warmAudioWhenIdle(() => {
+         audioCtxRef.current ??= new (window.AudioContext || window.webkitAudioContext)();
+      });
       const unlockAudio = () => {
          hasUserGestureRef.current = true;
          if (audioCtxRef.current && audioCtxRef.current.state === 'suspended') {
@@ -813,6 +819,7 @@ const AuctionRoom = () => {
       return () => {
          window.removeEventListener('pointerdown', unlockAudio);
          window.removeEventListener('keydown', unlockAudio);
+         cancelWarmup();
       };
    }, []);
 
@@ -876,6 +883,7 @@ const AuctionRoom = () => {
          }
 
          const ctx = audioCtxRef.current;
+         audioCtxRef.current = null;
          if (ctx && ctx.state !== 'closed') {
             ctx.close().catch(() => {
                // The context may already be closing; nothing else to release.

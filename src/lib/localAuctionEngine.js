@@ -7,7 +7,7 @@ import { ALL_PLAYERS, auctionPlayerById, getPlayerByOrderIndex, getNextBidAmount
 import { evaluateBotBid } from './botEngine.js';
 import { simulateBotLot, simulateRemainingAuction } from './botSimulation.js';
 import { applyTradeToTeams, evaluateBotTradeOffer, validateTradeOffer } from './tradeEngine.js';
-import { computeExtendedTimerEndsAt } from './auctionTransactions.js';
+import { computeExtendedTimerEndsAt, recoverLotTimer } from './auctionTransactions.js';
 
 export const SCHEMA_VERSION = 1;
 export const MAX_SOLO_SAVES = 5;
@@ -122,7 +122,7 @@ export function localAuctionReducer(state, action) {
       const humanState = isMini
         ? toPreState(
             humanTeamId,
-            calculateCustomTeamState(humanTeamId, action.customRetainedIds || action.customRetentions?.[humanTeamId]),
+            calculateCustomTeamState(humanTeamId, action.customRetainedIds || action.customRetentions?.[humanTeamId], initialSettings),
           )
         : isMega2025 ? toMega2025State(humanTeamId) : null;
 
@@ -159,7 +159,7 @@ export function localAuctionReducer(state, action) {
       modeTeams.forEach((t, idx) => {
         if (t.id === humanTeamId) return;
         const botId = `bot_${t.id}`;
-        const botState = isMini ? toPreState(t.id, calculateCustomTeamState(t.id)) : isMega2025 ? toMega2025State(t.id) : null;
+        const botState = isMini ? toPreState(t.id, calculateCustomTeamState(t.id, null, initialSettings)) : isMega2025 ? toMega2025State(t.id) : null;
         const botArchetype = ARCHETYPES[(idx + (Math.abs(Number(seed)) || 0)) % ARCHETYPES.length];
         const botName = pickRandomBotName(usedBotNames, initRng, auctionType);
         usedBotNames.push(botName);
@@ -952,7 +952,13 @@ export function loadLocalSoloRoom(roomId) {
     if (!parsed || parsed.version !== SCHEMA_VERSION || !parsed.data) {
       return null;
     }
-    return parsed.data;
+    const state = parsed.data;
+    if (state.status === 'active') {
+      const live = state.currentAuction || state.currentLot;
+      const recovered = recoverLotTimer(live, state.settings?.bidTimer, 'pausedRemainingMs');
+      if (recovered !== live) state.currentAuction = state.currentLot = recovered;
+    }
+    return state;
   } catch (err) {
     console.warn(`[localEngine] Could not load local solo room ${roomId}:`, err);
     return null;

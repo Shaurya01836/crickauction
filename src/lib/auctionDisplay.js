@@ -147,6 +147,7 @@ export const computeTeamSpent = ({ budget, budgetRemaining, spent } = {}) => {
 export const pausedRemainingMs = (live) => {
   if (!live) return 0;
   if (live.remainingMs != null) return Math.max(0, toFiniteNumber(live.remainingMs, 0));
+  if (live.pausedRemainingMs != null) return Math.max(0, toFiniteNumber(live.pausedRemainingMs, 0));
   if (live.pausedAt != null) {
     return Math.max(0, toFiniteNumber(live.timerEndsAt, 0) - toFiniteNumber(live.pausedAt, 0));
   }

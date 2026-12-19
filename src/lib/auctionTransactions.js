@@ -11,6 +11,24 @@ export const NORMAL_BID_EXTENSION_MS = 3000;
 export const ULTRA_LATE_BID_EXTENSION_MS = 4000;
 export const ULTRA_LATE_THRESHOLD_MS = 1000;
 
+// A missing clock is not evidence that bidding ended. Keep valid overdue lots due.
+export function recoverLotTimer(live, bidTimer, remainingKey = 'remainingMs') {
+  if (live?.status !== 'bidding' && live?.status !== 'paused') return live;
+  const bidding = live.status === 'bidding';
+  const key = bidding ? 'timerEndsAt' : remainingKey;
+  const value = typeof live[key] === 'string' ? toFiniteNumber(live[key], null) : live[key];
+  if (Number.isFinite(value) && (bidding ? value > 0 : value >= 0)) {
+    return value === live[key] ? live : { ...live, [key]: value };
+  }
+  if (!bidding && live.pausedAt > 0 && live.timerEndsAt > live.pausedAt) {
+    const remaining = live.timerEndsAt - live.pausedAt;
+    if (Number.isFinite(remaining)) return { ...live, [remainingKey]: remaining };
+  }
+  const seconds = toFiniteNumber(bidTimer, 10);
+  return { ...live, status: 'paused', timerEndsAt: null, pausedAt: null,
+    [remainingKey]: (seconds > 0 ? seconds : 10) * 1000 };
+}
+
 /**
  * Extends remaining lot countdown on a new bid (+4s when <1s left, +3s otherwise),
  * capped at the room's configured `timerMs` so timers never overflow.

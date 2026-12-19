@@ -10,9 +10,9 @@ export const TOTAL_SALARY_CAP_CR = 130.0;
 export const IPL_2027_RETENTIONS = {
   "CSK": {
     "name": "CSK",
-    "totalSpent": 99.95,
+    "totalSpent": 93.95,
     "retentionDeduction": 2,
-    "remainingPurse": 28.05,
+    "remainingPurse": 34.05,
     "players": [
       {
         "id": "p_130",
@@ -53,14 +53,6 @@ export const IPL_2027_RETENTIONS = {
         "price": 10,
         "isOverseas": true,
         "isTraded": false
-      },
-      {
-        "id": "p_279",
-        "name": "Liam Livingstone",
-        "role": "All-Rounder",
-        "price": 6,
-        "isOverseas": true,
-        "isTraded": true
       },
       {
         "id": "p_303",
@@ -2380,16 +2372,44 @@ export const IPL_2027_RELEASED_PLAYERS = [
 /**
  * Get the authentic starting retained squad for a franchise.
  */
-export function getOfficialRetentions(teamId) {
+export function getOfficialRetentions(teamId, settings) {
+  // December Mini rooms created before the withdrawal have no retention version.
+  if (teamId === 'CSK' && settings?.miniRoster === '2027-12-03' && !settings.miniRetentions) {
+    const players = [...IPL_2027_RETENTIONS.CSK.players];
+    players.splice(5, 0, {
+      id: 'p_279', name: 'Liam Livingstone', role: 'All-Rounder',
+      price: 6, isOverseas: true, isTraded: true,
+    });
+    return { ...IPL_2027_RETENTIONS.CSK, players, remainingPurse: 28.05, totalSpent: 99.95 };
+  }
   return IPL_2027_RETENTIONS[teamId] || null;
+}
+
+export function lobbyRetentions(room, teamId) {
+  if (room?.auctionType !== 'mini' || !teamId) return null;
+  const saved = room.roomTeams?.find(t => t.teamId === teamId) ?? room.vacantTeams?.[teamId];
+  const defaults = getOfficialRetentions(teamId, room.settings);
+  if (!saved) return defaults;
+  const players = saved.squad ?? defaults?.players;
+  return {
+    remainingPurse: saved.budgetRemaining ?? defaults?.remainingPurse,
+    totalSpent: saved.spent ?? defaults?.totalSpent,
+    players: players?.every(p => p?.name && p.role) ? players : players?.map(entry => {
+      if (entry?.name && entry.role) return entry;
+      const id = typeof entry === 'string' ? entry : entry?.id;
+      const profile = defaults?.players.find(p => p.id === id);
+      if (typeof entry === 'string') return profile ?? { id, name: id };
+      return { ...profile, ...entry, name: entry?.name ?? profile?.name ?? id, price: entry?.price ?? entry?.bid ?? profile?.price };
+    }),
+  };
 }
 
 /**
  * Calculate dynamic purse & squad when a user releases or retains players.
  * Every released player refunds their salary to remainingPurse.
  */
-export function calculateCustomTeamState(teamId, customRetainedPlayerIds = null) {
-  const official = IPL_2027_RETENTIONS[teamId];
+export function calculateCustomTeamState(teamId, customRetainedPlayerIds = null, settings) {
+  const official = getOfficialRetentions(teamId, settings);
   if (!official) return { remainingPurse: 130.0, totalSpent: 0, retainedSquad: [], releasedPlayers: [] };
 
   if (!customRetainedPlayerIds) {

@@ -15,6 +15,8 @@ import {
 } from '../src/lib/localAuctionEngine.js';
 import { IPL_PLAYERS } from '../src/data/players.js';
 import { auctionPlayerById, getNextBidAmount } from '../src/lib/auctionRules.js';
+import { createSoloBotLoop } from '../src/lib/soloAuctionSession.js';
+import { pausedRemainingMs } from '../src/lib/auctionDisplay.js';
 
 test('Solo managers can bid their full purse in every auction mode', () => {
   for (const auctionType of ['mega', 'mega2025', 'vintage', 'mini', 'sprint11', 'sprint5', 'legends', 'hundred']) {
@@ -360,6 +362,28 @@ test(`INIT_AUCTION: ${auctionType} opens with 81+ then role groups in descending
 }
 
 // ─── Test 5: Persistence with Schema Versioning & Safe Recovery ───
+test('a Solo save with a broken deadline waits for resume instead of settling the bid', () => {
+  let state = localAuctionReducer(null, {
+    type: 'INIT_AUCTION', roomId: 'SOLO-CLOCK', auctionType: 'mini',
+    humanUser: {uid:'human', team:'MI'}, settings:{bidTimer:15}, now:1000,
+  });
+  state = localAuctionReducer(state, {type:'PLACE_BID', bidderId:'human', now:1001});
+  state.currentAuction.timerEndsAt = NaN;
+  assert.ok(saveLocalSoloRoom(state));
+  const saved = loadLocalSoloRoom(state.id);
+  assert.equal(saved.currentAuction.status, 'paused');
+  assert.equal(saved.currentLot, saved.currentAuction);
+  assert.equal(pausedRemainingMs(saved.currentAuction), 15000);
+  assert.equal(saved.currentAuction.highBidderId, 'human');
+  assert.equal(saved.currentAuction.currentBid, state.currentAuction.currentBid);
+  const loop = createSoloBotLoop({getState:() => saved, updateState:() => assert.fail('unexpected action')});
+  assert.equal(loop.tick(99000), null);
+  const resumed = localAuctionReducer(saved, {type:'RESUME_AUCTION', now:100000});
+  assert.equal(resumed.currentAuction.timerEndsAt, 115000);
+  assert.deepEqual(resumed.roomTeams, saved.roomTeams);
+  deleteLocalSoloRoom(state.id);
+});
+
 test('saveLocalSoloRoom & loadLocalSoloRoom: version check, corrupt recovery, and round-trip', () => {
   const testState = {
     id: 'SOLO-SAVE1',

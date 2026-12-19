@@ -1,6 +1,6 @@
 import { teamHistoryStatements } from './teamHistory.js';
 import { auctionReactions, reactionCooldownMs } from '../src/lib/auctionReactions.js';
-import { createRoom, presence, command, alarmRoom, nextDeadline, scheduleBot } from './room.js';
+import { createRoom, presence, command, alarmRoom, nextDeadline, scheduleBot, restoreRoomState } from './room.js';
 
 function changes(before, after, path, ops) {
   if (before === after) return;
@@ -28,9 +28,27 @@ export class AuctionRoomDO {
     this.sql = ctx.storage.sql;
     this.sql.exec('CREATE TABLE IF NOT EXISTS state (key TEXT PRIMARY KEY, value TEXT NOT NULL)');
   }
-  read() {
+  read({ handlingAlarm = false } = {}) {
     // A new instance reloads from SQLite after hibernation. Callers clone before editing.
-    return this.cachedState ??= Object.fromEntries([...this.sql.exec('SELECT key,value FROM state')].map(row => [row.key, JSON.parse(row.value)]));
+    if (this.cachedState) return this.cachedState;
+    const room = Object.fromEntries([...this.sql.exec('SELECT key,value FROM state')].map(row => [row.key, JSON.parse(row.value)]));
+    const restored = restoreRoomState(room);
+    // Persist a repaired clock and notify existing sockets through the normal save path.
+    if (restored !== room) {
+      this.ctx.waitUntil(this.save(room, restored, 'AUCTION_STATUS').catch(error => {
+        if (this.cachedState !== restored) throw error;
+        return this.schedule(restored);
+      }));
+    } else if (!handlingAlarm && (room.dirty ||
+      (room.status === 'active' && ['sold', 'unsold'].includes(room.currentAuction.status) && room.currentAuction.timerEndsAt != null))) {
+      this.ctx.waitUntil(this.ensureRecoveryAlarm(room));
+    }
+    return this.cachedState = restored;
+  }
+  async ensureRecoveryAlarm(room) {
+    // A restart can interrupt the gap between committing a repair and setting its alarm.
+    const alarm = await this.ctx.storage.getAlarm();
+    if (this.cachedState === room && (alarm == null || alarm > nextDeadline(room))) await this.schedule(room);
   }
   put(key, value) {
     this.cachedState = undefined;
@@ -53,7 +71,7 @@ export class AuctionRoomDO {
     await this.ctx.storage.setAlarm(at);
     alarm.at = at;
   }
-  async save(before, r, type) {
+  save(before, r, type) {
     const ops = [];
     let message;
     const dirty = !before.id || ['PLAYER_UPDATED','PLAYER_REMOVED'].includes(type) ||
@@ -85,7 +103,7 @@ export class AuctionRoomDO {
         } catch { /* An already closed peer is handled by webSocketClose. */ }
       }
     }
-    await scheduled;
+    return scheduled;
   }
   async fetch(request) {
     const id = new URL(request.url).pathname.split('/').pop();
@@ -158,7 +176,7 @@ export class AuctionRoomDO {
     if (current.id) return current;
     if (records.results[0]?.status === 'archived') return { archived: true };
     if (!parts.results.length || parts.results.length !== parts.results[0].total) return current;
-    const room = JSON.parse(parts.results.map(row => row.data).join(''));
+    const room = restoreRoomState(JSON.parse(parts.results.map(row => row.data).join('')), { importing: true });
     room.createdAt = records.results[0]?.created_at || Date.now();
     room.legacyImport = true;
     scheduleBot(room, Date.now());
@@ -211,7 +229,7 @@ export class AuctionRoomDO {
   webSocketError(ws) { return this.webSocketClose(ws); }
   async alarm() {
     this.confirmedAlarm = undefined;
-    const before = this.read();
+    const before = this.read({ handlingAlarm: true });
     if (!before.id) return;
     const r = structuredClone(before);
     const type = alarmRoom(r, Date.now());

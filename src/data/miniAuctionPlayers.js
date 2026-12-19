@@ -337,6 +337,7 @@ const legacyCount = 468;
 const MINI_WITHDRAWN_IDS = new Set([
   'p_1187',      // Jake Fraser-McGurk (withdrew from IPL 2027)
   'p_116',       // Mitchell Marsh (withdrew from IPL 2027 / removed from LSG)
+  'p_279',       // Liam Livingstone retired from the IPL before the 2027 auction
   'mini2027_17', // Kusal Mendis (not in updated 16.12.26 IPL list)
   'mini2027_79', // Will Sutherland (not in updated 16.12.26 IPL list)
   'mini2027_82', // Riley Meredith (not in updated 16.12.26 IPL list)

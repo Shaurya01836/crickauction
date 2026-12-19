@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { convertLegacyRoom } from '../cloudflare/importLegacyRooms.mjs';
 import { DatabaseSync } from 'node:sqlite';
 import { AuctionRoomDO } from '../cloudflare/AuctionRoomDO.js';
+import { lobbyRetentions } from '../src/data/retentions.js';
 import { getPlayerByOrderIndex } from '../src/lib/auctionRules.js';
 import { isOverseasPlayer } from '../src/lib/auctionDisplay.js';
 import { auctionReactions, reactionCooldownMs } from '../src/lib/auctionReactions.js';
@@ -13,10 +14,12 @@ function fixture() {
   const sockets = [];
   const directoryStatements = [];
   const ctx = {
+    waitUntil(promise) { ctx.background = promise; },
     acceptWebSocket(ws) { sockets.push(ws); },
     getWebSockets: uid => sockets.filter(s => !uid || s.uid === uid),
     storage: { sql: { exec: (sql,...args) => sqlite.prepare(sql).all(...args) },
       transactionSync(fn) { sqlite.exec('BEGIN'); try { fn(); sqlite.exec('COMMIT'); } catch (e) { sqlite.exec('ROLLBACK'); throw e; } },
+      getAlarm() { return ctx.deadline ?? null; },
       setAlarm(at) { ctx.deadline = at; }, deleteAlarm() { ctx.deadline = null; } },
   };
   const directory = new DatabaseSync(':memory:');
@@ -47,6 +50,39 @@ function fixture() {
   }
   return {ctx, directory, directoryStatements, socket, http, send, stateWrites, read: () => room.read(), get room() {return room;}, restore() {room = new AuctionRoomDO(ctx,env);} };
 }
+test('Mini lobby keeps the saved CSK squad through a switch, restart and manager handoff', async () => {
+  const f = fixture();
+  assert.equal((await f.http('host', {type:'create', team:'MI', auctionType:'mini'})).status, 200);
+  const host = f.socket('host');
+  assert.equal(lobbyRetentions(f.read(), 'CSK').remainingPurse, 34.05);
+  const settings = { ...f.read().settings };
+  delete settings.miniRetentions;
+  f.room.put('settings', settings);
+  f.restore();
+  assert.equal(lobbyRetentions(f.read(), 'CSK').remainingPurse, 28.05);
+  assert.equal(await f.send(host, {type:'team', team:'CSK'}), undefined);
+  const original = f.read().roomTeams[0];
+  assert.equal(original.squad.length, 19);
+  assert.equal(original.squad[5].id, 'p_279');
+  assert.equal(original.budgetRemaining, 28.05);
+  // A saved assignment must win over both versions of the default roster.
+  const custom = { ...original, squad: original.squad.slice(1), budgetRemaining: 46.05, spent: 81.95 };
+  f.room.put('roomTeams', [custom]);
+  const preview = {players: custom.squad, remainingPurse: 46.05, totalSpent: 81.95};
+  assert.deepEqual(lobbyRetentions(f.read(), 'CSK'), preview);
+  assert.equal(await f.send(host, {type:'team', team:'MI'}), undefined);
+  f.restore();
+  assert.deepEqual(lobbyRetentions(f.read(), 'CSK'), preview);
+  assert.equal(await f.send(host, {type:'team', team:'CSK'}), undefined);
+  assert.deepEqual(f.read().roomTeams[0], custom);
+  assert.equal(await f.send(host, {type:'team', team:'MI'}), undefined);
+  assert.equal((await f.http('guest',{type:'join',team:'CSK'})).status, 200);
+  f.restore();
+  assert.equal(f.read().roomTeams.find(t => t.teamId === 'CSK').userId, 'guest');
+  assert.deepEqual(lobbyRetentions(f.read(), 'CSK'), preview);
+  assert.equal(f.read().vacantTeams.CSK, undefined);
+});
+
 async function lobby(isPublic = false) {
   const f = fixture();
   assert.equal((await f.http('host',{type:'create',name:'Host',team:'MI',auctionType:'mega',isPublic})).status,200);
@@ -356,6 +392,264 @@ test('manual bot additions, bids and alarm retries leave D1 history and director
   assert.equal(rowsWritten(),ended);
   assert.deepEqual(f.directory.prepare('SELECT user_id FROM teams ORDER BY user_id').all().map(r=>r.user_id),['guest','host','third']);
 });
+test('a failed recovery alarm retries once and a restart restores a missing directory alarm', async t => {
+  t.mock.timers.enable({apis:['Date'], now:10000});
+  const f = await lobby();
+  await f.send(f.host, {type:'start'});
+  await f.room.alarm();
+  f.room.put('currentAuction', {...f.read().currentAuction, timerEndsAt:null});
+  f.ctx.deadline = null;
+  const set = t.mock.method(f.ctx.storage, 'setAlarm');
+  set.mock.mockImplementationOnce(async () => { throw Error('interrupted'); });
+  set.mock.mockImplementationOnce(async () => { throw Error('offline'); }, 1);
+  f.restore();
+  assert.equal(f.read().currentAuction.status, 'paused');
+  await assert.rejects(f.ctx.background, /offline/);
+  assert.equal(set.mock.callCount(), 2);
+  f.restore();
+  assert.ok(f.read().dirty);
+  await f.ctx.background;
+  assert.equal(f.ctx.deadline, 10100);
+  f.restore();
+  assert.ok(f.read().dirty);
+  await f.ctx.background;
+  assert.equal(set.mock.callCount(), 3);
+  t.mock.timers.tick(100);
+  await f.room.alarm();
+  assert.equal(f.read().dirty, null);
+  assert.equal(f.ctx.deadline, null);
+  assert.equal(f.directory.prepare('SELECT status FROM auctions').get().status, 'paused');
+});
+
+test('restart replaces a late alarm but preserves an earlier wake-up', async t => {
+  t.mock.timers.enable({apis:['Date'], now:10000});
+  const f = await lobby();
+  await f.send(f.host, {type:'start'});
+  const deadline = f.read().currentAuction.timerEndsAt;
+  const set = t.mock.method(f.ctx.storage, 'setAlarm');
+  for (const alarm of [deadline - 1, deadline, deadline + 1]) {
+    f.ctx.deadline = alarm;
+    f.restore();
+    assert.ok(f.read().dirty);
+    await f.ctx.background;
+    assert.equal(f.ctx.deadline, alarm > deadline ? 10100 : alarm);
+  }
+  assert.equal(set.mock.callCount(), 1);
+});
+
+test('a late alarm lookup cannot replace a newer schedule', async t => {
+  const f = await lobby();
+  let finish;
+  t.mock.method(f.ctx.storage, 'getAlarm', () => new Promise(resolve => { finish = resolve; }));
+  const set = t.mock.method(f.ctx.storage, 'setAlarm');
+  f.restore();
+  assert.ok(f.read().dirty);
+  await f.send(f.host, {type:'start'});
+  assert.equal(set.mock.callCount(), 1);
+  finish(null);
+  await f.ctx.background;
+  assert.equal(set.mock.callCount(), 1);
+});
+
+for (const outcome of ['sold', 'unsold']) {
+  test(`missing ${outcome} deadline advances once without repeating settlement`, async t => {
+    t.mock.timers.enable({apis:['Date'], now:10000});
+    const f = await lobby();
+    await f.send(f.host, {type:'start'});
+    const player = f.read().currentAuction.playerId;
+    if (outcome === 'sold') assert.equal(await f.send(f.host, {type:'bid', expectedPlayerId:player}), undefined);
+    t.mock.timers.tick(f.read().currentAuction.timerEndsAt - Date.now());
+    await f.room.alarm();
+    const saved = structuredClone(f.read());
+    assert.equal(saved.currentAuction.status, outcome);
+    delete saved.currentAuction.timerEndsAt;
+    f.room.put('currentAuction', saved.currentAuction);
+    f.ctx.deadline = null;
+    f.restore();
+    assert.equal(f.read().currentAuction.status, outcome);
+    await f.ctx.background;
+    assert.ok(f.ctx.deadline > 0 && f.ctx.deadline <= Date.now());
+    f.ctx.deadline = null;
+    f.restore();
+    assert.equal(f.read().currentAuction.status, outcome);
+    await f.ctx.background;
+    assert.ok(f.ctx.deadline > 0 && f.ctx.deadline <= Date.now());
+    await f.room.alarm();
+    await f.room.alarm();
+    assert.equal(f.read().currentIndex, 1);
+    assert.equal(f.read().currentAuction.status, 'bidding');
+    assert.deepEqual(f.read().roomTeams, saved.roomTeams);
+    assert.deepEqual(f.read().messages, saved.messages);
+  });
+}
+
+test('a conflicting settled result cannot advance by alarm or manager pass', async () => {
+  const f = await lobby();
+  await f.send(f.host, {type:'start'});
+  await f.room.alarm();
+  const playerId = f.read().currentAuction.playerId;
+  const teams = structuredClone(f.read().roomTeams);
+  for (const status of ['sold', 'unsold']) {
+    f.room.put('currentAuction', {status, playerId, currentBid:2, highBidderId:'host', timerEndsAt:0});
+    f.restore();
+    assert.equal(f.read().currentAuction.timerEndsAt, null);
+    await f.ctx.background;
+    assert.equal(f.ctx.deadline, null);
+    await f.room.alarm();
+    assert.match(await f.send(f.host,{type:'pass',expectedPlayerId:playerId,expectedStatus:status}), /inconsistent/);
+    assert.equal(f.read().currentIndex, 0);
+    assert.deepEqual(f.read().roomTeams, teams);
+  }
+});
+
+test('cold recovery pauses a broken bidding clock, syncs D1 and settles exactly once after host resume', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: 10000 });
+  const f = await lobby();
+  await f.send(f.host, {type:'start'});
+  const id = f.read().currentAuction.playerId;
+  assert.equal(await f.send(f.host, {type:'bid', expectedPlayerId:id}), undefined);
+  const teams = structuredClone(f.read().roomTeams);
+  const live = f.read().currentAuction;
+  f.room.put('currentAuction', {...live, timerEndsAt:null});
+  f.room.put('botAt', 9999);
+  f.restore();
+  await f.room.alarm();
+  await f.ctx.background;
+  const paused = f.read();
+  assert.equal(paused.currentAuction.status, 'paused');
+  assert.equal(paused.currentAuction.remainingMs, 10000);
+  assert.equal(paused.currentAuction.highBidderId, 'host');
+  assert.equal(paused.currentAuction.currentBid, live.currentBid);
+  assert.deepEqual(paused.roomTeams, teams);
+  assert.equal(paused.botAt, null);
+  assert.equal(f.ctx.deadline, null);
+  assert.equal(f.directory.prepare('SELECT status FROM auctions').get().status, 'paused');
+  assert.ok(f.guest.events.some(e => e.ops?.some(([path,value]) => path.join('.') === 'currentAuction.status' && value === 'paused')));
+  f.restore();
+  const writes = f.stateWrites();
+  assert.equal(f.read().currentAuction.status, 'paused');
+  assert.equal(f.stateWrites(), writes);
+  await f.room.webSocketClose(f.host);
+  f.host = f.socket('host');
+  await f.http('host', {type:'join'});
+  assert.equal(f.read().currentAuction.status, 'paused');
+  assert.ok(await f.send(f.guest, {type:'resume'}));
+  assert.ok(await f.send(f.guest, {type:'bid', expectedPlayerId:id}));
+  assert.equal(await f.send(f.host, {type:'resume'}), undefined);
+  assert.equal(f.read().currentAuction.timerEndsAt, 20000);
+  assert.equal(await f.send(f.guest, {type:'bid', expectedPlayerId:id}), undefined);
+  const bid = f.read().currentAuction.currentBid;
+  t.mock.timers.tick(f.read().currentAuction.timerEndsAt - Date.now());
+  await f.room.alarm();
+  await f.room.alarm();
+  assert.equal(f.read().currentAuction.status, 'sold');
+  const winner = f.read().roomTeams.find(team => team.userId === 'guest');
+  assert.equal(winner.squad.filter(p => p.id === id).length, 1);
+  assert.equal(winner.budgetRemaining, 120 - bid);
+  t.mock.timers.tick(5000);
+  await f.room.alarm();
+  assert.equal(f.read().currentIndex, 1);
+  assert.equal(f.read().currentAuction.status, 'bidding');
+});
+
+test('a paused room preserves recoverable time and safely replaces missing remaining time', async () => {
+  const f = await lobby();
+  await f.send(f.host, {type:'start'});
+  const live = {...f.read().currentAuction, status:'paused', pausedAt:10000, timerEndsAt:14250};
+  f.room.put('currentAuction', live);
+  f.restore();
+  assert.equal(f.read().currentAuction.remainingMs, 4250);
+  assert.equal(f.read().currentAuction.pausedAt, 10000);
+  await f.ctx.background;
+  f.room.put('currentAuction', {...live, timerEndsAt:null, remainingMs:'broken'});
+  f.restore();
+  assert.equal(f.read().currentAuction.remainingMs, 10000);
+  assert.equal(f.read().currentAuction.pausedAt, null);
+  await f.ctx.background;
+});
+
+test('valid overdue lots still settle after a restart', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: 10000 });
+  const f = await lobby();
+  await f.send(f.host, {type:'start'});
+  t.mock.timers.tick(16000);
+  f.restore();
+  await f.room.alarm();
+  assert.equal(f.read().currentAuction.status, 'unsold');
+});
+
+test('both legacy entry points reject conflicting results even with valid timers', async () => {
+  const f = await lobby();
+  await f.send(f.host, {type:'start'});
+  const room = f.read();
+  const teams = Object.fromEntries(room.roomTeams.map(t => [t.id,t]));
+  const unknown = fixture();
+  unknown.directory.prepare('INSERT INTO legacy_room_parts VALUES(?,0,1,?)').run(room.id, JSON.stringify({...room, auctionType:'unknown'}));
+  await assert.rejects(unknown.room.restoreLegacy(room.id), /Unknown auction type/);
+  for (const status of ['sold','unsold']) {
+    const live = {...room.currentAuction, status, currentBid:2, highBidderId:'host'};
+    assert.throws(() => convertLegacyRoom(room.id, {room, live, teams}), /Cannot verify/);
+    const staged = fixture();
+    staged.directory.prepare('INSERT INTO legacy_room_parts VALUES(?,0,1,?)').run(room.id, JSON.stringify({...room, currentAuction:live}));
+    await assert.rejects(staged.room.restoreLegacy(room.id), /Cannot verify/);
+    assert.equal(staged.read().id, undefined);
+  }
+});
+
+test('legacy import and staged restoration recover broken timers without starting bots', async () => {
+  const f = await lobby();
+  await f.send(f.host, {type:'addBot', team:'GT'});
+  await f.send(f.host, {type:'start'});
+  const old = f.read();
+  const teams = Object.fromEntries(old.roomTeams.map(t => [t.id,t]));
+  for (const timerEndsAt of [undefined, null, 0, -1, 'invalid']) {
+    const live = {...old.currentAuction, timerEndsAt};
+    const converted = convertLegacyRoom(old.id, {room:old, live, teams});
+    assert.equal(converted.currentAuction.status, 'paused');
+    assert.equal(converted.currentAuction.playerId, live.playerId);
+    assert.equal(converted.currentAuction.remainingMs, 10000);
+  }
+  const staged = fixture();
+  const room = {...old, currentAuction:{...old.currentAuction, timerEndsAt:null}};
+  staged.directory.prepare('INSERT INTO legacy_room_parts VALUES(?,0,1,?)').run(old.id, JSON.stringify(room));
+  const restored = await staged.room.restoreLegacy(old.id);
+  assert.equal(restored.currentAuction.status, 'paused');
+  assert.equal(restored.botAt, null);
+  assert.deepEqual(restored.roomTeams, old.roomTeams);
+});
+
+test('staged active room restores missing settings before scheduling a bot', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: 10000 });
+  const f = fixture();
+  await f.http('host', {type:'create', team:'MI', auctionType:'mini'});
+  const host = f.socket('host');
+  assert.equal(await f.send(host, {type:'addBot', team:'CSK'}), undefined);
+  assert.equal(await f.send(host, {type:'start'}), undefined);
+  const old = structuredClone(f.read());
+  delete old.settings;
+  const restored = fixture();
+  restored.directory.prepare('INSERT INTO legacy_room_parts VALUES(?,0,1,?)').run(old.id, JSON.stringify(old));
+  const room = await restored.room.restoreLegacy(old.id);
+  assert.deepEqual(room.settings, {budget:130, bidTimer:10});
+  assert.ok(room.botAt > Date.now() && room.botAt < room.currentAuction.timerEndsAt);
+  assert.deepEqual(room.currentAuction, old.currentAuction);
+  restored.restore();
+  assert.deepEqual(restored.read().settings, room.settings);
+});
+
+test('cold load fills missing mode defaults without writing or overriding custom settings', async () => {
+  const f = fixture();
+  assert.equal((await f.http('host', {type:'create', auctionType:'hundred'})).status, 200);
+  f.room.put('settings', {bidTimer: 15, autoFillBots: false});
+  f.restore();
+  const writes = f.stateWrites();
+  assert.deepEqual(f.read().settings, {budget: 2.05, bidTimer: 15, autoFillBots: false});
+  assert.equal(f.stateWrites(), writes);
+  f.room.put('settings', {budget: '2.1', bidTimer: null});
+  f.restore();
+  assert.deepEqual(f.read().settings, {budget: 2.1, bidTimer: 10});
+});
+
 test('staged legacy room retains its code, roster, purse and paused lot after restore', async () => {
   const f = await lobby();
   await f.send(f.host,{type:'start'});
@@ -641,16 +935,4 @@ test('archived socket closes terminally while existing room connections require 
   assert.equal(active.read().currentAuction.status, 'paused');
   assert.equal(active.directoryStatements.length, 0);
   assert.equal(accepted.length, 1);
-});
-
-test('cloud Mini rejects trade commands without changing squads', async () => {
-  const f = fixture();
-  await f.http('host',{type:'create',team:'MI',auctionType:'mini'});
-  await f.http('guest',{type:'join',team:'CSK'});
-  const host = f.socket('host'), guest = f.socket('guest');
-  const squads = structuredClone(f.read().roomTeams);
-  const requested = squads.find(team => team.teamId === 'CSK').squad[0];
-  assert.ok(await f.send(host,{type:'trade',toTeamId:'CSK',offerPlayerIds:[],requestPlayerIds:[requested.id]}));
-  assert.ok(await f.send(guest,{type:'answerTrade',id:'old-offer',accept:true}));
-  assert.deepEqual(f.read().roomTeams, squads);
 });

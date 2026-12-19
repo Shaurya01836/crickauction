@@ -1,5 +1,5 @@
-import { generatePlayerOrder, getPlayerByOrderIndex, getNextUnsoldPlayerIndex, getSquadConstraintError } from '../src/lib/auctionRules.js';
-import { transactBid, transactTeamSale } from '../src/lib/auctionTransactions.js';
+import { generatePlayerOrder, getPlayerByOrderIndex, getNextUnsoldPlayerIndex, getSquadConstraintError, getSquadEntryId } from '../src/lib/auctionRules.js';
+import { recoverLotTimer, transactBid, transactTeamSale } from '../src/lib/auctionTransactions.js';
 import { calculateBotDelay } from '../src/lib/soloAuctionSession.js';
 import { evaluateBotBid } from '../src/lib/botEngine.js';
 import { simulateBotLot } from '../src/lib/botSimulation.js';
@@ -9,6 +9,7 @@ import { getTeamsForMode, pickRandomBotName } from '../src/data/teams.js';
 import { MATCHMAKING_COUNTDOWN_MS, getNextMatchmakingHost } from '../src/lib/matchmaking.js';
 import { formatPurse } from '../src/lib/auctionDisplay.js';
 
+const defaultBidTimer = 10;
 const modes = new Map(Object.entries({
   mega: [120, 25, 8], mega2025: [120, 25, 8], mini: [130, 25, 8], hundred: [2.05, 16, 4],
   sprint5: [60, 5, 2], sprint11: [90, 11, 4], legends: [100, 11, 4],
@@ -19,7 +20,7 @@ function requireRule(ok, message) {
 }
 const humans = r => r.players.filter(p => !p.isBot);
 // Existing lobbies keep the bot policy they started with.
-const canAutoFill = r => r.settings.autoFillBots !== false && r.isPublic && humans(r).filter(p => p.isOnline).length >= 3;
+const canAutoFill = r => r.settings?.autoFillBots !== false && r.isPublic && humans(r).filter(p => p.isOnline).length >= 3;
 const teams = r => getTeamsForMode(r.auctionType);
 const free = r => teams(r).filter(t => !r.players.some(p => p.team === t.id));
 const lotPlayer = r => getPlayerByOrderIndex(r.playerOrder[r.currentIndex], r.auctionType, r.settings);
@@ -28,9 +29,19 @@ function log(r, now, text, extra = {}) {
   r.messages.push({ id: crypto.randomUUID(), timestamp: now, userId: 'system', userName: 'System', type: 'log', text, ...extra });
   r.messages = r.messages.slice(-50);
 }
+function releaseTeam(r, id) {
+  if (r.status === 'waiting' && r.auctionType === 'mini' && !r.settings?.miniRetentions) {
+    const csk = r.roomTeams.find(t => t.userId === id && t.teamId === 'CSK');
+    if (csk) {
+      const { teamId, squad, spent, budgetRemaining } = csk;
+      (r.vacantTeams ??= {}).CSK = { teamId, squad, spent, budgetRemaining };
+    }
+  }
+  r.roomTeams = r.roomTeams.filter(t => t.userId !== id);
+}
 function removePlayer(r, id) {
   r.players = r.players.filter(p => p.id !== id);
-  r.roomTeams = r.roomTeams.filter(t => t.userId !== id);
+  releaseTeam(r, id);
 }
 function seat(r, id, name, team, isBot = false, retained) {
   let player = r.players.find(p => p.id === id);
@@ -47,14 +58,16 @@ function seat(r, id, name, team, isBot = false, retained) {
   }
   if (player.team === team) return;
   Object.assign(player, { team, teamName: franchise?.name || 'Unknown' });
-  r.roomTeams = r.roomTeams.filter(t => t.userId !== id);
+  releaseTeam(r, id);
   if (team) {
-    const mini = r.auctionType === 'mini' && calculateCustomTeamState(team, retained);
+    const saved = r.auctionType === 'mini' && team === 'CSK' && r.vacantTeams?.CSK;
+    if (saved) delete r.vacantTeams.CSK;
+    const mini = r.auctionType === 'mini' && calculateCustomTeamState(team, retained, r.settings);
     const mega2025 = r.auctionType === 'mega2025' ? buildMega2025InitialTeams([franchise])[0] : null;
     r.roomTeams.push({ id: r.id + '_' + id, auctionId: r.id, userId: id, teamId: team, teamName: franchise.name,
-      budgetRemaining: mini?.remainingPurse ?? mega2025?.budget ?? r.settings.budget,
-      spent: mini?.totalSpent ?? (mega2025 ? r.settings.budget - mega2025.budget : 0),
-      squad: mini?.retainedSquad ?? mega2025?.squad ?? [] });
+      budgetRemaining: saved?.budgetRemaining ?? mini?.remainingPurse ?? mega2025?.budget ?? r.settings.budget,
+      spent: saved?.spent ?? mini?.totalSpent ?? (mega2025 ? r.settings.budget - mega2025.budget : 0),
+      squad: saved?.squad ?? mini?.retainedSquad ?? mega2025?.squad ?? [] });
   }
 }
 export function createRoom(id, uid, a, now) {
@@ -62,14 +75,60 @@ export function createRoom(id, uid, a, now) {
   const [budget, squadLimit, overseasLimit] = modes.get(a.auctionType);
   const r = { id, hostId: uid, hostName: String(a.name || 'Manager').slice(0,100), server: 'server-1', status: 'waiting',
     isPublic: a.isPublic === true, isMatchmaking: a.isMatchmaking === true, auctionType: a.auctionType,
-    squadLimit, overseasLimit, settings: { budget, bidTimer: 10, autoFillBots: false,
-      ...(a.auctionType === 'mini' && { miniRoster: '2027-12-03' }),
+    squadLimit, overseasLimit, settings: { budget, bidTimer: defaultBidTimer, autoFillBots: false,
+      ...(a.auctionType === 'mini' && { miniRoster: '2027-12-03', miniRetentions: 2 }),
       ...(a.auctionType === 'legends' && { legendsRoster: 'v2' }) }, createdAt: now,
     playerOrder: generatePlayerOrder(a.auctionType), currentIndex: 0, currentAuction: { status: 'waiting' },
     players: [], bannedPlayers: [], roomTeams: [], messages: [], cooldown: {}, botAt: null };
   if (r.isMatchmaking) r.matchmakingEndsAt = now + MATCHMAKING_COUNTDOWN_MS;
   seat(r, uid, a.name, a.team || '', false, a.customRetainedIds);
   return r;
+}
+function verifiedSettlement(room, live) {
+  if (!live.playerId || lotPlayer(room)?.id !== live.playerId || !room.roomTeams?.length) return false;
+  let owner;
+  for (const team of room.roomTeams) {
+    if (!Array.isArray(team.squad)) return false;
+    for (const player of team.squad) {
+      if (getSquadEntryId(player) !== live.playerId) continue;
+      if (owner || (player.bid != null && Number(player.bid) !== Number(live.currentBid))) return false;
+      owner = team;
+    }
+  }
+  if (live.status === 'unsold') return !owner && !live.highBidderId && !live.highBidderTeamId && Number(live.currentBid ?? 0) === 0;
+  return !!live.highBidderId && owner?.userId === live.highBidderId && Number.isFinite(Number(live.currentBid)) && Number(live.currentBid) > 0 &&
+    (!live.highBidderTeamId || live.highBidderTeamId === owner.teamId);
+}
+
+export function restoreRoomState(room, { importing = false } = {}) {
+  const mode = modes.get(room.auctionType);
+  if (importing && !mode) throw new Error('Unknown auction type in ' + room.id);
+  if (!mode) return room;
+  // Only fill gameplay defaults. Missing roster versions identify older auctions.
+  if (!room.settings || typeof room.settings !== 'object' || Array.isArray(room.settings)) room.settings = {};
+  const settings = room.settings;
+  for (const key of ['budget', 'bidTimer']) {
+    const value = typeof settings[key] === 'string' ? Number(settings[key]) : settings[key];
+    if (Number.isFinite(value) && value > 0) settings[key] = value;
+    else settings[key] = key === 'budget' ? mode[0] : defaultBidTimer;
+  }
+  if (room.status === 'active') {
+    const currentAuction = recoverLotTimer(room.currentAuction, settings.bidTimer);
+    if (['sold','unsold'].includes(currentAuction?.status) &&
+        (importing || !(Number.isFinite(currentAuction.timerEndsAt) && currentAuction.timerEndsAt > 0))) {
+      // A verified result is due for progression only. Never run settlement a second time.
+      const saved = Number(currentAuction.timerEndsAt);
+      const verified = verifiedSettlement(room, currentAuction);
+      if (importing && !verified) throw new Error('Cannot verify the saved lot result in ' + room.id);
+      const timerEndsAt = verified ? (Number.isFinite(saved) && saved > 0 ? saved : 1) : null;
+      if (currentAuction.timerEndsAt !== timerEndsAt || room.botAt != null) {
+        return { ...room, currentAuction: { ...currentAuction, timerEndsAt }, botAt: null };
+      }
+    }
+    if (currentAuction?.status === 'paused' && room.botAt != null) return { ...room, currentAuction, botAt: null };
+    if (currentAuction !== room.currentAuction) return { ...room, currentAuction };
+  }
+  return room;
 }
 export function scheduleBot(r, now) {
   const live = r.currentAuction;
@@ -142,7 +201,7 @@ function addBot(r, team) {
 }
 export function alarmRoom(r, now) {
   const live = r.currentAuction;
-  if (r.status === 'active' && live.status !== 'paused' && now >= live.timerEndsAt) {
+  if (r.status === 'active' && live.status !== 'paused' && live.timerEndsAt != null && now >= live.timerEndsAt) {
     return live.status === 'bidding' ? finalize(r, now) : advance(r, now);
   }
   if (!r.botAt || now < r.botAt) return;
@@ -160,7 +219,7 @@ export function alarmRoom(r, now) {
   }
 }
 export function nextDeadline(r) {
-  return Math.min(r.botAt || Infinity, r.status === 'active' && r.currentAuction.status !== 'paused' ? r.currentAuction.timerEndsAt : Infinity);
+  return Math.min(r.botAt || Infinity, r.status === 'active' && r.currentAuction.status !== 'paused' ? r.currentAuction.timerEndsAt ?? Infinity : Infinity);
 }
 export function presence(r, uid, online, now) {
   const p = r.players.find(p => p.id === uid);
@@ -216,7 +275,10 @@ export function command(r, uid, a, now) {
   if (a.type === 'bid') return bid(r, uid, a, now);
   if (a.type === 'pass') {
     requireRule(r.status === 'active' && member.team && live.playerId === a.expectedPlayerId && live.status === a.expectedStatus, 'Lot has changed.');
-    if (['sold','unsold'].includes(live.status)) return advance(r, now);
+    if (['sold','unsold'].includes(live.status)) {
+      requireRule(live.timerEndsAt != null, 'Saved result is inconsistent. Cannot advance this lot.');
+      return advance(r, now);
+    }
     requireRule(live.status === 'bidding' && live.timerEndsAt > now, 'Bidding is closed.');
     live.passes ||= {};
     if (live.passes[uid]) delete live.passes[uid];

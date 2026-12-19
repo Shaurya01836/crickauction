@@ -42,7 +42,9 @@ function createMockDO(initialState = null) {
   }
   const metrics = { sqlReads: 0, sqlWrites: 0, setAlarms: 0, deleteAlarms: 0, lastAlarmAt: null };
   const ctx = {
+    waitUntil(promise) { ctx.background = promise; },
     storage: {
+      getAlarm() { return metrics.lastAlarmAt; },
       sql: {
         exec(sql, ...params) {
           if (sql.startsWith('CREATE TABLE')) return [];

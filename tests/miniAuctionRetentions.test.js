@@ -8,10 +8,12 @@ import {
   IPL_2027_RETENTIONS,
   IPL_2027_RELEASED_PLAYERS,
   getOfficialRetentions,
+  lobbyRetentions,
   calculateCustomTeamState
 } from '../src/data/retentions.js';
 import { auctionPlayerById, generatePlayerOrder, getNextUnsoldPlayerIndex } from '../src/lib/auctionRules.js';
-import { createRoom, command } from '../cloudflare/room.js';
+import { alarmRoom, createRoom, command } from '../cloudflare/room.js';
+import { convertLegacyRoom } from '../cloudflare/importLegacyRooms.mjs';
 import { localAuctionReducer } from '../src/lib/localAuctionEngine.js';
 
 test('TATA IPL 2027 financial integrity: all 10 franchises balance to ₹130.00 Cr', () => {
@@ -102,7 +104,93 @@ test('retained players in IPL_PLAYERS are tagged with correct team and retention
       retainedCount++;
     });
   }
-  assert.equal(retainedCount, 182, 'Exactly 182 players must be retained across 10 franchises');
+  assert.equal(retainedCount, 181, 'Exactly 181 players must be retained across 10 franchises');
+});
+
+test('Livingstone stays in Mega but cannot return through a Mini release', () => {
+  const room = createRoom('MINI', 'host', { team: 'CSK', auctionType: 'mini' }, 1000);
+  const csk = room.roomTeams.find(t => t.teamId === 'CSK');
+  assert.equal(csk.budgetRemaining, 34.05);
+  assert.equal(csk.squad.some(p => p.id === 'p_279'), false);
+  const order = generatePlayerOrder('mini', { userReleasedPlayerIds: ['p_279'] });
+  assert.equal(order.some(i => miniPlayerPool[i].id === 'p_279'), false);
+  assert.ok(generatePlayerOrder('mega').some(i => IPL_PLAYERS[i].id === 'p_279'));
+});
+
+test('imported Mini lobby without settings supports team changes and leaving', () => {
+  const old = createRoom('ABC123', 'host', { team: 'MI', auctionType: 'mini' }, 1000);
+  command(old, 'guest', { type: 'join', team: 'CSK' }, 1001);
+  delete old.settings;
+  const room = convertLegacyRoom(old.id, {
+    room: old, teams: Object.fromEntries(old.roomTeams.map(t => [t.id, t])),
+  });
+  const saved = structuredClone(room.roomTeams.find(t => t.userId === 'guest'));
+  command(room, 'guest', { type: 'team', team: 'GT' }, 1002);
+  assert.equal(room.roomTeams.find(t => t.userId === 'guest').teamId, 'GT');
+  command(room, 'guest', { type: 'team', team: 'CSK' }, 1003);
+  assert.deepEqual(room.roomTeams.find(t => t.userId === 'guest'), saved);
+  command(room, 'guest', { type: 'leave' }, 1004);
+  assert.equal(room.players.some(p => p.id === 'guest'), false);
+  assert.equal(room.botAt, null);
+});
+
+for (const settings of [undefined, {}]) {
+  test(`legacy Mini with ${settings ? 'empty' : 'missing'} settings can bid, settle and advance`, () => {
+    const old = createRoom('ABC123', 'host', {team: 'MI', auctionType: 'mini'}, 1000);
+    command(old, 'guest', {type: 'join', team: 'CSK'}, 1001);
+    old.settings = settings;
+    const room = convertLegacyRoom(old.id, {
+      room: old, teams: Object.fromEntries(old.roomTeams.map(t => [t.id, t])),
+    });
+    room.players[0].isOnline = true;
+    command(room, 'host', {type: 'start'}, 2000);
+    const id = room.currentAuction.playerId;
+    const purse = room.roomTeams[0].budgetRemaining;
+    command(room, 'host', {type: 'bid', expectedPlayerId: id}, 3000);
+    const {timerEndsAt, currentBid} = room.currentAuction;
+    assert.ok(Number.isFinite(timerEndsAt) && timerEndsAt > 3000);
+    assert.equal(room.settings.budget, 130);
+    assert.equal(alarmRoom(room, timerEndsAt), 'LOT_SOLD');
+    assert.equal(room.roomTeams[0].squad.at(-1).id, id);
+    assert.equal(room.roomTeams[0].budgetRemaining, Number((purse - currentBid).toFixed(2)));
+    const advanceAt = room.currentAuction.timerEndsAt;
+    assert.equal(alarmRoom(room, advanceAt), 'NEXT_LOT');
+    assert.notEqual(room.currentAuction.playerId, id);
+    assert.equal(room.currentAuction.timerEndsAt, advanceAt + 10000);
+  });
+}
+
+test('Mini lobby resolves saved player IDs without replacing saved prices or a zero purse', () => {
+  const room = createRoom('MINI', 'host', {team:'CSK', auctionType:'mini'}, 1000);
+  delete room.settings.miniRetentions;
+  const team = room.roomTeams[0];
+  team.squad = ['p_279', { id: 'p_130', bid: 12 }];
+  team.budgetRemaining = 0;
+  const preview = lobbyRetentions(room, 'CSK');
+  assert.equal(preview.remainingPurse, 0);
+  assert.equal(preview.players[0].name, 'Liam Livingstone');
+  assert.equal(preview.players[1].price, 12);
+  assert.deepEqual(team.squad, ['p_279', { id: 'p_130', bid: 12 }]);
+});
+
+test('pre-retirement Mini squads keep Livingstone and their original purse on rejoin and resume', () => {
+  const room = createRoom('MINI', 'host', { team: 'CSK', auctionType: 'mini' }, 1000);
+  const csk = room.roomTeams.find(t => t.teamId === 'CSK');
+  csk.squad.push({ id: 'p_279', bid: 6, isRetained: true, isTraded: true });
+  csk.budgetRemaining = 28.05;
+  csk.spent = 99.95;
+  const saved = structuredClone(csk);
+  command(room, 'guest', { type: 'join', team: 'MI' }, 1001);
+  command(room, 'host', { type: 'start' }, 1002);
+  command(room, 'host', { type: 'pause' }, 2002);
+  const restored = JSON.parse(JSON.stringify(room));
+  command(restored, 'host', { type: 'join', team: 'CSK' }, 5000);
+  command(restored, 'host', { type: 'resume' }, 5001);
+  assert.equal(restored.currentAuction.status, 'bidding');
+  assert.equal(restored.currentAuction.playerId, room.currentAuction.playerId);
+  assert.deepEqual(restored.playerOrder, room.playerOrder);
+  assert.deepEqual(restored.roomTeams.find(t => t.teamId === 'CSK'), saved);
+  assert.equal(auctionPlayerById('p_279', restored).name, 'Liam Livingstone');
 });
 
 test('Digvesh Rathi (p_1177) is retained in LSG and duplicate p_220 is removed, never in mini auction', () => {
@@ -219,11 +307,10 @@ test('cloud and Solo Mini use official opening bids and preserve the legacy prof
 });
 
 test('calculateCustomTeamState: dynamic purse refunds when user releases a player', () => {
-  // CSK default: 19 players, 28.05 Cr purse, 99.95 spent
   const defaultState = calculateCustomTeamState('CSK');
-  assert.equal(defaultState.remainingPurse, 28.05);
-  assert.equal(defaultState.totalSpent, 99.95);
-  assert.equal(defaultState.retainedSquad.length, 19);
+  assert.equal(defaultState.remainingPurse, 34.05);
+  assert.equal(defaultState.totalSpent, 93.95);
+  assert.equal(defaultState.retainedSquad.length, 18);
 
   // User releases Rahul Chahar (price: 5.2 Cr)
   const cskPlayers = IPL_2027_RETENTIONS.CSK.players;
@@ -231,11 +318,11 @@ test('calculateCustomTeamState: dynamic purse refunds when user releases a playe
   const customIds = cskPlayers.filter((p) => p.id !== rahul.id).map((p) => p.id);
   const updatedState = calculateCustomTeamState('CSK', customIds);
 
-  assert.equal(updatedState.retainedSquad.length, 18);
+  assert.equal(updatedState.retainedSquad.length, 17);
   assert.equal(updatedState.releasedPlayers.length, 1);
   assert.equal(updatedState.releasedPlayers[0].name, 'Rahul Chahar');
-  assert.equal(updatedState.totalSpent, 94.75); // 99.95 - 5.20 = 94.75
-  assert.equal(updatedState.remainingPurse, 33.25); // 130.00 - 94.75 - 2.00 = 33.25
+  assert.equal(updatedState.totalSpent, 88.75);
+  assert.equal(updatedState.remainingPurse, 39.25);
 
   // When generating mini lot order with user release, Rahul Chahar is included!
   const customOrder = generatePlayerOrder('mini', { userReleasedPlayerIds: [rahul.id] });
@@ -259,9 +346,9 @@ test('localAuctionEngine: INIT_AUCTION in mini mode initializes authentic squads
   // Human team (CSK) checks
   const humanTeam = state.roomTeams.find((t) => t.teamId === 'CSK');
   assert.ok(humanTeam, 'CSK roomTeam must exist');
-  assert.equal(humanTeam.budgetRemaining, 28.05, 'CSK starting purse must be 28.05 Cr');
-  assert.equal(humanTeam.spent, 99.95, 'CSK starting spent must be 99.95 Cr');
-  assert.equal(humanTeam.squad.length, 19, 'CSK starting squad must have 19 retained players');
+  assert.equal(humanTeam.budgetRemaining, 34.05);
+  assert.equal(humanTeam.spent, 93.95);
+  assert.equal(humanTeam.squad.length, 18);
   assert.ok(humanTeam.squad.every((p) => p.isRetained === true), 'All starting squad members must be marked isRetained');
 
   // AI teams check (e.g. MI, PBKS, GT)

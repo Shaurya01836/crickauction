@@ -25,7 +25,7 @@ import {
 import { motion as Motion, AnimatePresence } from 'framer-motion';
 
 import { TEAMS, getTeamsForMode, findTeamById } from '../data/teams';
-import { IPL_2027_RETENTIONS } from '../data/retentions';
+import { lobbyRetentions } from '../data/retentions';
 import { countAuctionTeams, MIN_TEAMS_TO_START } from '../lib/auctionRules';
 import { formatCrores, formatPurse, toFiniteNumber } from '../lib/auctionDisplay';
 import TextChat from '../components/TextChat';
@@ -159,6 +159,8 @@ const Lobby = () => {
   }, {});
 
   const currentUserPlayer = players.find(p => p.id === user?.uid);
+  const myRetentions = lobbyRetentions(currentAuction, currentUserPlayer?.team);
+  const inspected = lobbyRetentions(currentAuction, inspectingRetentionsTeam);
 
   const isJoined = players.some(p => p.id === user?.uid);
 
@@ -560,7 +562,7 @@ const Lobby = () => {
           <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2 sm:gap-4">
             {getTeamsForMode(currentAuction?.auctionType).map((team) => {
               const isTaken = teamAssignments[team.id];
-              const miniMeta = currentAuction?.auctionType === 'mini' ? IPL_2027_RETENTIONS[team.id] : null;
+              const miniMeta = lobbyRetentions(currentAuction, team.id);
               return (
                 <button
                   key={team.id}
@@ -579,7 +581,7 @@ const Lobby = () => {
                     <p className="truncate text-xs text-slate-300 mt-1">{isTaken ? (isTaken.split(' ')[0]) : 'Available'}</p>
                     {miniMeta && (
                       <div className="mt-2 pt-1.5 border-t border-white/5 flex flex-col items-center gap-0.5">
-                        <span className="text-xs font-bold text-emerald-300">₹{formatCrores(miniMeta.remainingPurse, 1)} Cr</span>
+                        <span className="text-xs font-bold text-emerald-300">₹{formatCrores(miniMeta.remainingPurse, 2)} Cr</span>
                         <span className="text-[10px] font-medium text-slate-400">{miniMeta.players?.length || 0} Retained</span>
                       </div>
                     )}
@@ -755,8 +757,8 @@ const Lobby = () => {
                     {currentAuction?.auctionType === 'mini' ? 'Purse Cap' : 'Initial Budget'}
                   </span>
                   <span className="text-sm font-semibold text-slate-100">
-                    {currentAuction?.auctionType === 'mini' && currentUserPlayer?.team && IPL_2027_RETENTIONS[currentUserPlayer.team]
-                      ? `₹${formatCrores(IPL_2027_RETENTIONS[currentUserPlayer.team].remainingPurse, 1)} Cr`
+                    {myRetentions
+                      ? `₹${formatCrores(myRetentions.remainingPurse, 2)} Cr`
                       : currentAuction?.auctionType === 'mini'
                         ? '₹8.75 - 47.45 Cr'
                         : formatPurse(toFiniteNumber(currentAuction?.settings?.budget, 120), currentAuction?.auctionType, currentAuction?.auctionType === 'hundred' ? 2 : 1)}
@@ -796,7 +798,7 @@ const Lobby = () => {
                   const isTaken = teamAssignments[team.id];
                   const isHumanTaken = humanAssignments[team.id];
                   const isMine = currentUserPlayer?.team === team.id;
-                  const miniMeta = currentAuction?.auctionType === 'mini' ? IPL_2027_RETENTIONS[team.id] : null;
+                  const miniMeta = lobbyRetentions(currentAuction, team.id);
 
                   return (
                     <button
@@ -828,7 +830,7 @@ const Lobby = () => {
                       </span>
                       {miniMeta && (
                         <span className="text-[9px] sm:text-[10px] tabular-nums font-semibold text-emerald-300 leading-tight mt-0.5">
-                          ₹{formatCrores(miniMeta.remainingPurse, 1)}Cr
+                          ₹{formatCrores(miniMeta.remainingPurse, 2)}Cr
                         </span>
                       )}
                     </button>
@@ -836,7 +838,7 @@ const Lobby = () => {
                 })}
               </div>
 
-              {currentAuction?.auctionType === 'mini' && currentUserPlayer?.team && IPL_2027_RETENTIONS[currentUserPlayer.team] && (
+              {myRetentions && (
                 <div className="p-3.5 bg-white/[0.02] rounded-xl border border-white/10 mt-3.5">
                   <div className="flex items-center justify-between mb-2">
                     <h4 className="text-[10px] font-black uppercase tracking-[0.15em] text-white flex items-center gap-1.5">
@@ -847,21 +849,21 @@ const Lobby = () => {
                       onClick={() => setInspectingRetentionsTeam(currentUserPlayer.team)}
                       className="text-[9px] font-bold text-emerald-400 hover:text-emerald-300 underline uppercase tracking-wider cursor-pointer"
                     >
-                      View Squad ({IPL_2027_RETENTIONS[currentUserPlayer.team].players?.length || 0})
+                      View Squad ({myRetentions.players?.length || 0})
                     </button>
                   </div>
                   <div className="grid grid-cols-3 gap-2 text-center pt-1">
                     <div className="bg-black/30 p-2 rounded-lg border border-white/5">
                       <span className="text-[7.5px] font-black text-slate-500 uppercase tracking-widest block">Purse Left</span>
-                      <span className="text-[11px] font-mono font-bold text-emerald-400">₹{formatCrores(IPL_2027_RETENTIONS[currentUserPlayer.team].remainingPurse, 1)} Cr</span>
+                      <span className="text-[11px] font-mono font-bold text-emerald-400">₹{formatCrores(myRetentions.remainingPurse, 2)} Cr</span>
                     </div>
                     <div className="bg-black/30 p-2 rounded-lg border border-white/5">
                       <span className="text-[7.5px] font-black text-slate-500 uppercase tracking-widest block">Retained</span>
-                      <span className="text-[11px] font-mono font-bold text-white">{IPL_2027_RETENTIONS[currentUserPlayer.team].players?.length || 0}</span>
+                      <span className="text-[11px] font-mono font-bold text-white">{myRetentions.players?.length || 0}</span>
                     </div>
                     <div className="bg-black/30 p-2 rounded-lg border border-white/5">
                       <span className="text-[7.5px] font-black text-slate-500 uppercase tracking-widest block">Open Slots</span>
-                      <span className="text-[11px] font-mono font-bold text-amber-400">{Math.max(0, 25 - (IPL_2027_RETENTIONS[currentUserPlayer.team].players?.length || 0))}</span>
+                      <span className="text-[11px] font-mono font-bold text-amber-400">{Math.max(0, 25 - (myRetentions.players?.length || 0))}</span>
                     </div>
                   </div>
                 </div>
@@ -1159,7 +1161,7 @@ const Lobby = () => {
 
       {/* Retained Squad Inspection Dialog */}
       <AnimatePresence>
-        {inspectingRetentionsTeam && IPL_2027_RETENTIONS[inspectingRetentionsTeam] && (
+        {inspected && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
             <Motion.div
               initial={{ opacity: 0, scale: 0.95, y: 10 }}
@@ -1182,7 +1184,7 @@ const Lobby = () => {
                       {TEAMS.find(t => t.id === inspectingRetentionsTeam)?.name || inspectingRetentionsTeam}
                     </h3>
                     <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">
-                      TATA IPL 2027 Official Retentions
+                      IPL 2027 · Retained squad
                     </p>
                   </div>
                 </div>
@@ -1200,26 +1202,26 @@ const Lobby = () => {
                 <div className="bg-white/[0.02] p-2.5 rounded-xl border border-white/5 text-center">
                   <span className="text-[7.5px] font-black text-slate-500 uppercase tracking-widest block mb-0.5">Remaining Purse</span>
                   <span className="text-xs sm:text-sm font-mono font-bold text-emerald-400">
-                    ₹{formatCrores(IPL_2027_RETENTIONS[inspectingRetentionsTeam].remainingPurse, 2)} Cr
+                    ₹{formatCrores(inspected.remainingPurse, 2)} Cr
                   </span>
                 </div>
                 <div className="bg-white/[0.02] p-2.5 rounded-xl border border-white/5 text-center">
                   <span className="text-[7.5px] font-black text-slate-500 uppercase tracking-widest block mb-0.5">Committed Spent</span>
                   <span className="text-xs sm:text-sm font-mono font-bold text-slate-300">
-                    ₹{formatCrores(IPL_2027_RETENTIONS[inspectingRetentionsTeam].totalSpent, 2)} Cr
+                    ₹{formatCrores(inspected.totalSpent, 2)} Cr
                   </span>
                 </div>
                 <div className="bg-white/[0.02] p-2.5 rounded-xl border border-white/5 text-center">
                   <span className="text-[7.5px] font-black text-slate-500 uppercase tracking-widest block mb-0.5">Retained Players</span>
                   <span className="text-xs sm:text-sm font-mono font-bold text-white">
-                    {IPL_2027_RETENTIONS[inspectingRetentionsTeam].players?.length || 0} / 25
+                    {inspected.players?.length || 0} / 25
                   </span>
                 </div>
               </div>
 
               {/* Roster List */}
               <div className="overflow-y-auto pr-1 py-3 space-y-2 flex-1">
-                {IPL_2027_RETENTIONS[inspectingRetentionsTeam].players?.map((player) => (
+                {inspected.players?.map((player) => (
                   <div
                     key={player.id}
                     className="flex items-center justify-between p-2.5 sm:p-3 bg-white/[0.02] border border-white/5 rounded-xl hover:border-white/10 transition-colors"
@@ -1246,7 +1248,7 @@ const Lobby = () => {
                     </div>
                     <div className="text-right shrink-0 pl-2">
                       <span className="text-xs sm:text-sm font-mono font-bold text-emerald-400">
-                        ₹{formatCrores(player.price, 2)} Cr
+                        ₹{formatCrores(player.price ?? player.bid, 2)} Cr
                       </span>
                     </div>
                   </div>

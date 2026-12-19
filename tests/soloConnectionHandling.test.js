@@ -67,6 +67,21 @@ test('ServerSwitcher correctly excludes any server with isLocal: true', () => {
   assert.ok(!visible.some((s) => s.isLocal));
 });
 
+test('unassigned CSK uses the lobby retention version when converting to Solo', async () => {
+  setupTestStorage();
+  for (const legacy of [true, false]) {
+    const room = createRoom('ABC123', 'host', {team:'MI', auctionType:'mini'}, 1000);
+    if (legacy) delete room.settings.miniRetentions;
+    const {soloRoomId} = await convertLobbyToSolo({
+      roomId:room.id, user:{uid:'host'}, currentUserPlayer:room.players[0], currentAuction:room,
+      closeLobby:() => command(room, 'host', {type:'convert'}, 4000),
+    });
+    const csk = loadLocalSoloRoom(soloRoomId).roomTeams.find(t => t.teamId === 'CSK');
+    assert.equal(csk.squad.some(p => p.id === 'p_279'), legacy);
+    assert.equal(csk.budgetRemaining, legacy ? 28.05 : 34.05);
+  }
+});
+
 test('Mini conversion preserves cloud starting squads and purses', async () => {
   setupTestStorage();
   const room = createRoom('ABC123', 'host', {team:'MI', auctionType:'mini'}, 1000);

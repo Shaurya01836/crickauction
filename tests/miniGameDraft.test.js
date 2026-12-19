@@ -74,15 +74,16 @@ test('Blind Ranking manual pick cleanup cancels the old deadline and gives the n
 });
 
 test('Roulette combines retained squads and all 68 purchases without duplicating players', () => {
-  const sizes = { MI: 24, CSK: 26, RCB: 25, KKR: 25, SRH: 25, RR: 25, DC: 25, PBKS: 25, LSG: 25, GT: 25 };
+  const sizes = { MI: 24, CSK: 25, RCB: 25, KKR: 25, SRH: 25, RR: 25, DC: 25, PBKS: 25, LSG: 25, GT: 25 };
   const players = Object.entries(sizes).flatMap(([id, count]) => {
     const squad = availablePlayers({ id }, []);
     assert.equal(squad.length, count, id);
     assert.ok(squad.every(p => p.id && p.name && p.country && p.role && p.team === id));
     return squad;
   });
-  assert.equal(new Set(players.map(p => p.id)).size, 250);
-  assert.equal(new Set(players.map(p => p.name)).size, 250);
+  assert.equal(new Set(players.map(p => p.id)).size, 249);
+  assert.equal(new Set(players.map(p => p.name)).size, 249);
+  assert.ok(!players.some(p => p.name === 'Liam Livingstone'));
   assert.equal(players.find(p => p.name === 'Matheesha Pathirana').team, 'MI');
   assert.equal(players.find(p => p.name === 'Nahid Rana').team, 'RR');
   assert.ok(!players.some(p => p.name === 'Mitch Marsh'));

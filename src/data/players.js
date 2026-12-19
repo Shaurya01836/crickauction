@@ -1304,9 +1304,6 @@ export const IPL_PLAYERS = [
     },
     "rating": 70,
     "team": "CSK",
-    "retentionPrice": 6,
-    "isRetained": true,
-    "isTraded": true,
     "traits": [
       "Spin All-Rounder",
       "Middle-Order Utility"

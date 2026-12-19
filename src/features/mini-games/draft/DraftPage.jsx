@@ -9,7 +9,8 @@ import { AuctionRoomAd, DEFAULT_SIDEBAR_ACTIVITY_SLOT } from '../../../component
 import MiniGameHeader from '../shared/components/MiniGameHeader.jsx';
 import PlayerAvatarImg from '../shared/components/PlayerAvatarImg.jsx';
 import { downloadMiniGameScoreCard } from '../shared/utils/shareScoreCard.js';
-import { playCorrectSound, playTickSound, playWrongSound } from '../shared/utils/soundEffects.js';
+import { getGameAudioContext, playCorrectSound, playTickSound, playWrongSound } from '../shared/utils/soundEffects.js';
+import { warmAudioWhenIdle } from '../../../lib/warmAudioWhenIdle.js';
 import { availablePlayers, drawFranchises, drawRanking, randomOpenRank, startRankingTimer } from './draft.js';
 import { colors, spinStyle, step, wheelBackground } from './wheel.js';
 
@@ -221,6 +222,9 @@ export default function DraftPage() {
   const title = ranking ? 'Blind Ranking' : 'Franchise Roulette';
   const [round, setRound] = useState(0);
   const [sound, setSound] = useState(true);
+  useEffect(() => {
+    if (sound) return warmAudioWhenIdle(getGameAudioContext);
+  }, [sound]);
   return <div className="relative min-h-screen text-white">
     <PageBackground showArt={false} />
     <MiniGameHeader title={title} rightSlot={(

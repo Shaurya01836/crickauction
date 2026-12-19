@@ -116,6 +116,7 @@ test('validateTradeOffer: rejects insufficient purse, squad limit, and overseas 
 test('evaluateBotTradeOffer: accepts fair swap and rejects lopsided star steal', () => {
   const teams = mockTeams();
   const fairSwap = evaluateBotTradeOffer({
+    randomFn: () => 0.5,
     botTeam: teams[1],
     offerPlayers: [{ id: 'p_os_1', name: 'Overseas Pacer', role: 'Bowler', country: 'AUS', bid: 14.0, rating: 89 }],
     requestPlayers: [teams[1].squad[0]], // 15 Cr, rating 90
@@ -125,6 +126,7 @@ test('evaluateBotTradeOffer: accepts fair swap and rejects lopsided star steal',
   assert.equal(fairSwap.accepted, true);
 
   const lopsided = evaluateBotTradeOffer({
+    randomFn: () => 0.5,
     botTeam: teams[1],
     offerPlayers: [{ id: 'p_low', name: 'Fringe Batter', role: 'Batsman', country: 'IND', bid: 0.5, rating: 68 }],
     requestPlayers: [teams[1].squad[0]], // 15 Cr, rating 90

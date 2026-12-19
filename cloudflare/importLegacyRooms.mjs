@@ -1,7 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { getPlayerByOrderIndex, normalizeSquad } from '../src/lib/auctionRules.js';
-import { pausedRemainingMs } from '../src/lib/auctionDisplay.js';
+import { restoreRoomState } from './room.js';
 
 export function convertLegacyRoom(id, node) {
   const room = node.room;
@@ -14,19 +14,13 @@ export function convertLegacyRoom(id, node) {
   const mode = room.auctionType || 'mega';
   const currentIndex = room.status === 'active' ? playerOrder.findIndex(i => getPlayerByOrderIndex(i, mode)?.id === live.playerId) : 0;
   if (currentIndex < 0) throw new Error('Unknown active lot in ' + id);
-  if (live.status === 'paused') live.remainingMs = pausedRemainingMs(live);
-  if (['sold','unsold'].includes(live.status) && !Number.isFinite(live.timerEndsAt)) live.timerEndsAt = 1;
   const roomTeams = entries(node.teams).map(([key,t]) => ({ ...t, id:key, squad:normalizeSquad(t.squad) }));
-  if (room.status === 'active' && (!['bidding','paused','sold','unsold'].includes(live.status) ||
-      (live.status === 'bidding' && !Number.isFinite(live.timerEndsAt)))) throw new Error('Incomplete live lot in ' + id);
-  if (live.status === 'sold' && !roomTeams.some(t => t.userId === live.highBidderId && t.squad.some(p => (p?.id || p) === live.playerId))) {
-    throw new Error('Unsettled sale in ' + id + '. Finish settlement before export.');
-  }
+  if (room.status === 'active' && !['bidding','paused','sold','unsold'].includes(live.status)) throw new Error('Incomplete live lot in ' + id);
   const players = Object.values(room.players || {}).map(p => ({ ...p, isBot: !!p.isBot || p.id.startsWith('bot_'), isOnline: false }));
-  return { ...room, id, server:'server-1', auctionType:mode, players, roomTeams, playerOrder, currentIndex, currentAuction:live,
+  return restoreRoomState({ ...room, settings: {...room.settings}, id, server:'server-1', auctionType:mode, players, roomTeams, playerOrder, currentIndex, currentAuction:live,
     messages:entries(node.messages).map(([key,m]) => ({ ...m, id:key })).sort((a,b)=>a.timestamp-b.timestamp).slice(-50),
     bannedPlayers:Object.values(room.bannedPlayers || node.banned_players || {}),
-    cooldown:{}, botAt:null };
+    cooldown:{}, botAt:null }, { importing: true });
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
