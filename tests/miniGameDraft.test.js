@@ -89,11 +89,16 @@ test('Roulette combines retained squads and all 68 purchases without duplicating
   assert.ok(!players.some(p => p.name === 'Mitch Marsh'));
 });
 
-test('Roulette builds a unique XI across ten teams and a bonus spin', () => {
+test('Roulette builds a unique XI allowing each franchise up to twice', () => {
   const draw = drawFranchises();
   assert.equal(draw.length, 11);
-  assert.equal(new Set(draw.slice(0, 10).map(t => t.id)).size, 10);
-  assert.ok(draw.slice(0, 10).includes(draw[10]));
+  const counts = new Map();
+  for (let i = 0; i < draw.length; i++) {
+    const id = draw[i].id;
+    counts.set(id, (counts.get(id) ?? 0) + 1);
+    assert.ok(counts.get(id) <= 2, `${id} appeared more than twice`);
+    if (i > 0) assert.notEqual(id, draw[i - 1].id, `${id} appeared consecutively`);
+  }
   const picks = [];
   for (const team of draw) {
     const options = availablePlayers(team, picks);

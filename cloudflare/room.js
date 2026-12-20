@@ -256,7 +256,11 @@ export function command(r, uid, a, now) {
     if (member && a.type === 'join' && (!a.team || member.team === a.team)) return;
     const watchingActiveRoom = r.status === 'active' && a.type === 'join' && !a.team;
     requireRule((r.status === 'waiting' || watchingActiveRoom) && (a.type === 'join' || member), 'This lobby is closed.');
-    requireRule(member || humans(r).length < teams(r).length, 'This lobby is full.');
+    const capacity = teams(r).length;
+    const occupied = a.team
+      ? humans(r).filter(p => p.team).length
+      : r.players.filter(p => !p.isBot && (p.team || p.isOnline)).length;
+    requireRule(member || occupied < capacity, 'This lobby is full.');
     seat(r, uid, a.name, a.team || '');
     return 'PLAYER_UPDATED';
   }

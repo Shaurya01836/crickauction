@@ -36,26 +36,35 @@ export function joinOnFirstSnapshot(uid, join) {
 }
 export function openRoom(id, onState, onClose, onSnapshot, onReaction) {
   const url = roomUrl(id, true);
-  let ws, timer, room, closed = false, tries = 0, offset = 0;
+  let ws, timer, room, disposed = false, paused = false, terminated = false, tries = 0, offset = 0;
   const pending = new Map();
   let generation = 0;
-  function disconnected(reason, terminal) {
+  function rejectPending() {
     for (const p of pending.values()) p.reject(new Error('Disconnected. Check the latest room state.'));
     pending.clear();
+  }
+  function disconnected(reason, terminal) {
+    rejectPending();
     room = null;
-    if (closed) return;
+    if (terminal) terminated = true;
+    if (disposed || paused) return;
     onClose(reason, terminal);
-    if (!terminal) timer = setTimeout(connect, Math.min(15000, 400 * 2 ** tries++) + Math.random() * 250);
+    if (!terminal) {
+      clearTimeout(timer);
+      timer = setTimeout(connect, Math.min(15000, 400 * 2 ** tries++) + Math.random() * 250);
+    }
   }
   async function connect() {
+    if (disposed || paused || terminated) return;
+    if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
     const attempt = ++generation;
     try {
       const jwt = await token();
-      if (closed || attempt !== generation) return;
+      if (disposed || paused || terminated || attempt !== generation) return;
       const start = Date.now();
       const socket = ws = new WebSocket(url, ['auction', jwt]);
       socket.onmessage = ({data}) => {
-        if (closed || socket !== ws) return;
+        if (disposed || paused || socket !== ws) return;
         const msg = JSON.parse(data);
         if (msg.type === 'ACK') {
           const p = pending.get(msg.requestId);
@@ -79,26 +88,41 @@ export function openRoom(id, onState, onClose, onSnapshot, onReaction) {
         }
       };
       socket.onclose = e => {
-        if (closed || socket !== ws) return;
+        if (disposed || paused || socket !== ws) return;
         ws = undefined;
         disconnected(e.reason, [4003,4004].includes(e.code));
       };
     } catch (e) {
-      if (!closed && attempt === generation) disconnected(e.message, false);
+      if (!disposed && !paused && attempt === generation) disconnected(e.message, false);
     }
   }
   const hide = () => {
-    closed = true;
+    paused = true;
     generation++;
     clearTimeout(timer);
     const previous = ws;
     ws = undefined;
     previous?.close();
-    disconnected();
+    room = null;
+    rejectPending();
   };
-  const show = e => { if (e.persisted && closed) { closed = false; connect(); } };
+  const resume = () => {
+    if (disposed || terminated) return;
+    paused = false;
+    if (!ws || (ws.readyState !== WebSocket.OPEN && ws.readyState !== WebSocket.CONNECTING)) {
+      clearTimeout(timer);
+      tries = 0;
+      connect();
+    }
+  };
+  const onVisibility = () => {
+    if (document.visibilityState === 'visible') resume();
+  };
+  const doc = typeof document !== 'undefined' ? document : undefined;
   window.addEventListener('pagehide', hide);
-  window.addEventListener('pageshow', show);
+  window.addEventListener('pageshow', resume);
+  window.addEventListener('online', resume);
+  doc?.addEventListener('visibilitychange', onVisibility);
   connect();
   return {
     id, now: () => Date.now() + offset,
@@ -111,8 +135,11 @@ export function openRoom(id, onState, onClose, onSnapshot, onReaction) {
       });
     },
     close() {
+      disposed = true;
       window.removeEventListener('pagehide', hide);
-      window.removeEventListener('pageshow', show);
+      window.removeEventListener('pageshow', resume);
+      window.removeEventListener('online', resume);
+      doc?.removeEventListener('visibilitychange', onVisibility);
       hide();
     },
   };

@@ -301,7 +301,7 @@ const Lobby = () => {
         navigate(withServerParam(`/auction/${id}`, server));
       } catch (error) {
         console.error('[lobby] Failed to start auction', error);
-        setActionError('Could not start the auction. Please try again.');
+        setActionError(error?.message || 'Could not start the auction. Please try again.');
         setIsStarting(false);
       }
     }
@@ -332,7 +332,7 @@ const Lobby = () => {
         setBanError(e.message);
       } else {
         console.error('[lobby] Failed to select team', e);
-        setActionError('Could not join that team. Please try again.');
+        setActionError(e?.message || 'Could not join that team. Please try again.');
       }
     } finally {
       setIsSelectingTeam(null);
@@ -557,6 +557,14 @@ const Lobby = () => {
           <div className="text-center mb-6 sm:mb-9">
             <h1 className="text-2xl sm:text-4xl md:text-5xl font-pixel uppercase tracking-tight text-white mb-3 drop-shadow-[0_2px_12px_rgba(255,255,255,0.08)]">Choose your franchise</h1>
             <p className="text-slate-400 text-sm">Select an available team to join the lobby.</p>
+            {actionError && (
+              <div
+                role="alert"
+                className="mt-4 inline-block px-4 py-2 rounded-xl bg-red-500/15 border border-red-500/30 text-red-300 text-xs font-semibold"
+              >
+                {actionError}
+              </div>
+            )}
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2 sm:gap-4">
@@ -671,6 +679,14 @@ const Lobby = () => {
           </div>
         )}
       </header>
+
+      {isAdmin && !canStartAuction && (
+        <div role="status" className="w-full max-w-6xl z-10 mb-3 rounded-xl bg-amber-500/10 border border-amber-500/25 px-4 py-2.5 text-xs text-amber-200">
+          {canAddBots
+            ? `Add at least ${MIN_TEAMS_TO_START} teams (or click Fill Bots) to start the auction.`
+            : `Need at least ${MIN_TEAMS_TO_START} players to start a public auction. Share the room code or use Solo vs Bots to play alone.`}
+        </div>
+      )}
 
       {/* Matchmaking Countdown / Unavailable Banner */}
       {isMatchmakingLobby && matchmakingSecondsLeft !== null && (
