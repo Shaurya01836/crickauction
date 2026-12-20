@@ -16,6 +16,10 @@ function changes(before, after, path, ops) {
     }
   } else ops.push([path, after]);
 }
+const HOT_KEYS = ['currentAuction', 'botAt', 'currentIndex', 'dirty'];
+const HOT_SET = new Set(HOT_KEYS);
+const DELETE_LEGACY_HOT = "DELETE FROM state WHERE key IN ('currentAuction','botAt','currentIndex','dirty')";
+
 function directoryStatus(r) {
   return r.currentAuction.status === 'paused' ? 'paused' : r.status;
 }
@@ -28,10 +32,18 @@ export class AuctionRoomDO {
     this.sql = ctx.storage.sql;
     this.sql.exec('CREATE TABLE IF NOT EXISTS state (key TEXT PRIMARY KEY, value TEXT NOT NULL)');
   }
+  readRaw() {
+    const raw = Object.fromEntries([...this.sql.exec('SELECT key,value FROM state')].map(row => [row.key, JSON.parse(row.value)]));
+    this.hasHotRow = Boolean(raw.hot && typeof raw.hot === 'object');
+    this.hasLegacyHot = HOT_KEYS.some(key => key in raw);
+    if (!this.hasHotRow) return raw;
+    const { hot, ...rest } = raw;
+    return { ...rest, ...hot };
+  }
   read({ handlingAlarm = false } = {}) {
     // A new instance reloads from SQLite after hibernation. Callers clone before editing.
     if (this.cachedState) return this.cachedState;
-    const room = Object.fromEntries([...this.sql.exec('SELECT key,value FROM state')].map(row => [row.key, JSON.parse(row.value)]));
+    const room = this.readRaw();
     const restored = restoreRoomState(room);
     // Persist a repaired clock and notify existing sockets through the normal save path.
     if (restored !== room) {
@@ -50,7 +62,28 @@ export class AuctionRoomDO {
     const alarm = await this.ctx.storage.getAlarm();
     if (this.cachedState === room && (alarm == null || alarm > nextDeadline(room))) await this.schedule(room);
   }
+  putHot(room, { cleanLegacy = false } = {}) {
+    this.cachedState = undefined;
+    const hot = {
+      currentAuction: room.currentAuction ?? { status: 'waiting' },
+      botAt: room.botAt ?? null,
+      currentIndex: room.currentIndex ?? 0,
+      dirty: room.dirty ?? null,
+    };
+    this.sql.exec('INSERT INTO state (key,value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value', 'hot', JSON.stringify(hot));
+    if (cleanLegacy) {
+      this.sql.exec(DELETE_LEGACY_HOT);
+      this.hasLegacyHot = false;
+    }
+  }
   put(key, value) {
+    if (HOT_SET.has(key)) {
+      const current = this.cachedState ?? this.readRaw();
+      const next = { ...current, [key]: value };
+      this.ctx.storage.transactionSync(() => this.putHot(next, { cleanLegacy: Boolean(this.hasLegacyHot) }));
+      this.hasHotRow = true;
+      return;
+    }
     this.cachedState = undefined;
     this.sql.exec('INSERT INTO state (key,value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value', key, JSON.stringify(value));
   }
@@ -78,7 +111,21 @@ export class AuctionRoomDO {
       before.hostId !== r.hostId || (r.status === 'waiting' && hostOnline(before) !== hostOnline(r)) || directoryStatus(before) !== directoryStatus(r);
     if (dirty) r.dirty = crypto.randomUUID();
     this.ctx.storage.transactionSync(() => {
+      let hotChanged = false;
+      for (const key of HOT_KEYS) {
+        if (!(key in r)) continue;
+        const diff = [];
+        changes(before[key], r[key], [key], diff);
+        if (!diff.length) continue;
+        hotChanged = true;
+        if (!['dirty','botAt'].includes(key)) ops.push(...diff);
+      }
+      if (hotChanged || !this.hasHotRow) {
+        this.putHot(r, { cleanLegacy: Boolean(this.hasLegacyHot) });
+        this.hasHotRow = true;
+      }
       for (const key of Object.keys(r)) {
+        if (HOT_SET.has(key)) continue;
         const diff = [];
         if (key === 'messages' && before.messages) {
           if (before.messages.at(-1)?.id === r.messages.at(-1)?.id) continue;
@@ -89,7 +136,7 @@ export class AuctionRoomDO {
         changes(before[key], r[key], [key], diff);
         if (!diff.length) continue;
         this.put(key, r[key]);
-        if (!['dirty','botAt','cooldown'].includes(key)) ops.push(...diff);
+        if (key !== 'cooldown') ops.push(...diff);
       }
     });
     this.cachedState = r;
@@ -245,8 +292,9 @@ export class AuctionRoomDO {
       const latest = this.read();
       if (latest.dirty === r.dirty) {
         if (latest.legacyImport) this.put('legacyImport', false);
-        this.put('dirty', null);
         latest.dirty = null;
+        this.putHot(latest);
+        this.cachedState = latest;
       }
       await this.schedule(latest);
     }

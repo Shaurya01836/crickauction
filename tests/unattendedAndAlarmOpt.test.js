@@ -29,6 +29,12 @@ function createMockDO(initialState = null) {
             metrics.sqlWrites += 1;
             return [];
           }
+          if (sql.startsWith('DELETE FROM state WHERE key IN')) {
+            for (const key of ['currentAuction', 'botAt', 'currentIndex', 'dirty']) {
+              if (table.delete(key)) metrics.sqlWrites += 1;
+            }
+            return [];
+          }
           throw new Error('Unexpected SQL: ' + sql);
         },
       },

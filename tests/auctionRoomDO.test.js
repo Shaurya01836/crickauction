@@ -936,3 +936,82 @@ test('archived socket closes terminally while existing room connections require 
   assert.equal(active.directoryStatements.length, 0);
   assert.equal(accepted.length, 1);
 });
+
+test('hot bundle migrates legacy waiting/active/paused/completed rooms atomically and never dual-writes', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: 10000 });
+  for (const status of ['waiting', 'active', 'paused', 'completed']) {
+    const f = await lobby();
+    if (status === 'active' || status === 'paused' || status === 'completed') {
+      await f.send(f.host, { type: 'start' });
+    }
+    if (status === 'paused') await f.send(f.host, { type: 'pause' });
+    if (status === 'completed') await f.send(f.host, { type: 'end' });
+    const snapshot = structuredClone(f.read());
+
+    // Convert current room back to legacy individual-row storage to simulate a pre-bundle production room.
+    const hotRow = f.ctx.storage.sql.exec("SELECT value FROM state WHERE key = 'hot'");
+    assert.equal(hotRow.length, 1);
+    const hot = JSON.parse(hotRow[0].value);
+    f.ctx.storage.transactionSync(() => {
+      for (const [k, v] of Object.entries(hot)) {
+        f.ctx.storage.sql.exec('INSERT INTO state (key,value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value', k, JSON.stringify(v));
+      }
+      f.ctx.storage.sql.exec("DELETE FROM state WHERE key = 'hot'");
+    });
+    f.restore();
+
+    // Reading legacy room does not fail or alter state.
+    assert.deepEqual(f.read(), snapshot);
+    assert.equal(f.ctx.storage.sql.exec("SELECT key FROM state WHERE key = 'hot'").length, 0);
+
+    // Next write atomically migrates to `hot` and removes all 4 legacy keys.
+    await f.send(f.host, { type: 'chat', text: 'check migration', kind: 'text' });
+    assert.equal(f.ctx.storage.sql.exec("SELECT key FROM state WHERE key = 'hot'").length, 1);
+    assert.equal(f.ctx.storage.sql.exec("SELECT key FROM state WHERE key IN ('currentAuction','botAt','currentIndex','dirty')").length, 0);
+
+    // Restart preserves exact migrated state with zero legacy rows.
+    f.restore();
+    assert.deepEqual(f.read().currentAuction, snapshot.currentAuction);
+    assert.equal(f.read().currentIndex, snapshot.currentIndex);
+    assert.equal(f.read().botAt, snapshot.botAt);
+    assert.equal(f.read().status, snapshot.status);
+  }
+});
+
+test('hot bundle rollback after bids and settlements restores exact latest legacy state', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: 10000 });
+  const f = await lobby();
+  await f.send(f.host, { type: 'start' });
+  const firstId = f.read().currentAuction.playerId;
+  await f.send(f.guest, { type: 'bid', expectedPlayerId: firstId });
+  t.mock.timers.tick(f.read().currentAuction.timerEndsAt - Date.now());
+  await f.room.alarm(); // settle sold
+  assert.equal(f.read().currentAuction.status, 'sold');
+  t.mock.timers.tick(f.read().currentAuction.timerEndsAt - Date.now());
+  await f.room.alarm(); // advance to lot 2
+  const secondId = f.read().currentAuction.playerId;
+  assert.notEqual(secondId, firstId);
+  await f.send(f.host, { type: 'bid', expectedPlayerId: secondId });
+
+  // Confirm no legacy rows exist before rollback.
+  assert.equal(f.ctx.storage.sql.exec("SELECT key FROM state WHERE key IN ('currentAuction','botAt','currentIndex','dirty')").length, 0);
+  const latest = structuredClone(f.read());
+
+  // Atomic rollback procedure: unpack `hot` into legacy keys and delete `hot`.
+  f.ctx.storage.transactionSync(() => {
+    const row = f.ctx.storage.sql.exec("SELECT value FROM state WHERE key = 'hot'")[0];
+    const hot = JSON.parse(row.value);
+    for (const key of ['currentAuction', 'botAt', 'currentIndex', 'dirty']) {
+      f.ctx.storage.sql.exec('INSERT INTO state (key,value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value', key, JSON.stringify(hot[key]));
+    }
+    f.ctx.storage.sql.exec("DELETE FROM state WHERE key = 'hot'");
+  });
+
+  f.restore();
+  assert.equal(f.ctx.storage.sql.exec("SELECT key FROM state WHERE key = 'hot'").length, 0);
+  assert.deepEqual(f.read().currentAuction, latest.currentAuction);
+  assert.equal(f.read().currentIndex, latest.currentIndex);
+  assert.equal(f.read().botAt, latest.botAt);
+  assert.equal(f.read().dirty, latest.dirty);
+  assert.deepEqual(f.read().roomTeams, latest.roomTeams);
+});
