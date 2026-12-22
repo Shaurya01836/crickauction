@@ -19,30 +19,89 @@ import {
 } from './statDuel.js';
 import {
   getGameAudioContext,
+  playClickSound,
   playDefeatSound,
-  playTickSound,
+  playIntenseTickSound,
   playVictoryFanfare,
   triggerRibbonCelebration,
 } from '../shared/utils/soundEffects.js';
 import { warmAudioWhenIdle } from '../../../lib/warmAudioWhenIdle.js';
+import { AuctionRoomAd, DEFAULT_AUCTION_ROOM_MOBILE_SLOT, DEFAULT_SIDEBAR_ACTIVITY_SLOT } from '../../../components/AdSlot.jsx';
+import { TEAMS } from '../../../data/teams.js';
+
+const teamColors = Object.fromEntries(TEAMS.map(t => [t.id, t.color]));
+
+function useDesktopAds() {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia('(min-width: 1280px) and (pointer: fine)');
+    const update = () => setVisible(query.matches);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+  return visible;
+}
+
+function DesktopAd() {
+  return <aside aria-label="Advertisement" className="mt-14 hidden w-[300px] shrink-0 xl:block">
+    <AuctionRoomAd slot={import.meta.env.VITE_ADSENSE_SIDEBAR_ACTIVITY_SLOT || DEFAULT_SIDEBAR_ACTIVITY_SLOT} />
+  </aside>;
+}
 
 const card = 'rounded-2xl border border-white/10 bg-[#0c0d10] p-4 sm:p-5 md:rounded-3xl';
 const primaryBtn = 'inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-200 px-4 text-sm font-bold text-black hover:bg-emerald-100 disabled:cursor-default disabled:opacity-50';
 const secondaryBtn = 'inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-white/10 px-4 text-sm font-semibold text-white hover:bg-white/15 disabled:cursor-default disabled:opacity-50';
 const validCode = /^[A-F0-9]{10}$/;
 
-function PlayerHeader({ q, round, total }) {
-  return <div className="flex flex-col items-center text-center">
-    <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
-      Round {round + 1} of {total} · {q.label}
-    </span>
-    <PlayerAvatarImg player={q} className="mt-3 size-24 rounded-2xl border border-white/15 object-cover shadow-lg sm:size-28" />
-    <h2 className="mt-3 font-pixel text-xl text-white sm:text-2xl">{q.name}</h2>
-    <p className="mt-0.5 text-xs text-slate-400">{[q.role, q.country, q.team].filter(Boolean).join(' · ')}</p>
+function RoundPips({ round, total }) {
+  return <div className="flex items-center gap-1.5" aria-label={`Round ${round + 1} of ${total}`}>
+    {Array.from({ length: total }, (_, i) => (
+      <span
+        key={i}
+        className={`h-1.5 rounded-full transition-all duration-200 ${
+          i < round ? 'w-3 bg-emerald-200/70' : i === round ? 'w-6 bg-emerald-300' : 'w-3 bg-white/15'
+        }`}
+      />
+    ))}
   </div>;
 }
 
-function SoloStatDuel({ players, sound, onChallenge }) {
+function PromptHero({ q }) {
+  const displayTarget = q.decimals ? Number(q.target.toFixed(q.decimals === 2 ? 1 : 0)) : q.target;
+  const formatted = q.stat === 'r' ? displayTarget.toLocaleString('en-IN') : displayTarget;
+  return <div className="mt-4 rounded-2xl border border-white/10 bg-white/[.03] px-4 py-4 text-center">
+    <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400">{q.label}</p>
+    <div className="mt-1 font-pixel text-4xl leading-none tabular-nums text-white sm:text-5xl">
+      {formatted}
+    </div>
+    <p className="mt-1.5 text-xs text-slate-400">{formatStatQuestion(q)}</p>
+  </div>;
+}
+
+function PlayerHeader({ q, round, total }) {
+  const accent = teamColors[q.team] || '#334155';
+  return <div
+    className="flex items-center gap-3.5 rounded-2xl border border-white/[.07] px-3.5 py-3 sm:gap-4 sm:px-4"
+    style={{ backgroundImage: `linear-gradient(120deg, ${accent}28 0%, transparent 65%)` }}
+  >
+    <div className="relative shrink-0">
+      <PlayerAvatarImg player={q} className="size-16 rounded-2xl border border-white/20 object-cover shadow-lg sm:size-20" />
+      {teamColors[q.team] && (
+        <img src={`/logos/${q.team}.svg`} alt="" className="absolute -bottom-1 -right-1 size-6 rounded-full bg-white p-0.5 shadow-md sm:size-7" />
+      )}
+    </div>
+    <div className="min-w-0 flex-1">
+      <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+        Round {round + 1} of {total}
+      </span>
+      <h2 className="mt-0.5 truncate font-pixel text-xl text-white sm:text-2xl">{q.name}</h2>
+      <p className="mt-0.5 truncate text-xs text-slate-400">{[q.role, q.country, q.team].filter(Boolean).join(' · ')}</p>
+    </div>
+  </div>;
+}
+
+function SoloStatDuel({ players, sound, showMobileAd, onChallenge }) {
   const [questions, setQuestions] = useState(() => drawStatDuel(players, { rounds: STAT_DUEL_ROUNDS }));
   const [index, setIndex] = useState(0);
   const [results, setResults] = useState([]);
@@ -55,7 +114,7 @@ function SoloStatDuel({ players, sound, onChallenge }) {
   const done = index >= questions.length;
   const q = questions[index];
   const totalScore = results.reduce((sum, r) => sum + r.points, 0);
-  const maxPossible = questions.length * 125;
+  const maxPossible = questions.length * 100;
   const seconds = Math.max(0, Math.ceil(timeLeft / 1000));
 
   useEffect(() => {
@@ -66,7 +125,7 @@ function SoloStatDuel({ players, sound, onChallenge }) {
       const sec = Math.ceil(left / 1000);
       if (sec !== lastSecRef.current) {
         lastSecRef.current = sec;
-        if (sound && sec > 0 && sec <= 4) playTickSound(true);
+        if (sound && sec > 0) playIntenseTickSound(sec, STAT_DUEL_TIMER_MS / 1000);
       }
       if (left <= 0) {
         clearInterval(id);
@@ -97,7 +156,7 @@ function SoloStatDuel({ players, sound, onChallenge }) {
 
   function submit(guess) {
     if (!q) return;
-    if (sound && guess !== null) playTickSound(false);
+    if (sound && guess !== null) playClickSound();
     const left = Math.max(0, deadlineRef.current - Date.now());
     const points = scoreOverUnder(guess, q.answer, left, STAT_DUEL_TIMER_MS);
     const correct = guess === q.answer;
@@ -153,32 +212,42 @@ function SoloStatDuel({ players, sound, onChallenge }) {
     </section>;
   }
 
+  const timerPct = Math.max(0, Math.min(1, timeLeft / STAT_DUEL_TIMER_MS));
+
   return <section className="space-y-3">
-    <div className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[.03] px-3 py-2 text-xs">
-      <span className="font-semibold tabular-nums text-slate-300">
-        Round {index + 1} / {questions.length}
-      </span>
+    <div className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#0c0d10] px-3.5 py-2.5 text-xs">
+      <RoundPips round={index} total={questions.length} />
       <span role="timer" className={`font-pixel text-sm tabular-nums ${seconds <= 4 ? 'text-red-300' : 'text-emerald-200'}`}>
         {seconds}s
       </span>
     </div>
 
-    <div className={card}>
-      <PlayerHeader q={q} round={index} total={questions.length} />
-
-      <div className="mt-5 rounded-2xl border border-white/10 bg-white/[.03] px-4 py-3 text-center">
-        <p className="text-sm font-semibold text-white sm:text-base">{formatStatQuestion(q)}</p>
+    <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0c0d10] md:rounded-3xl">
+      <div className="h-1 w-full bg-white/10">
+        <div
+          className={`h-full origin-left transition-[transform] duration-100 ease-linear ${seconds <= 4 ? 'bg-red-400' : 'bg-emerald-300'}`}
+          style={{ transform: `scaleX(${timerPct})` }}
+        />
       </div>
+      <div className="p-4 sm:p-5">
+      <PlayerHeader q={q} round={index} total={questions.length} />
+      <PromptHero q={q} />
 
-      <div className="mt-4 grid grid-cols-2 gap-2.5">
-        <button type="button" onClick={() => submit('under')} className="inline-flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/[.06] text-base font-bold text-white hover:bg-white/10 active:scale-[0.99]">
+      <div className="mt-3.5 grid grid-cols-2 gap-2.5">
+        <button type="button" onClick={() => submit('under')} className="inline-flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-2xl border border-amber-300/30 bg-amber-300/10 text-base font-bold text-amber-100 shadow-[inset_0_-3px_rgba(251,191,36,0.22)] transition-transform hover:bg-amber-300/15 active:translate-y-px">
           <ArrowDown size={18} className="text-amber-300" /> Under
         </button>
-        <button type="button" onClick={() => submit('over')} className="inline-flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-emerald-200 text-base font-bold text-black hover:bg-emerald-100 active:scale-[0.99]">
+        <button type="button" onClick={() => submit('over')} className="inline-flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-emerald-200 text-base font-bold text-black shadow-[inset_0_-3px_#34d399] transition-transform hover:bg-emerald-100 active:translate-y-px">
           <ArrowUp size={18} /> Over
         </button>
       </div>
+      </div>
     </div>
+    {showMobileAd && (
+      <aside aria-label="Advertisement" className="mt-4 w-full overflow-hidden">
+        <AuctionRoomAd slot={import.meta.env.VITE_ADSENSE_AUCTION_MOBILE_SLOT || DEFAULT_AUCTION_ROOM_MOBILE_SLOT} />
+      </aside>
+    )}
   </section>;
 }
 
@@ -201,7 +270,7 @@ function DuelResults({ room, sound, send }) {
 
   const outcome = isDraw ? 'Draw' : youWon ? 'You win' : `${room.names[rival]} wins`;
   const outcomeColor = isDraw ? 'text-slate-100' : youWon ? 'text-emerald-200' : 'text-amber-200';
-  const maxPossible = questions.length * 125;
+  const maxPossible = questions.length * 100;
 
   return <section data-results className="space-y-3">
     <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none fixed inset-0 z-50 h-full w-full" />
@@ -268,37 +337,55 @@ function DuelMatch({ room, send, error, sound }) {
   const q = room.current;
   const rival = 1 - room.seat;
   const [now, setNow] = useState(Date.now);
+  const lastSecRef = useRef(null);
 
   useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 250);
+    const id = setInterval(() => {
+      const current = Date.now();
+      setNow(current);
+      if (room.phase !== 'playing' || room.locked[room.seat]) return;
+      const sec = Math.max(0, Math.ceil((room.deadline - current) / 1000));
+      if (sec !== lastSecRef.current) {
+        lastSecRef.current = sec;
+        if (sound && sec > 0) playIntenseTickSound(sec, STAT_DUEL_TIMER_MS / 1000);
+      }
+    }, 200);
     return () => clearInterval(id);
-  }, []);
+  }, [room.phase, room.round, room.deadline, room.seat, room.locked, sound]);
 
   if (room.phase === 'done') return <DuelResults room={room} sound={sound} send={send} />;
-  const left = Math.max(0, Math.ceil((room.deadline - now) / 1000));
+  const leftMs = Math.max(0, room.deadline - now);
+  const left = Math.ceil(leftMs / 1000);
+  const timerPct = Math.max(0, Math.min(1, leftMs / STAT_DUEL_TIMER_MS));
   const locked = room.locked[room.seat];
 
   return <div className="space-y-3 py-1">
     {error && <p role="alert" className="text-sm text-amber-200">{error}</p>}
-    <div className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[.03] px-3 py-2 text-xs">
-      <span className="font-pixel text-emerald-200">1v1</span>
-      <span className="truncate">{room.names[rival]} · {!room.online[rival] ? 'Offline' : room.locked[rival] ? 'Locked' : 'Thinking'}</span>
-      <span role="timer" className={left <= 4 ? 'text-red-300' : 'text-emerald-200'}>{left}s</span>
+    <div className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#0c0d10] px-3 py-2 text-xs">
+      <RoundPips round={room.round} total={room.totalRounds} />
+      <span className="truncate text-slate-300">{room.names[rival]} · {!room.online[rival] ? 'Offline' : room.locked[rival] ? 'Locked' : 'Thinking'}</span>
+      <span role="timer" className={`font-pixel text-sm tabular-nums ${left <= 4 ? 'text-red-300' : 'text-emerald-200'}`}>{left}s</span>
     </div>
-    <div className={card}>
-      <PlayerHeader q={q} round={room.round} total={room.totalRounds} />
-      <div className="mt-4 rounded-2xl border border-white/10 bg-white/[.03] px-4 py-3 text-center">
-        <p className="text-sm font-semibold text-white">{formatStatQuestion(q)}</p>
+    <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0c0d10] md:rounded-3xl">
+      <div className="h-1 w-full bg-white/10">
+        <div
+          className={`h-full origin-left transition-[transform] duration-200 ease-linear ${left <= 4 ? 'bg-red-400' : 'bg-emerald-300'}`}
+          style={{ transform: `scaleX(${timerPct})` }}
+        />
       </div>
-      {locked ? <p className="mt-4 text-center text-sm text-emerald-200">Answer locked! Waiting for {room.names[rival]}…</p>
-        : <div className="mt-4 grid grid-cols-2 gap-2.5">
-          <button type="button" onClick={() => { if (sound) playTickSound(false); send('pick', 'under'); }} className="inline-flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/[.06] text-base font-bold text-white hover:bg-white/10">
+      <div className="p-4 sm:p-5">
+      <PlayerHeader q={q} round={room.round} total={room.totalRounds} />
+      <PromptHero q={q} />
+      {locked ? <p className="mt-3.5 rounded-xl border border-emerald-200/20 bg-emerald-200/[.06] py-3 text-center text-sm font-medium text-emerald-200">Answer locked! Waiting for {room.names[rival]}…</p>
+        : <div className="mt-3.5 grid grid-cols-2 gap-2.5">
+          <button type="button" onClick={() => { if (sound) playClickSound(); send('pick', 'under'); }} className="inline-flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-2xl border border-amber-300/30 bg-amber-300/10 text-base font-bold text-amber-100 shadow-[inset_0_-3px_rgba(251,191,36,0.22)] transition-transform hover:bg-amber-300/15 active:translate-y-px">
             <ArrowDown size={18} className="text-amber-300" /> Under
           </button>
-          <button type="button" onClick={() => { if (sound) playTickSound(false); send('pick', 'over'); }} className="inline-flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-emerald-200 text-base font-bold text-black hover:bg-emerald-100">
+          <button type="button" onClick={() => { if (sound) playClickSound(); send('pick', 'over'); }} className="inline-flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-emerald-200 text-base font-bold text-black shadow-[inset_0_-3px_#34d399] transition-transform hover:bg-emerald-100 active:translate-y-px">
             <ArrowUp size={18} /> Over
           </button>
         </div>}
+      </div>
     </div>
   </div>;
 }
@@ -309,6 +396,7 @@ export default function StatDuelPage() {
   const { state } = useLocation();
   const { user } = useAuth();
   const miniData = useMiniGamesData();
+  const showAds = useDesktopAds();
   const [sound, setSound] = useState(true);
   const battle = params.get('battle');
 
@@ -323,7 +411,9 @@ export default function StatDuelPage() {
         {sound ? <Volume2 size={18} /> : <VolumeX size={18} />}
       </button>
     } />
-    <main className="relative mx-auto max-w-2xl px-3 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] md:pt-5">
+    <main className="relative mx-auto flex max-w-[1560px] items-start justify-center gap-5 px-3 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] md:pt-5">
+      {showAds && <DesktopAd />}
+      <div className="w-full min-w-0 max-w-2xl">
       {battle ? (!user || !validCode.test(battle) ? <DuelDialog>
         <BattleSetup title="Stat Duel" ranking={false} onEnter={(code, create) => {
           setParams({ battle: code }, { state: { create } });
@@ -332,7 +422,9 @@ export default function StatDuelPage() {
         {props => <DuelMatch {...props} sound={sound} />}
       </BattleLobby>)
         : miniData.status === 'loading' ? <p className="py-12 text-center text-sm text-slate-400">Loading players…</p>
-        : <SoloStatDuel players={miniData.players} sound={sound} onChallenge={() => setParams({ battle: 'play' })} />}
+        : <SoloStatDuel players={miniData.players} sound={sound} showMobileAd={!showAds} onChallenge={() => setParams({ battle: 'play' })} />}
+      </div>
+      {showAds && <DesktopAd />}
     </main>
   </div>;
 }

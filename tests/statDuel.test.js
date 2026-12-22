@@ -24,9 +24,9 @@ test('drawStatDuel produces 7 unique players with valid targets never equal to a
   }
 });
 
-test('scoreOverUnder awards 100 + speed bonus for right answer and 0 for wrong or timeout', () => {
-  assert.equal(scoreOverUnder('over', 'over', STAT_DUEL_TIMER_MS, STAT_DUEL_TIMER_MS), 125);
-  assert.equal(scoreOverUnder('over', 'over', 0, STAT_DUEL_TIMER_MS), 100);
+test('scoreOverUnder awards 75 + speed bonus (max 100) for right answer and 0 for wrong or timeout', () => {
+  assert.equal(scoreOverUnder('over', 'over', STAT_DUEL_TIMER_MS, STAT_DUEL_TIMER_MS), 100);
+  assert.equal(scoreOverUnder('over', 'over', 0, STAT_DUEL_TIMER_MS), 75);
   assert.equal(scoreOverUnder('under', 'over', STAT_DUEL_TIMER_MS, STAT_DUEL_TIMER_MS), 0);
   assert.equal(scoreOverUnder(null, 'over', STAT_DUEL_TIMER_MS, STAT_DUEL_TIMER_MS), 0);
 });

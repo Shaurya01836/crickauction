@@ -97,7 +97,7 @@ export function scoreOverUnder(guess, answer, timeLeftMs = 0, totalMs = STAT_DUE
   if (guess !== 'over' && guess !== 'under') return 0;
   if (guess !== answer) return 0;
   const clamped = Math.max(0, Math.min(totalMs, timeLeftMs));
-  return 100 + Math.round((clamped / totalMs) * 25);
+  return 75 + Math.round((clamped / totalMs) * 25);
 }
 
 export function publicQuestion(q) {

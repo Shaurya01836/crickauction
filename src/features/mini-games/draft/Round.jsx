@@ -4,7 +4,7 @@ import Wheel from './FranchiseWheel.jsx';
 import { isOverseasPlayer } from '../../../lib/auctionDisplay.js';
 import PlayerAvatarImg from '../shared/components/PlayerAvatarImg.jsx';
 import { downloadMiniGameScoreCard } from '../shared/utils/shareScoreCard.js';
-import { playCorrectSound, playTickSound, playWrongSound } from '../shared/utils/soundEffects.js';
+import { playCorrectSound, playIntenseTickSound, playWrongSound } from '../shared/utils/soundEffects.js';
 import { availablePlayers, drawFranchises, drawRanking, randomOpenRank, scoreRanking, startRankingTimer } from './draft.js';
 import { getEligiblePlayersForStat, HOL_CATEGORY_BY_ID, STAT_KEYS } from '../higher-or-lower/engine/statCategories.js';
 import { TEAMS } from '../../../data/teams.js';
@@ -37,7 +37,7 @@ function Reveal({ player, number, sound, onExpire, room, category }) {
   const tick = useEffectEvent(left => {
     setSeconds(left);
     if (!left) onExpire?.();
-    else if (sound && left <= 5) playTickSound(left <= 3);
+    else if (sound) playIntenseTickSound(left, 20);
   });
 
   const endsAt = room?.endsAt;
