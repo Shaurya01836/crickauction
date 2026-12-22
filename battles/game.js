@@ -1,7 +1,10 @@
 import data from '../public/data/ipl-mini-games.json' with { type: 'json' };
 import { rateXI } from '../src/features/mini-games/draft/rouletteRating.js';
 import { availablePlayers, drawFranchises, drawRanking, randomOpenRank, scoreRanking } from '../src/features/mini-games/draft/draft.js';
+import { drawStatDuel, publicQuestion, scoreOverUnder, STAT_DUEL_ROUNDS, STAT_DUEL_TIMER_MS } from '../src/features/mini-games/stat-duel/statDuel.js';
 import { getEligiblePlayersForStat, HOL_CATEGORY_BY_ID, STAT_KEYS } from '../src/features/mini-games/higher-or-lower/engine/statCategories.js';
+
+const isStatDuel = game => game === 'stat-duel';
 
 const lifetime = 15 * 60_000;
 const random = list => list[Math.floor(Math.random() * list.length)];
@@ -19,6 +22,17 @@ export function admitChallenger(room, member, guestOnline) {
 }
 
 export function startMatch(room, now) {
+  if (isStatDuel(room.game)) {
+    const draw = drawStatDuel(data.players, { rounds: STAT_DUEL_ROUNDS });
+    delete room.ratings;
+    Object.assign(room, {
+      match: crypto.randomUUID(), phase:'playing', round:0, draw, stat:null,
+      slots: [Array(draw.length).fill(null), Array(draw.length).fill(null)],
+      roundScores: [Array(draw.length).fill(0), Array(draw.length).fill(0)],
+      locked: [false, false], rematch:[false, false], deadline:now + STAT_DUEL_TIMER_MS,
+    });
+    return;
+  }
   const ranking = room.game === 'blind-ranking';
   const stat = ranking ? random(STAT_KEYS) : null;
   let draw;
@@ -42,8 +56,18 @@ function options(room, seat) {
   return availablePlayers({id:room.draw[room.round]}, room.slots[seat].filter(Boolean));
 }
 
-function place(room, seat, choice, automatic) {
+function place(room, seat, choice, automatic, now = Date.now()) {
   const slots = room.slots[seat];
+  if (isStatDuel(room.game)) {
+    const q = room.draw[room.round];
+    const guess = automatic ? null : choice;
+    if (!automatic && guess !== 'over' && guess !== 'under') return false;
+    slots[room.round] = { guess, automatic };
+    const left = Math.max(0, room.deadline - now);
+    room.roundScores[seat][room.round] = automatic ? 0 : scoreOverUnder(guess, q.answer, left, STAT_DUEL_TIMER_MS);
+    room.locked[seat] = true;
+    return true;
+  }
   if (room.stat) {
     const rank = automatic ? randomOpenRank(slots) : choice;
     if (!Number.isInteger(rank) || slots[rank] !== null) return false;
@@ -64,10 +88,10 @@ function advance(room, now) {
   room.locked = [false, false];
   if (room.round === room.draw.length) {
     room.phase = 'done';
-    if (!room.stat) room.ratings = room.slots.map(rateXI);
+    if (!room.stat && !isStatDuel(room.game)) room.ratings = room.slots.map(rateXI);
     room.deadline = now + lifetime;
   } else {
-    room.deadline = now + (room.stat ? 20000 : 30000);
+    room.deadline = now + (isStatDuel(room.game) ? STAT_DUEL_TIMER_MS : room.stat ? 20000 : 30000);
   }
 }
 
@@ -86,7 +110,7 @@ export function act(room, seat, command, now, opponentOnline = false) {
     return true;
   }
   if (room.phase !== 'playing' || command.type !== 'pick' || room.locked[seat] ||
-      command.round !== room.round || !place(room, seat, command.choice, false)) return false;
+      command.round !== room.round || !place(room, seat, command.choice, false, now)) return false;
   advance(room, now);
   return true;
 }
@@ -96,6 +120,14 @@ export function view(room, seat, now) {
   const base = {game, phase, match, round, deadline, now, seat, locked, rematch,
     names:room.members.map(m => m.name), category:HOL_CATEGORY_BY_ID.get(stat)?.label};
   if (phase === 'waiting') return base;
+  if (isStatDuel(game)) {
+    const totals = room.roundScores.map(arr => arr.reduce((a, b) => a + b, 0));
+    if (phase === 'done') {
+      const winner = totals[0] === totals[1] ? null : totals[0] > totals[1] ? 0 : 1;
+      return { ...base, questions: draw, slots, roundScores: room.roundScores, totals, winner };
+    }
+    return { ...base, current: publicQuestion(draw[round]), totalRounds: draw.length };
+  }
   if (phase === 'done') {
     if (!stat) {
       const ratings = room.ratings ?? slots.map(rateXI);
@@ -104,13 +136,14 @@ export function view(room, seat, now) {
       return {...base, slots, ratings, winner:a === b ? null : a > b ? 0 : 1};
     }
     const answer = [...draw].sort((a,b) => stat === 'econ' ? a.value-b.value : b.value-a.value);
-    const exact = slots.map(list => list.filter((p,i) => p.id === answer[i].id).length);
+    const exactSpots = slots.map(list => list.map((p,i) => p.id === answer[i].id));
+    const exact = exactSpots.map(list => list.filter(Boolean).length);
     const scores = slots.map(list => scoreRanking(list, answer));
     const winner = scores[0] === scores[1]
       ? (exact[0] === exact[1] ? null : exact[0] > exact[1] ? 0 : 1)
       : (scores[0] > scores[1] ? 0 : 1);
     const picks = slots.map(list => list.map(p => ({...card(p), automatic:p.automatic})));
-    return {...base, slots:picks, scores, winner};
+    return {...base, slots:picks, scores, exactSpots, winner};
   }
   if (stat) return {...base, current:card(draw[round]), mine:slots[seat].map(p => p && card(p))};
   return {...base, team:draw[round], mine:slots[seat],

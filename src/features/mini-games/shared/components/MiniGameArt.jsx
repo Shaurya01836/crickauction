@@ -16,6 +16,28 @@ function StageFrame({ children, glow }) {
   );
 }
 
+export function StatDuelStage() {
+  return (
+    <StageFrame glow="#0f766e">
+      <div className="flex w-56 -rotate-3 flex-col gap-3 rounded-2xl border border-emerald-200/35 bg-[#0a1d1c] p-3.5 shadow-[0_7px_0_#041211,0_18px_24px_#0006]">
+        <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-emerald-200/80">
+          <span>Sixes</span>
+          <span className="rounded bg-emerald-200/15 px-1.5 py-0.5 text-emerald-200">1v1</span>
+        </div>
+        <div className="text-center font-pixel text-2xl leading-none text-white">240<span className="ml-1 text-emerald-300">?</span></div>
+        <div className="grid grid-cols-2 gap-1.5 text-[10px] font-bold uppercase">
+          <span className="inline-flex items-center justify-center gap-1 rounded-lg border border-amber-300/35 bg-amber-300/10 py-1.5 text-amber-200">
+            <ArrowDown size={11} strokeWidth={3} /> Under
+          </span>
+          <span className="inline-flex items-center justify-center gap-1 rounded-lg bg-emerald-200 py-1.5 text-black shadow-[inset_0_-3px_#34d399]">
+            <ArrowUp size={11} strokeWidth={3} /> Over
+          </span>
+        </div>
+      </div>
+    </StageFrame>
+  );
+}
+
 export function RankingStage() {
   return (
     <StageFrame glow="#8c5014">

@@ -66,8 +66,12 @@ export const rouletteRoster = TEAMS.flatMap(({ id }) => {
   ];
 });
 
-// We don't track popularity. Include both established IPL regulars and highly rated newcomers.
-const regulars = roster.filter(p => p.rating >= 80 || p.stats?.matches >= 80);
+// Current franchise regulars + well-known off-team stars/legends; surprises stay on current franchises.
+const isPopularOffTeam = p => !roster.includes(p) && (p.rating >= 82 || p.stats?.matches >= 100);
+const regulars = [
+  ...roster.filter(p => p.rating >= 80 || p.stats?.matches >= 80),
+  ...IPL_PLAYERS.filter(isPopularOffTeam),
+];
 const surprises = roster.filter(p => !regulars.includes(p));
 
 export function drawRanking(random = Math.random, values) {

@@ -20,9 +20,41 @@ function match(game) {
 
 const pick = (r, choice) => ({type:'pick', choice, match:r.match, round:r.round});
 
+test('stat-duel hides answers and totals while playing, scores right/wrong/timeout and resets on rematch', () => {
+  const r = match('stat-duel');
+  assert.equal(r.phase, 'playing');
+  assert.equal(r.draw.length, 7);
+  for (let i = 0; i < r.draw.length; i++) {
+    const q = r.draw[i];
+    const snap0 = view(r, 0, 0);
+    assert.equal('totals' in snap0, false);
+    assert.equal('value' in snap0.current, false);
+    assert.equal('answer' in snap0.current, false);
+    if (i < 6) {
+      assert.equal(act(r, 0, { match: r.match, round: i, type: 'pick', choice: q.answer }, r.deadline - 6000), true);
+      assert.equal(act(r, 1, { match: r.match, round: i, type: 'pick', choice: q.answer === 'over' ? 'under' : 'over' }, r.deadline - 6000), true);
+    } else {
+      assert.equal(expireRound(r, r.deadline), true);
+    }
+  }
+  assert.equal(r.phase, 'done');
+  const done0 = view(r, 0, r.deadline);
+  assert.equal(done0.winner, 0);
+  assert.ok(done0.totals[0] > 0);
+  assert.equal(done0.totals[1], 0);
+  assert.equal(done0.roundScores[0][6], 0);
+  assert.equal(done0.questions.length, 7);
+  const oldMatch = r.match;
+  assert.equal(act(r, 0, { match: r.match, type: 'rematch' }, r.deadline - 1, true), true);
+  assert.equal(act(r, 1, { match: r.match, type: 'rematch' }, r.deadline - 1, true), true);
+  assert.notEqual(r.match, oldMatch);
+  assert.equal(r.phase, 'playing');
+  assert.equal(r.round, 0);
+});
+
 test('all 1v1 categories use solo cards, the surprise rule and distinct verified stats', t => {
   const rng = createSeededRng('1v1 player selection');
-  const roster = new Map(IPL_PLAYERS.filter(p => TEAMS.some(team => team.id === p.team)).map(p => [p.id,p]));
+  const roster = new Map(IPL_PLAYERS.map(p => [p.id,p]));
   const stats = new Map(data.players.map(p => [p.id,p]));
   const random = t.mock.method(Math, 'random', rng);
   for (const [i, stat] of STAT_KEYS.entries()) {
@@ -85,6 +117,7 @@ test('ranking hides upcoming players and rival choices, scores exact ranks and r
     assert.ok(!('ratings' in result));
     assert.equal(result.winner,0);
     assert.deepEqual(result.scores,[100,54]);
+    assert.deepEqual(result.exactSpots, [[true,true,true,true,true],[false,false,false,false,false]]);
     for (const key of ['answer','draw','mine','other','current']) assert.ok(!(key in result));
     for (const [s,list] of result.slots.entries()) {
       assert.deepEqual(list.map(p => p.id), r.slots[s].map(p => p.id));

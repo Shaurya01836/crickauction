@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useState } from 'react';
-import { Copy, Swords } from 'lucide-react';
+import { Copy, Share2, Swords } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useBattle } from './useBattle.js';
 
@@ -30,10 +30,21 @@ export default function BattleLobby({game, code, uid, create, title, dialog = Fr
     <div className="my-4 rounded-2xl border border-white/10 bg-white/[.035] p-3">
       <p className="text-xs text-slate-400">Private challenge code</p>
       <p className="mt-1 select-all font-mono text-xl tracking-widest text-emerald-200">{code}</p>
-      {host && <button className="inline-flex min-h-11 items-center gap-2 text-sm" onClick={async () => {
-        try { await navigator.clipboard.writeText(link); setCopied(true); }
-        catch { setManual(true); }
-      }}><Copy size={16}/>{copied ? 'Link copied' : 'Copy invite link'}</button>}
+      {host && <div className="mt-2 flex items-center justify-center gap-2">
+        <button className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-200/15 px-3 text-sm font-medium text-emerald-200 hover:bg-emerald-200/25" onClick={async () => {
+          const shareData = { title: `${title} · 1v1 on CrickAuction`, text: `Challenge me to ${title} 1v1 on CrickAuction! Code: ${code}`, url: link };
+          if (navigator.share) {
+            try { await navigator.share(shareData); return; }
+            catch (err) { if (err?.name === 'AbortError') return; }
+          }
+          try { await navigator.clipboard.writeText(link); setCopied(true); }
+          catch { setManual(true); }
+        }}><Share2 size={15}/>Share link</button>
+        <button className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-lg border border-white/10 px-3 text-sm text-slate-200 hover:bg-white/5" onClick={async () => {
+          try { await navigator.clipboard.writeText(link); setCopied(true); }
+          catch { setManual(true); }
+        }}><Copy size={15}/>{copied ? 'Copied' : 'Copy'}</button>
+      </div>}
       {manual && <input aria-label="Invite link" className="w-full text-sm" readOnly value={link} onFocus={e => e.target.select()} />}
     </div>
     <div className="mb-4 space-y-2 text-sm" aria-live="polite">

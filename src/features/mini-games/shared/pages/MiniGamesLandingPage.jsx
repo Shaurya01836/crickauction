@@ -3,10 +3,15 @@ import GameCardLink from '../components/GameCardLink.jsx';
 import PageBackground from '../../../../components/PageBackground.jsx';
 import useDocumentTitle from '../../../../hooks/useDocumentTitle.js';
 import MiniGameHeader from '../components/MiniGameHeader.jsx';
-import { CareerPathStage, CricketGridStage, HigherOrLowerStage, OddOneOutStage, RankingStage, RouletteStage } from '../components/MiniGameArt.jsx';
+import { CareerPathStage, CricketGridStage, HigherOrLowerStage, OddOneOutStage, RankingStage, RouletteStage, StatDuelStage } from '../components/MiniGameArt.jsx';
 import { readStorageJson } from '../utils/storage.js';
 
 const GAMES = [
+  {
+    id: 'stat-duel', title: 'Stat Duel', preview: <StatDuelStage />,
+    description: 'Over or Under on IPL player stats across 7 timed rounds. No elimination. Solo or 1v1.',
+    accent: '#6ee7b7', bestLabel: 'Rounds', best: () => 7,
+  },
   {
     id: 'franchise-roulette', title: 'Franchise Roulette', preview: <RouletteStage />,
     description: 'Spin for a franchise and draft one player. Build your strongest XI in 11 spins.',

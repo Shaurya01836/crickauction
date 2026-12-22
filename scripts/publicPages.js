@@ -21,18 +21,25 @@ const organizationSchema = {
   sameAs: ['https://github.com/Shaurya01836/crickauction']
 };
 
+const ogImages = {
+  '/mini-games/blind-ranking': '/og-blind-ranking.jpg',
+  '/mini-games/franchise-roulette': '/og-franchise-roulette.jpg',
+  '/mini-games/stat-duel': '/og-stat-duel.jpg',
+};
+
 for (const [path, [title, description, ...paragraphs]] of Object.entries(publicPages)) {
   const url = origin + path;
   const pageName = title.split(' | ')[0];
   const isHome = path === '/';
   const isGame = isHome || path.startsWith('/mini-games');
+  const ogImage = ogImages[path] ? `${origin}${ogImages[path]}` : `${origin}/og-image.png?v=3`;
   const primarySchema = isGame
     ? {
         '@type': 'WebApplication',
         name: isHome ? 'CrickAuction' : pageName,
         url,
         description,
-        image: origin + '/og-image.png',
+        image: ogImages[path] ? `${origin}${ogImages[path]}` : origin + '/og-image.png',
         applicationCategory: 'GameApplication',
         operatingSystem: 'All',
         browserRequirements: 'Requires JavaScript',
@@ -52,6 +59,9 @@ for (const [path, [title, description, ...paragraphs]] of Object.entries(publicP
   const html = template.replaceAll(escape(publicPages['/'][0]), escape(title))
     .replaceAll(escape(publicPages['/'][1]), escape(description))
     .replaceAll(origin + '/"', url + '"')
+    .replaceAll(`${origin}/og-image.png?v=3`, ogImage)
+    .replace(/(<meta property="og:image:width" content=")\d+(")/, ogImages[path] ? '$11344$2' : '$&')
+    .replace(/(<meta property="og:image:height" content=")\d+(")/, ogImages[path] ? '$1756$2' : '$&')
     .replace('</head>', `<script data-game-schema type="application/ld+json">${JSON.stringify(schema)}</script></head>`)
     .replace('<div id="root"></div>', `<div id="root"><main data-seo-fallback style="max-width:44rem;margin:4rem auto;padding:1rem;line-height:1.6">
       <h1>${escape(pageName)}</h1>

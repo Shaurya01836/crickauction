@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useState } from 'react';
-import { Download, LockKeyhole, Plus, RotateCcw } from 'lucide-react';
+import { Check, Download, LockKeyhole, Plus, RotateCcw } from 'lucide-react';
 import Wheel from './FranchiseWheel.jsx';
 import { isOverseasPlayer } from '../../../lib/auctionDisplay.js';
 import PlayerAvatarImg from '../shared/components/PlayerAvatarImg.jsx';
@@ -102,9 +102,10 @@ export default function Round({ ranking, title, restart, sound, room, send, stat
   const position = positions[index];
   const done = !room && !current;
   const rating = done && !ranking ? rateXI(picks) : null;
-  const rankingScore = done && ranking && stat
-    ? scoreRanking(picks, [...draw].sort((a, b) => stat === 'econ' ? a.value - b.value : b.value - a.value))
+  const rankingAnswer = done && ranking && stat
+    ? [...draw].sort((a, b) => stat === 'econ' ? a.value - b.value : b.value - a.value)
     : null;
+  const rankingScore = rankingAnswer ? scoreRanking(picks, rankingAnswer) : null;
   const compactXI = !ranking && !done;
   const [saving, setSaving] = useState(false);
   const overseas = picks.filter(p => isOverseasPlayer(p)).length;
@@ -206,7 +207,9 @@ export default function Round({ ranking, title, restart, sound, room, send, stat
             </div> : p ? <div className="flex min-h-14 items-center gap-3 py-2 md:min-h-16">
               <span className="w-6 shrink-0 text-center font-pixel text-lg text-[var(--rank)]">{i+1}</span>
               <Player player={p} />
-              <LockKeyhole className="ml-auto shrink-0 text-slate-600" size={14} />
+              {rankingAnswer?.[i]?.id === p.id
+                ? <Check className="ml-auto shrink-0 text-emerald-300" size={15} aria-label="Exact spot" />
+                : <LockKeyhole className="ml-auto shrink-0 text-slate-600" size={14} />}
             </div> : <button disabled={locked} aria-label={`Lock ${current.name} at rank ${i+1}`} onClick={() => pick(current, i)} className="flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-lg px-1 py-2 text-sm text-slate-400 transition-colors hover:bg-white/[.04] hover:text-white active:bg-white/[.07] disabled:cursor-default disabled:opacity-50 md:min-h-16">
               <span className="w-6 shrink-0 text-center font-pixel text-lg text-[var(--rank)]">{i+1}</span>
               <span>Place here</span>

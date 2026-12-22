@@ -2,6 +2,9 @@
 html {
   scroll-behavior: smooth;
 }
+html:has(dialog[open]) {
+  overflow: hidden;
+}
 
 @import "tailwindcss";
 

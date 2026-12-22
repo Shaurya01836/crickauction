@@ -12,7 +12,7 @@ export default function GameCardLink({ to, gameTitle, children, ...props }) {
   const { user } = useAuth();
   const [invite, setInvite] = useState(null);
   const [withFriend, setWithFriend] = useState(false);
-  if (to !== '/mini-games/blind-ranking' && to !== '/mini-games/franchise-roulette') {
+  if (to !== '/mini-games/blind-ranking' && to !== '/mini-games/franchise-roulette' && to !== '/mini-games/stat-duel') {
     return <Link to={to} {...props}>{children}</Link>;
   }
 

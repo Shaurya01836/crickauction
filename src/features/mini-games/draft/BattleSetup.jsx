@@ -23,7 +23,9 @@ export default function BattleSetup({ title, ranking, onEnter }) {
   return <div className="text-center">
     <Swords className="mx-auto mb-3 text-emerald-200" size={32} />
     <h2 className="font-pixel text-xl">{title} · 1v1</h2>
-    <p className="my-4 text-sm text-slate-300">{ranking
+    <p className="my-4 text-sm text-slate-300">{title === 'Stat Duel'
+      ? 'Same 7 stats. Call Over or Under in 12 seconds. Highest score wins.'
+      : ranking
       ? 'Same five players. Lock a rank in 20 seconds. Each exact position scores one point.'
       : 'Same spins, same positions. Pick in 30 seconds. The higher-rated XI wins.'}</p>
     {loading ? 'Checking sign-in…' : !user ? <>
