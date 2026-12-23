@@ -5,30 +5,13 @@ import { Volume2, VolumeX } from 'lucide-react';
 import PageBackground from '../../../components/PageBackground.jsx';
 import useDocumentTitle from '../../../hooks/useDocumentTitle.js';
 import Round from './Round.jsx';
-import { AuctionRoomAd, DEFAULT_SIDEBAR_ACTIVITY_SLOT } from '../../../components/AdSlot.jsx';
+import DesktopAd from '../shared/components/DesktopAd.jsx';
+import useDesktopAds from '../shared/hooks/useDesktopAds.js';
 import MiniGameHeader from '../shared/components/MiniGameHeader.jsx';
 import { getGameAudioContext } from '../shared/utils/soundEffects.js';
 import { warmAudioWhenIdle } from '../../../lib/warmAudioWhenIdle.js';
 import { useMiniGamesData } from '../shared/hooks/useMiniGamesData.js';
 
-
-function useDesktopAds() {
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    const query = window.matchMedia('(min-width: 1280px) and (pointer: fine)');
-    const update = () => setVisible(query.matches);
-    update();
-    query.addEventListener('change', update);
-    return () => query.removeEventListener('change', update);
-  }, []);
-  return visible;
-}
-
-function DesktopAd() {
-  return <aside aria-label="Advertisement" className="mt-14 hidden w-[300px] shrink-0 xl:block">
-    <AuctionRoomAd slot={import.meta.env.VITE_ADSENSE_SIDEBAR_ACTIVITY_SLOT || DEFAULT_SIDEBAR_ACTIVITY_SLOT} />
-  </aside>;
-}
 
 function SoloBlindRound(props) {
   const miniData = useMiniGamesData();

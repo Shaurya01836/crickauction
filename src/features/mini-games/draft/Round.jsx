@@ -1,10 +1,11 @@
+import { useCountdownSound } from './useCountdownSound.js';
 import { useEffect, useEffectEvent, useState } from 'react';
 import { Check, Download, LockKeyhole, Plus, RotateCcw } from 'lucide-react';
 import Wheel from './FranchiseWheel.jsx';
 import { isOverseasPlayer } from '../../../lib/auctionDisplay.js';
 import PlayerAvatarImg from '../shared/components/PlayerAvatarImg.jsx';
 import { downloadMiniGameScoreCard } from '../shared/utils/shareScoreCard.js';
-import { playCorrectSound, playIntenseTickSound, playWrongSound } from '../shared/utils/soundEffects.js';
+import { playCorrectSound, playWrongSound } from '../shared/utils/soundEffects.js';
 import { availablePlayers, drawFranchises, drawRanking, randomOpenRank, scoreRanking, startRankingTimer } from './draft.js';
 import { getEligiblePlayersForStat, HOL_CATEGORY_BY_ID, STAT_KEYS } from '../higher-or-lower/engine/statCategories.js';
 import { TEAMS } from '../../../data/teams.js';
@@ -34,10 +35,10 @@ const rankColors = ['#fcd34d', '#cbd5e1', '#f6a46c', '#8c9bb1', '#8c9bb1'];
 
 function Reveal({ player, number, sound, onExpire, room, category }) {
   const [seconds, setSeconds] = useState(20);
+  useCountdownSound(seconds, 20, sound && !room?.locked[room.seat]);
   const tick = useEffectEvent(left => {
     setSeconds(left);
     if (!left) onExpire?.();
-    else if (sound) playIntenseTickSound(left, 20);
   });
 
   const endsAt = room?.endsAt;

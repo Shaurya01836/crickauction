@@ -25,6 +25,7 @@ const ogImages = {
   '/mini-games/blind-ranking': '/og-blind-ranking.jpg',
   '/mini-games/franchise-roulette': '/og-franchise-roulette.jpg',
   '/mini-games/stat-duel': '/og-stat-duel.jpg',
+  '/mini-games/stat-auction': '/og-stat-auction.jpg',
 };
 
 for (const [path, [title, description, ...paragraphs]] of Object.entries(publicPages)) {

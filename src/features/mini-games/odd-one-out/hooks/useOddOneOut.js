@@ -3,7 +3,7 @@ import { createOddOneOutQuestion } from '../engine/oddOneOutEngine.js';
 import { createAdvanceScheduler } from '../../shared/utils/advanceTimer.js';
 import { createSeededRng } from '../../shared/utils/seededRandom.js';
 import { readStorageJson, writeStorageJson } from '../../shared/utils/storage.js';
-import { playCorrectSound, playTickSound, playWrongSound } from '../../shared/utils/soundEffects.js';
+import { playCorrectSound, playIntenseTickSound, playWrongSound } from '../../shared/utils/soundEffects.js';
 
 const STORAGE_KEY = 'ca_mg_odd_one_out_v1';
 
@@ -15,7 +15,7 @@ export function useOddOneOut(players) {
 
   const rngRef = useRef(null);
   const schedulerRef = useRef(null);
-  if (!schedulerRef.current) schedulerRef.current = createAdvanceScheduler();
+  if (schedulerRef.current === null) schedulerRef.current = createAdvanceScheduler();
   const clearAdvanceTimer = useCallback(() => schedulerRef.current.clear(), []);
 
   const [question, setQuestion] = useState(null);
@@ -56,7 +56,7 @@ export function useOddOneOut(players) {
       }));
       return undefined;
     }
-    playTickSound(timeLeft <= 3);
+    if (timeLeft < 10) playIntenseTickSound(timeLeft, 10);
     const id = setTimeout(() => setTimeLeft((t) => t - 1), 1000);
     return () => clearTimeout(id);
   }, [question, selectedId, gameOver, timeLeft, streak]);

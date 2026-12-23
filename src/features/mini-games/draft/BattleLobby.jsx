@@ -1,7 +1,8 @@
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Copy, Share2, Swords } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useBattle } from './useBattle.js';
+import { BattleResultContext } from '../shared/hooks/useResultEffects.js';
 
 const button = 'inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-200 px-4 text-sm font-bold text-black disabled:cursor-default disabled:opacity-50';
 
@@ -11,6 +12,12 @@ export default function BattleLobby({game, code, uid, create, title, dialog = Fr
   const {room, status, error, send, retry} = useBattle(game, code, uid, create, !children);
   const [copied, setCopied] = useState(false);
   const [manual, setManual] = useState(false);
+  const playedMatch = useRef(null);
+  function claimResult() {
+    if (playedMatch.current === room.match) return false;
+    playedMatch.current = room.match;
+    return true;
+  }
   const path = '/mini-games/' + game + '?battle=' + code;
   const link = window.location.origin + path;
   const started = room && room.phase !== 'waiting';
@@ -22,7 +29,9 @@ export default function BattleLobby({game, code, uid, create, title, dialog = Fr
     <p role="status">{status}</p>
     {status && !status.endsWith('…') && <button className={button} onClick={retry}>Retry</button>}
   </div></Dialog>;
-  if (started) return children ? children({room, send, error}) : <p role="status">Opening match…</p>;
+  if (started) return children
+    ? <BattleResultContext value={claimResult}>{children({room, send, error})}</BattleResultContext>
+    : <p role="status">Opening match…</p>;
   const host = room.seat === 0;
   return <Dialog><div className="text-center">
     <Swords className="mx-auto mb-3 text-emerald-200" size={32} />

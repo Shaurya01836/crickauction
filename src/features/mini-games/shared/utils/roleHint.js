@@ -5,7 +5,7 @@ const spinners = new Set([
   'Pawan Negi', 'Murugan Ashwin', 'Mayank Markande', 'Suyash Sharma', 'Maheesh Theekshana',
   'Daniel Vettori', 'Bipul Sharma', 'Anil Kumble', 'Shane Warne', 'Pragyan Ojha',
   'Pravin Tambe', 'Adam Zampa', 'Mujeeb Ur Rahman', 'Adil Rashid', 'Ish Sodhi',
-  'Keshav Maharaj', 'Sandeep Lamichhane', 'Tabraiz Shamsi', 'Digvesh Rathi', 'CV Varun',
+  'Keshav Maharaj', 'Sandeep Lamichhane', 'Tabraiz Shamsi', 'Digvesh Rathi', 'Varun Chakaravarthy',
 ]);
 
 const pacers = new Set([
@@ -19,7 +19,7 @@ const pacers = new Set([
   'Yash Dayal', 'Pradeep Sangwan', 'Rishi Dhawan', 'Nathan Coulter-Nile', 'Brett Lee',
   'Chris Jordan', 'Navdeep Saini', 'Kartik Tyagi', 'Wayne Parnell', 'Matheesha Pathirana',
   'Andrew Tye', 'Vijaykumar Vyshak', 'Anshul Kamboj', 'Basil Thampi', 'Jasprit Bumrah',
-  'Arshdeep Singh', 'Lasith Malinga', 'UT Yadav', 'Z Khan', 'M Prasidh Krishna',
+  'Arshdeep Singh', 'Lasith Malinga', 'Umesh Yadav', 'Zaheer Khan', 'Prasidh Krishna',
   'Mukesh Kumar', 'Harshit Rana', 'Umran Malik', 'Mark Wood', 'Akash Deep',
 ]);
 

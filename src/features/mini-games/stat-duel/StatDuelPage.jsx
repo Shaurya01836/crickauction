@@ -6,7 +6,9 @@ import useDocumentTitle from '../../../hooks/useDocumentTitle.js';
 import { useAuth } from '../../../contexts/AuthContext.jsx';
 import MiniGameHeader from '../shared/components/MiniGameHeader.jsx';
 import PlayerAvatarImg from '../shared/components/PlayerAvatarImg.jsx';
-import { useMiniGamesData } from '../shared/hooks/useMiniGamesData.js';
+import SoloStatGame from '../shared/components/SoloStatGame.jsx';
+import { useBattleCountdown, useSoloCountdown } from '../shared/hooks/useStatTimers.js';
+import { useResultEffects } from '../shared/hooks/useResultEffects.js';
 import BattleLobby from '../draft/BattleLobby.jsx';
 import BattleSetup from '../draft/BattleSetup.jsx';
 import {
@@ -17,37 +19,16 @@ import {
   STAT_DUEL_ROUNDS,
   STAT_DUEL_TIMER_MS,
 } from './statDuel.js';
-import {
-  getGameAudioContext,
-  playClickSound,
-  playDefeatSound,
-  playIntenseTickSound,
-  playVictoryFanfare,
-  triggerRibbonCelebration,
-} from '../shared/utils/soundEffects.js';
+import { getGameAudioContext, playClickSound } from '../shared/utils/soundEffects.js';
 import { warmAudioWhenIdle } from '../../../lib/warmAudioWhenIdle.js';
-import { AuctionRoomAd, DEFAULT_AUCTION_ROOM_MOBILE_SLOT, DEFAULT_SIDEBAR_ACTIVITY_SLOT } from '../../../components/AdSlot.jsx';
-import { TEAMS } from '../../../data/teams.js';
+import StatGameBottomAd from '../shared/components/StatGameBottomAd.jsx';
+import DesktopAd from '../shared/components/DesktopAd.jsx';
+import useDesktopAds from '../shared/hooks/useDesktopAds.js';
 
-const teamColors = Object.fromEntries(TEAMS.map(t => [t.id, t.color]));
-
-function useDesktopAds() {
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    const query = window.matchMedia('(min-width: 1280px) and (pointer: fine)');
-    const update = () => setVisible(query.matches);
-    update();
-    query.addEventListener('change', update);
-    return () => query.removeEventListener('change', update);
-  }, []);
-  return visible;
-}
-
-function DesktopAd() {
-  return <aside aria-label="Advertisement" className="mt-14 hidden w-[300px] shrink-0 xl:block">
-    <AuctionRoomAd slot={import.meta.env.VITE_ADSENSE_SIDEBAR_ACTIVITY_SLOT || DEFAULT_SIDEBAR_ACTIVITY_SLOT} />
-  </aside>;
-}
+const teamColors = {
+  MI: '#2563eb', CSK: '#facc15', RCB: '#dc2626', KKR: '#9333ea', DC: '#3b82f6',
+  PBKS: '#ef4444', RR: '#ec4899', SRH: '#f97316', LSG: '#06b6d4', GT: '#6366f1',
+};
 
 const card = 'rounded-2xl border border-white/10 bg-[#0c0d10] p-4 sm:p-5 md:rounded-3xl';
 const primaryBtn = 'inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-200 px-4 text-sm font-bold text-black hover:bg-emerald-100 disabled:cursor-default disabled:opacity-50';
@@ -103,68 +84,32 @@ function PlayerHeader({ q, round, total }) {
 
 function SoloStatDuel({ players, sound, showMobileAd, onChallenge }) {
   const [questions, setQuestions] = useState(() => drawStatDuel(players, { rounds: STAT_DUEL_ROUNDS }));
-  const [index, setIndex] = useState(0);
   const [results, setResults] = useState([]);
-  const [timeLeft, setTimeLeft] = useState(STAT_DUEL_TIMER_MS);
-  const deadlineRef = useRef(Date.now() + STAT_DUEL_TIMER_MS);
-  const lastSecRef = useRef(Math.ceil(STAT_DUEL_TIMER_MS / 1000));
-  const canvasRef = useRef(null);
-  const submitRef = useRef(null);
-
+  const index = results.length;
   const done = index >= questions.length;
   const q = questions[index];
   const totalScore = results.reduce((sum, r) => sum + r.points, 0);
   const maxPossible = questions.length * 100;
-  const seconds = Math.max(0, Math.ceil(timeLeft / 1000));
-
-  useEffect(() => {
-    if (done || !q) return;
-    const id = setInterval(() => {
-      const left = Math.max(0, deadlineRef.current - Date.now());
-      setTimeLeft(left);
-      const sec = Math.ceil(left / 1000);
-      if (sec !== lastSecRef.current) {
-        lastSecRef.current = sec;
-        if (sound && sec > 0) playIntenseTickSound(sec, STAT_DUEL_TIMER_MS / 1000);
-      }
-      if (left <= 0) {
-        clearInterval(id);
-        submitRef.current?.(null);
-      }
-    }, 100);
-    return () => clearInterval(id);
-  }, [done, q?.id, sound]);
-
-  useEffect(() => {
-    if (!done || !totalScore) return;
-    if (sound) playVictoryFanfare();
-    triggerRibbonCelebration(canvasRef.current);
-  }, [done, totalScore, sound]);
-
-  function startRoundTimer() {
-    deadlineRef.current = Date.now() + STAT_DUEL_TIMER_MS;
-    lastSecRef.current = Math.ceil(STAT_DUEL_TIMER_MS / 1000);
-    setTimeLeft(STAT_DUEL_TIMER_MS);
-  }
+  const canvasRef = useResultEffects(done && totalScore > 0 && 'win', sound);
+  const { deadline, seconds, timeLeft, resetTimer } = useSoloCountdown(
+    STAT_DUEL_TIMER_MS, !done, sound, () => {
+      setResults(prev => prev.length !== index ? prev : [...prev, { q, guess: null, points: 0, correct: false, timedOut: true }]);
+    });
 
   function restart() {
     setQuestions(drawStatDuel(players, { rounds: STAT_DUEL_ROUNDS }));
-    setIndex(0);
     setResults([]);
-    startRoundTimer();
+    resetTimer();
   }
 
   function submit(guess) {
-    if (!q) return;
-    if (sound && guess !== null) playClickSound();
-    const left = Math.max(0, deadlineRef.current - Date.now());
+    const left = deadline - Date.now();
+    if (!q || left <= 0) return;
+    if (sound) playClickSound();
     const points = scoreOverUnder(guess, q.answer, left, STAT_DUEL_TIMER_MS);
-    const correct = guess === q.answer;
-    setResults(prev => [...prev, { q, guess, points, correct, timedOut: guess === null }]);
-    setIndex(i => i + 1);
-    startRoundTimer();
+    setResults(prev => prev.length !== index ? prev : [...prev, { q, guess, points, correct: guess === q.answer, timedOut: false }]);
+    resetTimer();
   }
-  submitRef.current = submit;
 
   if (done) {
     const pct = Math.max(0, Math.min(1, maxPossible ? totalScore / maxPossible : 0));
@@ -243,11 +188,7 @@ function SoloStatDuel({ players, sound, showMobileAd, onChallenge }) {
       </div>
       </div>
     </div>
-    {showMobileAd && (
-      <aside aria-label="Advertisement" className="mt-4 w-full overflow-hidden">
-        <AuctionRoomAd slot={import.meta.env.VITE_ADSENSE_AUCTION_MOBILE_SLOT || DEFAULT_AUCTION_ROOM_MOBILE_SLOT} />
-      </aside>
-    )}
+    {showMobileAd && <StatGameBottomAd />}
   </section>;
 }
 
@@ -256,17 +197,7 @@ function DuelResults({ room, sound, send }) {
   const rival = 1 - seat;
   const youWon = winner === seat;
   const isDraw = winner == null;
-  const canvasRef = useRef(null);
-
-  useEffect(() => {
-    if (isDraw) return;
-    if (youWon) {
-      if (sound) playVictoryFanfare();
-      triggerRibbonCelebration(canvasRef.current);
-    } else if (sound) {
-      playDefeatSound();
-    }
-  }, [room.match, isDraw, youWon, sound]);
+  const canvasRef = useResultEffects(isDraw ? null : youWon ? 'win' : 'loss', sound);
 
   const outcome = isDraw ? 'Draw' : youWon ? 'You win' : `${room.names[rival]} wins`;
   const outcomeColor = isDraw ? 'text-slate-100' : youWon ? 'text-emerald-200' : 'text-amber-200';
@@ -333,31 +264,11 @@ function DuelDialog({ children }) {
   </dialog>;
 }
 
-function DuelMatch({ room, send, error, sound }) {
+function DuelMatch({ room, send, error, sound, showMobileAd }) {
   const q = room.current;
   const rival = 1 - room.seat;
-  const [now, setNow] = useState(Date.now);
-  const lastSecRef = useRef(null);
-
-  useEffect(() => {
-    const id = setInterval(() => {
-      const current = Date.now();
-      setNow(current);
-      if (room.phase !== 'playing' || room.locked[room.seat]) return;
-      const sec = Math.max(0, Math.ceil((room.deadline - current) / 1000));
-      if (sec !== lastSecRef.current) {
-        lastSecRef.current = sec;
-        if (sound && sec > 0) playIntenseTickSound(sec, STAT_DUEL_TIMER_MS / 1000);
-      }
-    }, 200);
-    return () => clearInterval(id);
-  }, [room.phase, room.round, room.deadline, room.seat, room.locked, sound]);
-
+  const { left, timerPct, locked, pick } = useBattleCountdown(room, STAT_DUEL_TIMER_MS, sound, send);
   if (room.phase === 'done') return <DuelResults room={room} sound={sound} send={send} />;
-  const leftMs = Math.max(0, room.deadline - now);
-  const left = Math.ceil(leftMs / 1000);
-  const timerPct = Math.max(0, Math.min(1, leftMs / STAT_DUEL_TIMER_MS));
-  const locked = room.locked[room.seat];
 
   return <div className="space-y-3 py-1">
     {error && <p role="alert" className="text-sm text-amber-200">{error}</p>}
@@ -376,17 +287,18 @@ function DuelMatch({ room, send, error, sound }) {
       <div className="p-4 sm:p-5">
       <PlayerHeader q={q} round={room.round} total={room.totalRounds} />
       <PromptHero q={q} />
-      {locked ? <p className="mt-3.5 rounded-xl border border-emerald-200/20 bg-emerald-200/[.06] py-3 text-center text-sm font-medium text-emerald-200">Answer locked! Waiting for {room.names[rival]}…</p>
+      {locked ? <p className="mt-3.5 min-h-14 rounded-xl border border-emerald-200/20 bg-emerald-200/[.06] py-3 text-center text-sm font-medium text-emerald-200">Answer locked! Waiting for {room.names[rival]}…</p>
         : <div className="mt-3.5 grid grid-cols-2 gap-2.5">
-          <button type="button" onClick={() => { if (sound) playClickSound(); send('pick', 'under'); }} className="inline-flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-2xl border border-amber-300/30 bg-amber-300/10 text-base font-bold text-amber-100 shadow-[inset_0_-3px_rgba(251,191,36,0.22)] transition-transform hover:bg-amber-300/15 active:translate-y-px">
+          <button type="button" disabled={!left} onClick={() => pick('under')} className="inline-flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-2xl border border-amber-300/30 bg-amber-300/10 text-base font-bold text-amber-100 shadow-[inset_0_-3px_rgba(251,191,36,0.22)] transition-transform hover:bg-amber-300/15 active:translate-y-px">
             <ArrowDown size={18} className="text-amber-300" /> Under
           </button>
-          <button type="button" onClick={() => { if (sound) playClickSound(); send('pick', 'over'); }} className="inline-flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-emerald-200 text-base font-bold text-black shadow-[inset_0_-3px_#34d399] transition-transform hover:bg-emerald-100 active:translate-y-px">
+          <button type="button" disabled={!left} onClick={() => pick('over')} className="inline-flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-emerald-200 text-base font-bold text-black shadow-[inset_0_-3px_#34d399] transition-transform hover:bg-emerald-100 active:translate-y-px">
             <ArrowUp size={18} /> Over
           </button>
         </div>}
       </div>
     </div>
+    {showMobileAd && <StatGameBottomAd />}
   </div>;
 }
 
@@ -395,7 +307,6 @@ export default function StatDuelPage() {
   const [params, setParams] = useSearchParams();
   const { state } = useLocation();
   const { user } = useAuth();
-  const miniData = useMiniGamesData();
   const showAds = useDesktopAds();
   const [sound, setSound] = useState(true);
   const battle = params.get('battle');
@@ -419,10 +330,9 @@ export default function StatDuelPage() {
           setParams({ battle: code }, { state: { create } });
         }} />
       </DuelDialog> : <BattleLobby key={user.uid + battle} uid={user.uid} game="stat-duel" code={battle} title="Stat Duel" create={state?.create === true} dialog={DuelDialog}>
-        {props => <DuelMatch {...props} sound={sound} />}
+        {props => <DuelMatch {...props} sound={sound} showMobileAd={!showAds} />}
       </BattleLobby>)
-        : miniData.status === 'loading' ? <p className="py-12 text-center text-sm text-slate-400">Loading players…</p>
-        : <SoloStatDuel players={miniData.players} sound={sound} showMobileAd={!showAds} onChallenge={() => setParams({ battle: 'play' })} />}
+        : <SoloStatGame game={SoloStatDuel} sound={sound} showMobileAd={!showAds} onChallenge={() => setParams({ battle: 'play' })} />}
       </div>
       {showAds && <DesktopAd />}
     </main>

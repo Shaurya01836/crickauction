@@ -2,9 +2,11 @@ import data from '../public/data/ipl-mini-games.json' with { type: 'json' };
 import { rateXI } from '../src/features/mini-games/draft/rouletteRating.js';
 import { availablePlayers, drawFranchises, drawRanking, randomOpenRank, scoreRanking } from '../src/features/mini-games/draft/draft.js';
 import { drawStatDuel, publicQuestion, scoreOverUnder, STAT_DUEL_ROUNDS, STAT_DUEL_TIMER_MS } from '../src/features/mini-games/stat-duel/statDuel.js';
+import { budget, autoPick, drawStatAuctionBattle, STAT_AUCTION_TIMER_MS, publicStatAuctionRound } from '../src/features/mini-games/stat-auction/statAuction.js';
 import { getEligiblePlayersForStat, HOL_CATEGORY_BY_ID, STAT_KEYS } from '../src/features/mini-games/higher-or-lower/engine/statCategories.js';
 
 const isStatDuel = game => game === 'stat-duel';
+const isStatAuction = game => game === 'stat-auction';
 
 const lifetime = 15 * 60_000;
 const random = list => list[Math.floor(Math.random() * list.length)];
@@ -22,14 +24,17 @@ export function admitChallenger(room, member, guestOnline) {
 }
 
 export function startMatch(room, now) {
-  if (isStatDuel(room.game)) {
-    const draw = drawStatDuel(data.players, { rounds: STAT_DUEL_ROUNDS });
+  if (isStatAuction(room.game) || isStatDuel(room.game)) {
+    const auction = isStatAuction(room.game);
+    const draw = auction
+      ? drawStatAuctionBattle(data.players, { previous: room.draw })
+      : drawStatDuel(data.players, { rounds: STAT_DUEL_ROUNDS });
     delete room.ratings;
     Object.assign(room, {
       match: crypto.randomUUID(), phase:'playing', round:0, draw, stat:null,
       slots: [Array(draw.length).fill(null), Array(draw.length).fill(null)],
       roundScores: [Array(draw.length).fill(0), Array(draw.length).fill(0)],
-      locked: [false, false], rematch:[false, false], deadline:now + STAT_DUEL_TIMER_MS,
+      locked: [false, false], rematch:[false, false], deadline:now + (auction ? STAT_AUCTION_TIMER_MS : STAT_DUEL_TIMER_MS),
     });
     return;
   }
@@ -58,6 +63,16 @@ function options(room, seat) {
 
 function place(room, seat, choice, automatic, now = Date.now()) {
   const slots = room.slots[seat];
+  if (isStatAuction(room.game)) {
+    const r = room.draw[room.round];
+    const { limit } = budget(room.draw, slots, room.round);
+    const slot = automatic ? autoPick(r, limit) : choice;
+    if (!Number.isInteger(slot) || slot < 0 || slot >= r.cards.length || r.cards[slot].price > limit) return false;
+    slots[room.round] = { slot, automatic };
+    room.roundScores[seat][room.round] = r.cards[slot].points;
+    room.locked[seat] = true;
+    return true;
+  }
   if (isStatDuel(room.game)) {
     const q = room.draw[room.round];
     const guess = automatic ? null : choice;
@@ -88,10 +103,10 @@ function advance(room, now) {
   room.locked = [false, false];
   if (room.round === room.draw.length) {
     room.phase = 'done';
-    if (!room.stat && !isStatDuel(room.game)) room.ratings = room.slots.map(rateXI);
+    if (!room.stat && !isStatDuel(room.game) && !isStatAuction(room.game)) room.ratings = room.slots.map(rateXI);
     room.deadline = now + lifetime;
   } else {
-    room.deadline = now + (isStatDuel(room.game) ? STAT_DUEL_TIMER_MS : room.stat ? 20000 : 30000);
+    room.deadline = now + (isStatAuction(room.game) ? STAT_AUCTION_TIMER_MS : isStatDuel(room.game) ? STAT_DUEL_TIMER_MS : room.stat ? 20000 : 30000);
   }
 }
 
@@ -120,11 +135,14 @@ export function view(room, seat, now) {
   const base = {game, phase, match, round, deadline, now, seat, locked, rematch,
     names:room.members.map(m => m.name), category:HOL_CATEGORY_BY_ID.get(stat)?.label};
   if (phase === 'waiting') return base;
-  if (isStatDuel(game)) {
-    const totals = room.roundScores.map(arr => arr.reduce((a, b) => a + b, 0));
+  if (isStatAuction(game) || isStatDuel(game)) {
     if (phase === 'done') {
+      const totals = room.roundScores.map(arr => arr.reduce((a, b) => a + b, 0));
       const winner = totals[0] === totals[1] ? null : totals[0] > totals[1] ? 0 : 1;
-      return { ...base, questions: draw, slots, roundScores: room.roundScores, totals, winner };
+      return { ...base, [isStatAuction(game) ? 'rounds' : 'questions']: draw, slots, roundScores: room.roundScores, totals, winner };
+    }
+    if (isStatAuction(game)) {
+      return { ...base, ...budget(draw, slots[seat], round), current: publicStatAuctionRound(draw[round]), totalRounds: draw.length };
     }
     return { ...base, current: publicQuestion(draw[round]), totalRounds: draw.length };
   }

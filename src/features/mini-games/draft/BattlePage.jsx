@@ -1,3 +1,4 @@
+import { useCountdownSound } from './useCountdownSound.js';
 import BattleSetup from './BattleSetup.jsx';
 import Round from './Round.jsx';
 import BattleLobby from './BattleLobby.jsx';
@@ -7,7 +8,7 @@ import { ArrowLeft, Check, Download, Trophy } from 'lucide-react';
 import { useAuth } from '../../../contexts/AuthContext.jsx';
 import PlayerAvatarImg from '../shared/components/PlayerAvatarImg.jsx';
 import { downloadComparison } from './downloadComparison.js';
-import { playDefeatSound, playVictoryFanfare, triggerRibbonCelebration } from '../shared/utils/soundEffects.js';
+import { useResultEffects } from '../shared/hooks/useResultEffects.js';
 
 const button = 'inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-200 px-4 text-sm font-bold text-black hover:bg-emerald-100 disabled:cursor-default disabled:opacity-50';
 const validCode = /^[A-F0-9]{10}$/;
@@ -29,7 +30,7 @@ export default function BattlePage({code, ranking, title, sound}) {
             <span className="font-pixel text-emerald-200">1v1</span>
             <span className="truncate">{room.names[rival]} · {!room.online[rival] ? 'Offline' : room.locked[rival] ? 'Locked in' : 'Choosing'}</span>
             {room.locked[room.seat] && <span className="shrink-0 text-emerald-200">Pick locked</span>}
-            {!ranking && <Timer endsAt={room.endsAt} />}
+            {!ranking && <Timer key={room.match + room.round} endsAt={room.endsAt} sound={sound && !room.locked[room.seat]} />}
           </div>
           <Round key={room.match + room.round} room={room} send={send} sound={sound} ranking={ranking} title={title} />
         </>}
@@ -49,13 +50,14 @@ function LobbyDialog({children}) {
   </dialog>;
 }
 
-function Timer({endsAt}) {
+function Timer({endsAt, sound}) {
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 250);
     return () => clearInterval(id);
   }, []);
   const left = Math.max(0, Math.ceil((endsAt-now)/1000));
+  useCountdownSound(left, 30, sound);
   return <span role="timer" className={left <= 5 ? 'text-red-300' : 'text-emerald-200'}>{left}s</span>;
 }
 
@@ -63,22 +65,13 @@ function Results({room, title, sound, send}) {
   const {winner, slots, seat, rematch} = room;
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
-  const canvasRef = useRef(null);
   const rival = 1 - seat;
   const ranking = room.game === 'blind-ranking';
   const youWon = winner === seat;
   const rivalWon = winner === rival;
   const isDraw = winner == null;
 
-  useEffect(() => {
-    if (isDraw) return;
-    if (youWon) {
-      if (sound) playVictoryFanfare();
-      triggerRibbonCelebration(canvasRef.current);
-    } else if (sound) {
-      playDefeatSound();
-    }
-  }, [room.match, isDraw, youWon, sound]);
+  const canvasRef = useResultEffects(isDraw ? null : youWon ? 'win' : 'loss', sound);
   const outcome = isDraw ? 'Draw' : youWon ? 'You win' : room.names[rival] + ' wins';
   const outcomeColor = isDraw ? 'text-slate-100' : youWon ? 'text-emerald-200' : 'text-amber-200';
 

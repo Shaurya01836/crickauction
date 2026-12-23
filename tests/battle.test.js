@@ -20,6 +20,63 @@ function match(game) {
 
 const pick = (r, choice) => ({type:'pick', choice, match:r.match, round:r.round});
 
+test('Stat Auction shows players and hides stats while playing, scores real stats and resets on rematch', () => {
+  const r = match('stat-auction');
+  assert.equal(r.phase, 'playing');
+  assert.equal(r.draw.length, 5);
+  // Isolate scoring from the budget across all five rounds.
+  for (const round of r.draw) for (const card of round.cards) card.price = 8;
+  for (let i = 0; i < r.draw.length; i++) {
+    const round = r.draw[i];
+    const snap = view(r, 0, 0);
+    assert.equal('totals' in snap, false);
+    for (const c of snap.current.cards) {
+      assert.equal(c.name, round.cards[c.slot].name);
+      assert.equal(c.image, round.cards[c.slot].image);
+      assert.equal('value' in c, false);
+      assert.equal('points' in c, false);
+    }
+    const bestSlot = round.cards.findIndex(c => c.points === 100);
+    const worstSlot = round.cards.findIndex(c => c.points === 15);
+    assert.deepEqual(snap.current, view(r, 1, 0).current);
+    assert.equal(act(r, 0, { match: r.match, round: i, type: 'pick', choice: bestSlot }, 1), true);
+    assert.equal(act(r, 1, { match: r.match, round: i, type: 'pick', choice: worstSlot }, 2), true);
+  }
+  assert.equal(r.phase, 'done');
+  const done0 = view(r, 0, 3);
+  assert.equal(done0.winner, 0);
+  assert.deepEqual(done0.totals, [500, 75]);
+  const oldPlayers = new Set(r.draw.flatMap(round => round.cards.map(c => c.id)));
+  const oldMatch = r.match;
+  assert.equal(act(r, 0, { match: r.match, type: 'rematch' }, done0.deadline - 1, true), true);
+  assert.equal(act(r, 1, { match: r.match, type: 'rematch' }, done0.deadline - 1, true), true);
+  assert.notEqual(r.match, oldMatch);
+  assert.ok(r.draw.every(round => round.cards.every(c => !oldPlayers.has(c.id))));
+  assert.equal(r.phase, 'playing');
+});
+
+test('Stat Auction protects future buys, private purses and automatic picks', () => {
+  const r = match('stat-auction');
+  for (const round of r.draw) round.cards.forEach((c,i) => { c.price = [12,9,6,4][i]; });
+  const pick = (seat, choice) => act(r,seat,{type:'pick', match:r.match, round:r.round, choice},1);
+  for (let i = 0; i < 2; i++) {
+    assert.ok(pick(0,0));
+    assert.equal(view(r,1,1).remaining,40 - i * 4);
+    assert.ok(pick(1,3));
+  }
+  assert.equal(view(r,0,1).limit,8);
+  assert.equal(pick(0,1),false);
+  assert.equal(view(r,0,1).remaining,16);
+  assert.ok(pick(0,2));
+  assert.ok(pick(1,3));
+  assert.ok(pick(0,2));
+  assert.ok(pick(1,3));
+  assert.equal(view(r,0,1).remaining,4);
+  expireRound(r,r.deadline);
+  assert.equal(r.slots[0][4].slot,3);
+  assert.equal(r.phase,'done');
+});
+
 test('stat-duel hides answers and totals while playing, scores right/wrong/timeout and resets on rematch', () => {
   const r = match('stat-duel');
   assert.equal(r.phase, 'playing');

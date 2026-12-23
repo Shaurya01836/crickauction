@@ -23,7 +23,9 @@ export default function BattleSetup({ title, ranking, onEnter }) {
   return <div className="text-center">
     <Swords className="mx-auto mb-3 text-emerald-200" size={32} />
     <h2 className="font-pixel text-xl">{title} · 1v1</h2>
-    <p className="my-4 text-sm text-slate-300">{title === 'Stat Duel'
+    <p className="my-4 text-sm text-slate-300">{title === 'Stat Auction'
+      ? '₹40 Cr each. Buy one player per round. Stats stay hidden until the end. The best stat earns 100 points.'
+      : title === 'Stat Duel'
       ? 'Same 7 stats. Call Over or Under in 12 seconds. Highest score wins.'
       : ranking
       ? 'Same five players. Lock a rank in 20 seconds. Each exact position scores one point.'

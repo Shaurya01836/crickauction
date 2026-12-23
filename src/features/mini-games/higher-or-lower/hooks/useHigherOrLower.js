@@ -3,7 +3,7 @@ import { createNextQuestion, evaluateComparison } from '../engine/comparisonEngi
 import { HOL_CATEGORY_BY_ID } from '../engine/statCategories.js';
 import { createSeededRng } from '../../shared/utils/seededRandom.js';
 import { readStorageJson, writeStorageJson } from '../../shared/utils/storage.js';
-import { playCorrectSound, playTickSound, playWrongSound } from '../../shared/utils/soundEffects.js';
+import { playCorrectSound, playIntenseTickSound, playWrongSound } from '../../shared/utils/soundEffects.js';
 import { createAdvanceScheduler } from '../../shared/utils/advanceTimer.js';
 
 const STORAGE_KEY = 'ca_mg_higher_lower_v1';
@@ -18,7 +18,7 @@ export function useHigherOrLower(players) {
 
   const rngRef = useRef(null);
   const schedulerRef = useRef(null);
-  if (!schedulerRef.current) schedulerRef.current = createAdvanceScheduler();
+  if (schedulerRef.current === null) schedulerRef.current = createAdvanceScheduler();
   const clearAdvanceTimer = useCallback(() => schedulerRef.current.clear(), []);
   const [question, setQuestion] = useState(null);
   const [streak, setStreak] = useState(0);
@@ -58,7 +58,7 @@ export function useHigherOrLower(players) {
       }));
       return;
     }
-    playTickSound(timeLeft <= 3);
+    if (timeLeft < 10) playIntenseTickSound(timeLeft, 10);
     const id = setTimeout(() => setTimeLeft((t) => t - 1), 1000);
     return () => clearTimeout(id);
   }, [question, revealed, gameOver, timeLeft, streak]);

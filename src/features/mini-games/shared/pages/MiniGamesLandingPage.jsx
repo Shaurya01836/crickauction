@@ -3,10 +3,15 @@ import GameCardLink from '../components/GameCardLink.jsx';
 import PageBackground from '../../../../components/PageBackground.jsx';
 import useDocumentTitle from '../../../../hooks/useDocumentTitle.js';
 import MiniGameHeader from '../components/MiniGameHeader.jsx';
-import { CareerPathStage, CricketGridStage, HigherOrLowerStage, OddOneOutStage, RankingStage, RouletteStage, StatDuelStage } from '../components/MiniGameArt.jsx';
+import { CareerPathStage, CricketGridStage, HigherOrLowerStage, StatAuctionStage, OddOneOutStage, RankingStage, RouletteStage, StatDuelStage } from '../components/MiniGameArt.jsx';
 import { readStorageJson } from '../utils/storage.js';
 
 const GAMES = [
+  {
+    id: 'stat-auction', title: 'Stat Auction', preview: <StatAuctionStage />,
+    description: 'Buy five players with ₹40 Cr. Pick the best stat each round, solo or 1v1.',
+    accent: '#818cf8', bestLabel: 'Rounds', best: () => 5,
+  },
   {
     id: 'stat-duel', title: 'Stat Duel', preview: <StatDuelStage />,
     description: 'Over or Under on IPL player stats across 7 timed rounds. No elimination. Solo or 1v1.',

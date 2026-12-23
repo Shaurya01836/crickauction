@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowRight, ArrowUp, Check, X } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUp, Check, MousePointer2, X } from 'lucide-react';
 import { TEAMS } from '../../../../data/teams.js';
 import { spinStyle, step, wheelBackground } from '../../draft/wheel.js';
 
@@ -14,6 +14,27 @@ function StageFrame({ children, glow }) {
       </div>
     </div>
   );
+}
+
+export function StatAuctionStage() {
+  return <StageFrame glow="#352c64">
+    <div className="w-64 rounded-xl border border-white/15 bg-[#0c0d10] p-2 shadow-[0_6px_0_#19192b,0_14px_24px_#0006]">
+      <div className="mb-1 flex items-center justify-between border-b border-white/10 px-1.5 pb-2 pt-1">
+        <span className="font-pixel text-sm text-white">Most sixes?</span>
+        <span className="text-[11px] font-semibold text-slate-400">Purse <strong className="text-white">₹40 Cr</strong></span>
+      </div>
+      {[['MI','Rohit Sharma',10],['RCB','Virat Kohli',12],['CSK','MS Dhoni',8],['KKR','Andre Russell',6]].map(([team,name,price]) => {
+        const selected = team === 'MI';
+        return <div key={team} className={'relative flex h-8 items-center gap-2 rounded-md px-2 text-xs font-semibold ' +
+          (selected ? 'bg-indigo-200 text-slate-950' : 'text-slate-200')}>
+          <img src={'/logos/' + team + '.svg'} alt="" className="size-5 object-contain" />
+          {name}
+          <span className="ml-auto font-bold tabular-nums">₹{price} Cr</span>
+          {selected && <MousePointer2 size={21} className="absolute -bottom-2 right-14 fill-white text-black motion-safe:transition-transform motion-safe:group-hover:-translate-y-1" />}
+        </div>;
+      })}
+    </div>
+  </StageFrame>;
 }
 
 export function StatDuelStage() {

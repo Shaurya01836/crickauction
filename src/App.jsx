@@ -13,6 +13,7 @@ const routes = [
   ['/mini-games/blind-ranking', () => import('./features/mini-games/draft/DraftPage')],
   ['/mini-games/franchise-roulette', () => import('./features/mini-games/draft/DraftPage')],
   ['/mini-games/stat-duel', () => import('./features/mini-games/stat-duel/StatDuelPage')],
+  ['/mini-games/stat-auction', () => import('./features/mini-games/stat-auction/StatAuctionPage')],
   ['/stats', () => import('./pages/AuctionStats')],
   ['/mini-games', () => import('./features/mini-games/shared/pages/MiniGamesLandingPage')],
   ['/mini-games/cricket-grid', () => import('./features/mini-games/cricket-grid/pages/CricketGridPage')],
