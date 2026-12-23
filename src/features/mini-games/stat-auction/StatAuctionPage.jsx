@@ -14,7 +14,7 @@ import BattleSetup from '../draft/BattleSetup.jsx';
 import StatGameBottomAd from '../shared/components/StatGameBottomAd.jsx';
 import DesktopAd from '../shared/components/DesktopAd.jsx';
 import useDesktopAds from '../shared/hooks/useDesktopAds.js';
-import { PURSE, budget, autoPick, drawStatAuctionBattle, formatStatAuctionValue, STAT_AUCTION_ROUNDS, STAT_AUCTION_TIMER_MS } from './statAuction.js';
+import { PURSE, budget, autoPick, drawStatAuctionBattle, STAT_AUCTION_ROUNDS, STAT_AUCTION_TIMER_MS } from './statAuction.js';
 import { getGameAudioContext, playClickSound } from '../shared/utils/soundEffects.js';
 import { warmAudioWhenIdle } from '../../../lib/warmAudioWhenIdle.js';
 
@@ -136,7 +136,6 @@ function SoloStatAuction({ players, sound, showMobileAd, onChallenge }) {
         <div className="space-y-2.5">
           {draw.map((r, i) => {
             const chosen = r.cards[picks[i].slot];
-            const best = [...r.cards].sort((a, b) => b.points - a.points)[0];
             return <div key={i} className="rounded-2xl border border-white/10 bg-white/[.02] p-3">
               <div className="mb-2 flex items-center justify-between gap-2 text-[11px]">
                 <span className="font-semibold uppercase tracking-wider text-slate-400">R{i + 1} · {r.label}</span>
@@ -146,10 +145,7 @@ function SoloStatAuction({ players, sound, showMobileAd, onChallenge }) {
                 <PlayerAvatarImg player={chosen} className="size-8 shrink-0 rounded-lg object-cover" />
                 <div className="min-w-0 flex-1 text-xs sm:text-sm">
                   <div className="break-words font-semibold text-white">{chosen.name}{picks[i].automatic ? ' · auto' : ''}</div>
-                  <div className="break-words text-[11px] text-slate-400">
-                    ₹{chosen.price} Cr · {formatStatAuctionValue(r, chosen.value)}
-                    {chosen.id !== best.id && <span className="block mt-0.5">Best: <span className="text-emerald-200">{best.name}</span> ({formatStatAuctionValue(r, best.value)})</span>}
-                  </div>
+                  <div className="break-words text-[11px] text-slate-400">₹{chosen.price} Cr</div>
                 </div>
               </div>
             </div>;
@@ -223,7 +219,7 @@ function StatAuctionResults({ room, sound, send }) {
                 <div className="min-w-0 flex-1">
                   <div className={'text-[10px] font-bold sm:hidden ' + color}>{col === 0 ? 'You' : 'Opponent'}</div>
                   <div className="[overflow-wrap:anywhere] font-semibold text-white">{p.name}{slots[col === 0 ? seat : rival][i].automatic ? ' · auto' : ''}</div>
-                  <div className="text-[11px] text-slate-400">₹{p.price} Cr · {formatStatAuctionValue(r, p.value)}</div>
+                  <div className="text-[11px] text-slate-400">₹{p.price} Cr</div>
                 </div>
                 <span className={`shrink-0 font-bold tabular-nums ${color}`}>+{pts}</span>
               </div>

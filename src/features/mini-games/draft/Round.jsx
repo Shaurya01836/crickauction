@@ -142,9 +142,8 @@ export default function Round({ ranking, title, restart, sound, room, send, stat
   }
 
   return <>
-    <div className={`flex flex-wrap items-center justify-center gap-2 md:justify-between ${ranking && room ? 'mb-2 md:mb-4' : 'md:mb-4'}`}>
+    <div className="flex flex-wrap items-center justify-center gap-2 md:justify-between md:mb-4">
       <h1 className="sr-only md:not-sr-only md:font-pixel md:text-3xl">{title}</h1>
-      {ranking && room && <span className="text-xs font-bold tabular-nums text-slate-300 md:text-sm">Player {index+1} of 5</span>}
     </div>
     <div className="grid grid-cols-1 gap-2 md:grid-cols-2 md:gap-4 md:items-stretch">
       <section className={`${panel} flex flex-col`}>
