@@ -59,7 +59,9 @@ import {
   Shield,
   ArrowLeftRight,
   Gamepad2,
+  X,
 } from "lucide-react";
+import { readLastRoom, clearLastRoom } from "../lib/lastRoom";
 import { calculateCustomTeamState } from "../data/retentions";
 import { applyTradeToTeams } from "../lib/tradeEngine";
 import TradeModal from "../components/TradeModal";
@@ -515,6 +517,7 @@ const LandingPage = () => {
 
   const { user, loading: authLoading, loginWithGoogle, loginAsGuest, logout } = useAuth();
   const { createRoom, joinRoomDb } = useAuction();
+  const [lastRoom, setLastRoom] = useState(() => readLastRoom("auction"));
   const navigate = useNavigate();
 
   // Check for URL errors (e.g., from being kicked)
@@ -953,6 +956,26 @@ const LandingPage = () => {
 
       {/* Hero */}
       <LandingHero />
+
+      {lastRoom && (
+        <div className="mx-auto mt-3 flex w-full max-w-3xl items-center gap-3 rounded-2xl border border-emerald-300/30 bg-emerald-300/10 px-4 py-3 text-sm">
+          <Users size={18} className="shrink-0 text-emerald-300" aria-hidden="true" />
+          <Link to={lastRoom.path} className="min-w-0 flex-1 truncate font-medium text-white hover:underline">
+            Rejoin <span className="text-emerald-200">{lastRoom.title}</span>
+          </Link>
+          <Link to={lastRoom.path} className="shrink-0 rounded-lg bg-emerald-300 px-3 py-1.5 text-xs font-bold text-black hover:bg-emerald-200">
+            Rejoin
+          </Link>
+          <button
+            type="button"
+            aria-label="Dismiss rejoin banner"
+            onClick={() => { clearLastRoom(lastRoom.code); setLastRoom(null); }}
+            className="shrink-0 cursor-pointer rounded-lg p-1 text-slate-300 hover:bg-white/10 hover:text-white"
+          >
+            <X size={16} />
+          </button>
+        </div>
+      )}
 
       <PanelSurface className="mt-2 sm:mt-3">
         <div className="bg-[#0c0d10] rounded-[2.2rem] border border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-0 items-stretch divide-y divide-y-reverse lg:divide-y-0 lg:divide-x divide-white/10 overflow-hidden">

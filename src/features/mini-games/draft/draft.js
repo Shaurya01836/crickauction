@@ -94,19 +94,10 @@ export function drawRanking(random = Math.random, values) {
   return shuffleWithRng(draw, random);
 }
 
-const rankPoints = [20, 12, 6, 0, 0];
+const rankPoints = [20, 12, 6, 2, 0];
 
 export function scoreRanking(list, answer) {
-  const ranks = list.map(p => answer.findIndex(a => a.id === p.id));
-  const distance = ranks.reduce((sum, r, i) => sum + rankPoints[Math.abs(i - r)], 0);
-  let pairs = 0;
-  for (let i = 0; i < ranks.length; i++) {
-    for (let j = i + 1; j < ranks.length; j++) {
-      if (ranks[i] < ranks[j]) pairs++;
-    }
-  }
-  const totalPairs = (ranks.length * (ranks.length - 1)) / 2;
-  return Math.round((distance + (totalPairs ? (pairs / totalPairs) * 100 : 0)) / 2);
+  return list.reduce((sum, p, i) => sum + rankPoints[Math.abs(i - answer.findIndex(a => a.id === p.id))], 0);
 }
 
 export function randomOpenRank(slots) {

@@ -46,6 +46,7 @@ import { warmAudioWhenIdle } from '../lib/warmAudioWhenIdle.js';
 import { AuctionRoomAd, AuctionTeamsInFeedAd, AuctionSidebarActivityAd, DEFAULT_AUCTION_ROOM_SLOT } from '../components/AdSlot';
 import useRoomServer from '../hooks/useRoomServer';
 import { SERVER_LOCAL, withServerParam } from '../lib/auctionServers';
+import { saveLastRoom, clearLastRoom } from '../lib/lastRoom';
 import { joinOnFirstSnapshot } from '../lib/roomSocket';
 import { isLocalRoom, loadLocalSoloRoom } from '../lib/localAuctionEngine';
 import useDocumentTitle from '../hooks/useDocumentTitle';
@@ -381,11 +382,26 @@ const AuctionRoom = () => {
    useEffect(() => {
       if (!serverReady) return;
       if (currentAuction?.status === 'completed') {
+         clearLastRoom(id);
          navigate(withServerParam(`/summary/${id}`, server), { replace: true });
       } else if (currentAuction?.status === 'waiting') {
          navigate(withServerParam(`/lobby/${id}`, server), { replace: true });
       }
    }, [currentAuction?.status, id, navigate, server, serverReady]);
+
+   // Persist active room for quick rejoin and confirm accidental Back presses.
+   useEffect(() => {
+      const live = currentAuction?.status === 'active' || currentAuction?.status === 'paused';
+      if (!serverReady || !user || spectateMode || !live) return;
+      saveLastRoom({ kind: 'auction', code: id, title: `Room ${id}`, path: withServerParam(`/auction/${id}`, server) });
+      if (!window.history.state?.inAuction) window.history.pushState({ inAuction: true }, '');
+      const handlePopState = () => {
+         if (window.confirm('Leave this live auction? You can rejoin from Home.')) return;
+         window.history.pushState({ inAuction: true }, '');
+      };
+      window.addEventListener('popstate', handlePopState);
+      return () => window.removeEventListener('popstate', handlePopState);
+   }, [serverReady, user, spectateMode, currentAuction?.status, id, server]);
 
    // Missing-auth redirects must happen in an effect, never during render.
    useEffect(() => {

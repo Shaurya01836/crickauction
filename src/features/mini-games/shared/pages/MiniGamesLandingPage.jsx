@@ -1,4 +1,7 @@
-import { ArrowRight, Trophy } from 'lucide-react';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, Swords, Trophy, X } from 'lucide-react';
+import { readLastRoom, clearLastRoom } from '../../../../lib/lastRoom.js';
 import GameCardLink from '../components/GameCardLink.jsx';
 import PageBackground from '../../../../components/PageBackground.jsx';
 import useDocumentTitle from '../../../../hooks/useDocumentTitle.js';
@@ -67,12 +70,32 @@ const GAMES = [
 
 export default function MiniGamesLandingPage() {
   useDocumentTitle();
+  const [lastBattle, setLastBattle] = useState(() => readLastRoom('battle'));
 
   return (
     <div className="relative min-h-screen text-white">
       <PageBackground showArt={false} />
       <MiniGameHeader />
       <main className="relative z-10 mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-12 lg:py-16">
+        {lastBattle && (
+          <div className="mb-5 flex items-center gap-3 rounded-2xl border border-emerald-200/30 bg-emerald-200/10 px-4 py-3 text-sm">
+            <Swords size={18} className="shrink-0 text-emerald-200" aria-hidden="true" />
+            <Link to={lastBattle.path} className="min-w-0 flex-1 font-medium text-white hover:underline">
+              Rejoin <span className="text-emerald-200">{lastBattle.title} 1v1</span> · {lastBattle.code}
+            </Link>
+            <Link to={lastBattle.path} className="shrink-0 rounded-lg bg-emerald-200 px-3 py-1.5 text-xs font-bold text-black hover:bg-emerald-100">
+              Rejoin
+            </Link>
+            <button
+              type="button"
+              aria-label="Dismiss rejoin banner"
+              onClick={() => { clearLastRoom(lastBattle.code); setLastBattle(null); }}
+              className="shrink-0 rounded-lg p-1 text-slate-300 hover:bg-white/10 hover:text-white cursor-pointer"
+            >
+              <X size={16} />
+            </button>
+          </div>
+        )}
         <h1 className="font-pixel text-3xl uppercase tracking-tight sm:text-5xl">Mini Games</h1>
         <p className="mt-2 text-sm text-slate-400 sm:text-base">Play all six games solo or challenge a friend in Franchise Roulette and Blind Ranking.</p>
         <div className="mt-6 grid gap-5 md:mt-9 md:grid-cols-2 md:gap-6">

@@ -37,6 +37,7 @@ import useRoomServer from '../hooks/useRoomServer';
 import { SERVER_LOCAL, withServerParam } from '../lib/auctionServers';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 import { roomRequest } from '../lib/roomSocket';
+import { saveLastRoom, clearLastRoom } from '../lib/lastRoom';
 import { isSoloBotRoom } from '../lib/botSimulation';
 import { convertLobbyToSolo } from '../lib/lobbyConversion';
 
@@ -92,6 +93,7 @@ const Lobby = () => {
     if (isAdmin && currentAuction?.status === 'waiting') {
       setShowExitConfirm(true);
     } else {
+      clearLastRoom(id);
       if (currentAuction?.status === 'waiting' && currentAuction.players.some(p => p.id === user?.uid)) {
         await leaveLobby(id).catch(() => {});
       }
@@ -101,6 +103,14 @@ const Lobby = () => {
 
   const handleConfirmExitAndCancel = async () => {
     setShowExitConfirm(false);
+    clearLastRoom(id);
+    if (!isAdmin) {
+      if (currentAuction?.status === 'waiting' && currentAuction.players.some(p => p.id === user?.uid)) {
+        await leaveLobby(id).catch(() => {});
+      }
+      navigate('/');
+      return;
+    }
     try {
       localStorage.setItem('crickauction_room_cooldown_until', String(Date.now() + 30000));
       await roomRequest(id, { type: 'cancel' });
@@ -110,9 +120,10 @@ const Lobby = () => {
   };
 
   useEffect(() => {
-    if (!isAdmin || currentAuction?.status !== 'waiting') return;
+    if (!user || spectateMode || currentAuction?.status !== 'waiting') return;
+    saveLastRoom({ kind: 'auction', code: id, title: `Room ${id}`, path: withServerParam(`/lobby/${id}`, server) });
 
-    window.history.pushState({ inLobby: true }, '');
+    if (!window.history.state?.inLobby) window.history.pushState({ inLobby: true }, '');
 
     const handlePopState = () => {
       window.history.pushState({ inLobby: true }, '');
@@ -123,7 +134,7 @@ const Lobby = () => {
     return () => {
       window.removeEventListener('popstate', handlePopState);
     };
-  }, [isAdmin, currentAuction?.status]);
+  }, [user, spectateMode, currentAuction?.status, id, server]);
 
   const players = currentAuction?.players || [];
   const teamCount = countAuctionTeams(players);
@@ -1142,17 +1153,21 @@ const Lobby = () => {
               
 
               <h3 className="text-base sm:text-lg font-pixel uppercase tracking-wide text-white mb-2">
-                Close Room & Exit?
+                {isAdmin ? 'Close Room & Exit?' : 'Leave Lobby?'}
               </h3>
 
               <p className="text-xs sm:text-sm text-slate-400 leading-relaxed mb-4">
-                Leaving will close and cancel this auction room for all waiting players.
+                {isAdmin
+                  ? 'Leaving will close and cancel this auction room for all waiting players.'
+                  : 'You’ll leave this lobby until you join with the room code again.'}
               </p>
 
-              <div className="p-3 rounded-xl bg-white/[0.03] border border-white/5 mb-6 flex items-center gap-2.5 text-xs text-amber-300/90 font-medium">
-                <Clock size={16} className="shrink-0 text-amber-400" />
-                <span>You cannot create another auction for <strong>30 seconds</strong>.</span>
-              </div>
+              {isAdmin && (
+                <div className="p-3 rounded-xl bg-white/[0.03] border border-white/5 mb-6 flex items-center gap-2.5 text-xs text-amber-300/90 font-medium">
+                  <Clock size={16} className="shrink-0 text-amber-400" />
+                  <span>You cannot create another auction for <strong>30 seconds</strong>.</span>
+                </div>
+              )}
 
               <div className="flex items-center justify-end gap-3">
                 <button
@@ -1160,14 +1175,14 @@ const Lobby = () => {
                   onClick={() => setShowExitConfirm(false)}
                   className="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white font-bold text-xs uppercase tracking-wider transition-all cursor-pointer active:scale-95"
                 >
-                  Keep Room Open
+                  {isAdmin ? 'Keep Room Open' : 'Stay'}
                 </button>
                 <button
                   type="button"
                   onClick={handleConfirmExitAndCancel}
                   className="px-5 py-2.5 rounded-xl bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 text-red-300 hover:text-red-200 font-bold text-xs uppercase tracking-wider transition-all cursor-pointer shadow-lg active:scale-95"
                 >
-                  Close & Exit
+                  {isAdmin ? 'Close & Exit' : 'Leave Lobby'}
                 </button>
               </div>
             </Motion.div>

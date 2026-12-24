@@ -173,7 +173,7 @@ test('ranking hides upcoming players and rival choices, scores exact ranks and r
     const result = view(r,seat,5);
     assert.ok(!('ratings' in result));
     assert.equal(result.winner,0);
-    assert.deepEqual(result.scores,[100,54]);
+    assert.deepEqual(result.scores,[100,48]);
     assert.deepEqual(result.exactSpots, [[true,true,true,true,true],[false,false,false,false,false]]);
     for (const key of ['answer','draw','mine','other','current']) assert.ok(!(key in result));
     for (const [s,list] of result.slots.entries()) {
@@ -184,7 +184,7 @@ test('ranking hides upcoming players and rival choices, scores exact ranks and r
   const near = [ordered[1], ordered[0], ordered[2], ordered[4], ordered[3]];
   const flipped = [...ordered].reverse();
   const nearVsFlip = view({...r, slots:[near, flipped]}, 0, 5);
-  assert.deepEqual(nearVsFlip.scores, [74, 16]);
+  assert.deepEqual(nearVsFlip.scores, [68, 32]);
   assert.equal(nearVsFlip.winner, 0);
   const reversed = [...r.slots].reverse();
   assert.equal(view({...r,slots:reversed},0,5).winner,1);
