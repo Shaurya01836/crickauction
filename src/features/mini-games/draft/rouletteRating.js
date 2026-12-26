@@ -29,9 +29,20 @@ function positionFit(player, position) {
   frequency.forEach((count,i) => {
     if (count >= Math.min(peak, innings * 0.2)) distance = Math.min(distance,Math.abs(i+1-position));
   });
-  const fit = [100, 85, 55, 25, 10][distance] ?? 0;
+  const baseFit = [100, 85, 20, 10, 0][distance] ?? 0;
+  // Soften the neighbor halo when a player barely batted at this exact slot (< 5% of innings).
+  const fit = distance === 1 && frequency[position - 1] < innings * 0.05 ? 55 : baseFit;
   const weight = Math.min(1,innings/10);
-  return fallback + (fit-fallback)*weight;
+  let scored = fallback + (fit-fallback)*weight;
+  const h = rouletteProfiles[player.id];
+  const isBowlerOpt = bowlingOption(player);
+  if (position >= 8 && !isBowlerOpt) scored = Math.min(scored, 25);
+  if (player.role === 'Bowler' && position <= 5) scored = Math.min(scored, 15);
+  // Let frontline bowlers and bowling all-rounders (2+ overs/game) slot in as bowlers at #7-#11.
+  if (position >= 7 && isBowlerOpt && (player.role === 'Bowler' || h?.balls >= 12 * h?.games)) {
+    return Math.max(scored, position >= 8 ? 95 : 85);
+  }
+  return scored;
 }
 
 function bowlingOption(p) {

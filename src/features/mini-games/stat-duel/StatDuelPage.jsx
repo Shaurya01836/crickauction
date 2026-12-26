@@ -14,7 +14,6 @@ import BattleSetup from '../draft/BattleSetup.jsx';
 import {
   drawStatDuel,
   formatStatQuestion,
-  formatStatValue,
   scoreOverUnder,
   STAT_DUEL_ROUNDS,
   STAT_DUEL_TIMER_MS,
@@ -24,11 +23,6 @@ import { warmAudioWhenIdle } from '../../../lib/warmAudioWhenIdle.js';
 import StatGameBottomAd from '../shared/components/StatGameBottomAd.jsx';
 import DesktopAd from '../shared/components/DesktopAd.jsx';
 import useDesktopAds from '../shared/hooks/useDesktopAds.js';
-
-const teamColors = {
-  MI: '#2563eb', CSK: '#facc15', RCB: '#dc2626', KKR: '#9333ea', DC: '#3b82f6',
-  PBKS: '#ef4444', RR: '#ec4899', SRH: '#f97316', LSG: '#06b6d4', GT: '#6366f1',
-};
 
 const card = 'rounded-2xl border border-white/10 bg-[#0c0d10] p-4 sm:p-5 md:rounded-3xl';
 const primaryBtn = 'inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-200 px-4 text-sm font-bold text-black hover:bg-emerald-100 disabled:cursor-default disabled:opacity-50';
@@ -61,23 +55,14 @@ function PromptHero({ q }) {
 }
 
 function PlayerHeader({ q, round, total }) {
-  const accent = teamColors[q.team] || '#334155';
-  return <div
-    className="flex items-center gap-3.5 rounded-2xl border border-white/[.07] px-3.5 py-3 sm:gap-4 sm:px-4"
-    style={{ backgroundImage: `linear-gradient(120deg, ${accent}28 0%, transparent 65%)` }}
-  >
-    <div className="relative shrink-0">
-      <PlayerAvatarImg player={q} className="size-16 rounded-2xl border border-white/20 object-cover shadow-lg sm:size-20" />
-      {teamColors[q.team] && (
-        <img src={`/logos/${q.team}.svg`} alt="" className="absolute -bottom-1 -right-1 size-6 rounded-full bg-white p-0.5 shadow-md sm:size-7" />
-      )}
-    </div>
+  return <div className="flex items-center gap-3.5 rounded-2xl border border-white/[.07] bg-white/[.02] px-3.5 py-3 sm:gap-4 sm:px-4">
+    <PlayerAvatarImg player={q} className="size-16 shrink-0 rounded-2xl border border-white/20 object-cover shadow-lg sm:size-20" />
     <div className="min-w-0 flex-1">
       <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
         Round {round + 1} of {total}
       </span>
       <h2 className="mt-0.5 truncate font-pixel text-xl text-white sm:text-2xl">{q.name}</h2>
-      <p className="mt-0.5 truncate text-xs text-slate-400">{[q.role, q.country, q.team].filter(Boolean).join(' · ')}</p>
+      <p className="mt-0.5 truncate text-xs text-slate-400">{[q.role, q.country].filter(Boolean).join(' · ')}</p>
     </div>
   </div>;
 }
@@ -137,9 +122,6 @@ function SoloStatDuel({ players, sound, showMobileAd, onChallenge }) {
             <PlayerAvatarImg player={r.q} className="size-7 shrink-0 rounded-lg object-cover" />
             <div className="min-w-0 flex-1">
               <div className="truncate font-semibold text-white">{r.q.name}</div>
-              <div className="truncate text-[11px] text-slate-400">
-                {r.q.label}: <span className="text-slate-200">{formatStatValue(r.q)}</span> ({r.q.answer.toUpperCase()}) · You: {r.timedOut ? 'Time out' : r.guess.toUpperCase()}
-              </div>
             </div>
             <span className="shrink-0">
               {r.correct ? <Check size={15} className="text-emerald-300" aria-label="Correct" /> : <X size={15} className="text-amber-300" aria-label="Wrong" />}
@@ -237,7 +219,6 @@ function DuelResults({ room, sound, send }) {
         <PlayerAvatarImg player={q} className="size-7 shrink-0 rounded-lg object-cover" />
         <div className="min-w-0 flex-1">
           <div className="truncate font-semibold text-white">{q.name}</div>
-          <div className="truncate text-[11px] text-slate-400">{q.label}: <span className="text-slate-200">{formatStatValue(q)}</span> ({q.answer.toUpperCase()})</div>
         </div>
         <span className="w-10 text-right font-semibold tabular-nums text-emerald-200">+{roundScores[seat][i]}</span>
         <span className="w-10 text-right font-semibold tabular-nums text-amber-200">+{roundScores[rival][i]}</span>

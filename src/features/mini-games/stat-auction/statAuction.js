@@ -137,7 +137,6 @@ export function drawStatAuctionBattle(players, { rounds = STAT_AUCTION_ROUNDS, r
         name: p.name,
         country: p.country || '',
         role: p.role || '',
-        team: p.teams?.[p.teams.length - 1] || '',
         image: p.image || '',
         value: p[cat.key],
         price: floors[i] + premiums[i][rank],

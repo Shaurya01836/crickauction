@@ -146,7 +146,7 @@ export default function Round({ ranking, title, restart, sound, room, send, stat
       <h1 className="sr-only md:not-sr-only md:font-pixel md:text-3xl">{title}</h1>
     </div>
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-4 md:items-stretch">
-      <section className={`${panel} flex flex-col ${!ranking && !done ? 'min-h-[380px]' : ''}`}>
+      <section className={`${panel} flex flex-col ${!ranking && !done ? 'max-md:h-[clamp(305px,40svh,355px)] max-md:overflow-hidden md:min-h-[380px]' : ''}`}>
         {done ? <>
           <h2 role="status" className="font-pixel text-2xl text-emerald-200">{ranking ? 'Ranking locked' : 'Your XI is ready'}</h2>
           {rating && <Rating rating={rating} defaultOpen />}
@@ -179,8 +179,8 @@ export default function Round({ ranking, title, restart, sound, room, send, stat
               </div>
               <span className="shrink-0 text-xs font-semibold tabular-nums text-slate-400">#{picks.length + 1}</span>
             </div>
-            <div className="relative mt-1">
-              <div className="max-h-[46dvh] divide-y divide-white/[.07] overflow-y-auto pb-6 md:max-h-[48dvh]">
+            <div className="relative mt-1 min-h-0 flex-1">
+              <div className="h-full divide-y divide-white/[.07] overflow-y-auto pb-6 md:max-h-[48dvh]">
                 {choices.map(p => <button key={p.id} onClick={() => pick(p, picks.length)} className="flex w-full cursor-pointer items-center gap-3 px-1 py-2.5 transition-colors hover:bg-white/[.04] active:bg-white/[.07]"><Player player={p} /><Plus className="ml-auto shrink-0 text-slate-500" size={17} /></button>)}
               </div>
               {choices.length > 5 && <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[#0c0d10] to-transparent" />}

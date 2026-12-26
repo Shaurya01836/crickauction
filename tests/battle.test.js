@@ -286,3 +286,20 @@ for (const game of ['blind-ranking','franchise-roulette']) {
     assert.equal(expireRound(r,r.deadline),false);
   });
 }
+
+test('Roulette credits bowling all-rounders at #8-#11 and penalizes off-role slots', () => {
+  const base = ['Virat Kohli','Shubman Gill','Suryakumar Yadav','Rishabh Pant','Hardik Pandya',
+    'Rinku Singh','Ravindra Jadeja','Rashid Khan','Mohammed Shami','Trent Boult','Jasprit Bumrah']
+    .map(name => rouletteRoster.find(p => p.name === name));
+  const swap = (arr, i, p) => arr.map((x, idx) => idx === i ? p : x);
+  const narine = rouletteRoster.find(p => p.name === 'Sunil Narine');
+  const narineOpen = rateXI(swap(base, 0, narine));
+  const narineBowl = rateXI(swap(base, 8, narine));
+  const narineMid = rateXI(swap(base, 3, narine));
+  assert.ok(narineOpen.position >= 95 && narineBowl.position >= 95);
+  assert.ok(narineMid.position < narineOpen.position - 5 && narineMid.position < narineBowl.position - 5);
+  const ashutosh = rouletteRoster.find(p => p.name === 'Ashutosh Sharma');
+  if (ashutosh) {
+    assert.ok(rateXI(swap(base, 7, ashutosh)).position < rateXI(swap(base, 6, ashutosh)).position);
+  }
+});

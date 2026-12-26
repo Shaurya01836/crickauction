@@ -68,10 +68,7 @@ function AuctionBoard({ round, index, remaining, limit, seconds, timerPct, onBuy
               <span className="min-w-0 flex-1">
                 <span className="block font-pixel text-[8px] uppercase tracking-wider text-slate-400 sm:text-[9px]">{player.role}</span>
                 <span className="mt-0.5 block [overflow-wrap:anywhere] text-sm font-black leading-tight text-white sm:text-base">{player.name}</span>
-                <span className="mt-1 flex items-center gap-1.5 text-[11px] text-slate-400 sm:text-xs">
-                  {player.team && <img src={'/logos/' + player.team + '.svg'} alt="" className="size-4" />}
-                  {player.team}
-                </span>
+                {player.country && <span className="mt-0.5 block text-[11px] text-slate-400 sm:text-xs">{player.country}</span>}
               </span>
               <span className="shrink-0 border-l border-white/10 pl-2 text-right">
                 <strong className="block text-base tabular-nums text-white sm:text-lg">₹{player.price} Cr</strong>

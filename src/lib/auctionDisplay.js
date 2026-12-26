@@ -53,9 +53,9 @@ export const r4 = (value) => {
  * Missing, empty, or any other country value is overseas.
  */
 export const isOverseasPlayer = (player, auctionType = null) => {
-  const domesticCountry =
-    auctionType === 'hundred' || player?.set === 'Hundred' ? 'ENG' : 'IND';
-  return player?.country !== domesticCountry;
+  const isHundred = auctionType === 'hundred' || player?.set === 'Hundred';
+  const domestic = isHundred ? ['ENG', 'England'] : ['IND', 'India'];
+  return !domestic.includes(player?.country);
 };
 
 const lookupPlayer = (id, playerIndex) => {

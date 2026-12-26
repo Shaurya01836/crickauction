@@ -60,6 +60,11 @@ test('formatCrores shows missing bids as an em dash and keeps zero', () => {
 
 test('isOverseasPlayer follows the canonical IND rule', () => {
   assert.equal(isOverseasPlayer({ country: 'IND' }), false);
+  assert.equal(isOverseasPlayer({ country: 'India' }), false);
+  assert.equal(isOverseasPlayer({ country: 'ENG' }, 'hundred'), false);
+  assert.equal(isOverseasPlayer({ country: 'England' }, 'hundred'), false);
+  assert.equal(isOverseasPlayer({ country: 'India' }, 'hundred'), true);
+  assert.equal(isOverseasPlayer({ country: 'England' }), true);
   assert.equal(isOverseasPlayer({ country: 'AUS' }), true);
   assert.equal(isOverseasPlayer({ country: 'OS' }), true);
   assert.equal(isOverseasPlayer({ country: '' }), true);

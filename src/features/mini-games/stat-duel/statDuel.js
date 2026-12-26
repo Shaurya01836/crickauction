@@ -79,7 +79,6 @@ export function drawStatDuel(players, { rounds = STAT_DUEL_ROUNDS, rng = Math.ra
       name: picked.name,
       country: picked.country || '',
       role: picked.role || '',
-      team: picked.teams?.[picked.teams.length - 1] || '',
       image: picked.image || '',
       stat: cat.key,
       label: cat.label,
