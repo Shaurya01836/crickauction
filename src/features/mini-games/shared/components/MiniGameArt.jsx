@@ -16,6 +16,31 @@ function StageFrame({ children, glow }) {
   );
 }
 
+export function StatLadderStage() {
+  return (
+    <StageFrame glow="#0e7490">
+      <div className="flex w-56 flex-col gap-2 rounded-2xl border border-sky-200/30 bg-[#0b131c] p-3 shadow-[0_7px_0_#060d14,0_18px_24px_#0006]">
+        <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-sky-200">
+          <span>20,000 Runs</span>
+          <span>3/5</span>
+        </div>
+        <div className="text-center font-pixel text-base tabular-nums text-white">13,420 / 20k</div>
+        <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
+          <div className="h-full w-2/3 rounded-full bg-emerald-300" />
+        </div>
+        <div className="grid grid-cols-2 gap-1.5 text-[11px] font-semibold">
+          {[['MS Dhoni', true], ['K. Nair', false], ['R. Ashwin', false], ['S. Gill', false]].map(([name, ok]) => (
+            <div key={name} className={`flex items-center justify-between rounded-lg border px-2 py-1.5 ${ok ? 'border-emerald-200/60 bg-emerald-200/15 text-white' : 'border-white/10 bg-white/[.03] text-slate-300'}`}>
+              <span className="truncate">{name}</span>
+              {ok && <Check size={12} className="shrink-0 text-emerald-200" />}
+            </div>
+          ))}
+        </div>
+      </div>
+    </StageFrame>
+  );
+}
+
 export function StatAuctionStage() {
   return <StageFrame glow="#352c64">
     <div className="w-64 rounded-xl border border-white/15 bg-[#0c0d10] p-2 shadow-[0_6px_0_#19192b,0_14px_24px_#0006]">

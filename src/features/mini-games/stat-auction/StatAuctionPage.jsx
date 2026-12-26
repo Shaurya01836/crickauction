@@ -5,6 +5,7 @@ import PageBackground from '../../../components/PageBackground.jsx';
 import useDocumentTitle from '../../../hooks/useDocumentTitle.js';
 import { useAuth } from '../../../contexts/AuthContext.jsx';
 import MiniGameHeader from '../shared/components/MiniGameHeader.jsx';
+import ShareScoreButton from '../shared/components/ShareScoreButton.jsx';
 import PlayerAvatarImg from '../shared/components/PlayerAvatarImg.jsx';
 import SoloStatGame from '../shared/components/SoloStatGame.jsx';
 import { useBattleCountdown, useSoloCountdown } from '../shared/hooks/useStatTimers.js';
@@ -151,6 +152,12 @@ function SoloStatAuction({ players, sound, showMobileAd, onChallenge }) {
         <div className="mt-4 flex flex-wrap gap-2 max-[359px]:flex-col">
           <button onClick={restart} className={primaryBtn + ' flex-1'}><RotateCcw size={16} />Play again</button>
           <button onClick={onChallenge} className={secondaryBtn + ' flex-1'}><Swords size={16} />1v1 Friend</button>
+          <ShareScoreButton
+            title="Stat Auction · CrickAuction"
+            text={`I scored ${totalScore} in Stat Auction on CrickAuction! Can you beat me?`}
+            path="/mini-games/stat-auction"
+            className={secondaryBtn}
+          />
         </div>
       </div>
     </section>;

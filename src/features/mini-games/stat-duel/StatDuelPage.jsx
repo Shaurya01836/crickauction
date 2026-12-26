@@ -5,6 +5,7 @@ import PageBackground from '../../../components/PageBackground.jsx';
 import useDocumentTitle from '../../../hooks/useDocumentTitle.js';
 import { useAuth } from '../../../contexts/AuthContext.jsx';
 import MiniGameHeader from '../shared/components/MiniGameHeader.jsx';
+import ShareScoreButton from '../shared/components/ShareScoreButton.jsx';
 import PlayerAvatarImg from '../shared/components/PlayerAvatarImg.jsx';
 import SoloStatGame from '../shared/components/SoloStatGame.jsx';
 import { useBattleCountdown, useSoloCountdown } from '../shared/hooks/useStatTimers.js';
@@ -134,6 +135,12 @@ function SoloStatDuel({ players, sound, showMobileAd, onChallenge }) {
         <div className="mt-4 flex flex-wrap gap-2">
           <button onClick={restart} className={primaryBtn + ' flex-1'}><RotateCcw size={16} />Play again</button>
           <button onClick={onChallenge} className={secondaryBtn + ' flex-1'}><Swords size={16} />1v1 Friend</button>
+          <ShareScoreButton
+            title="Stat Duel · CrickAuction"
+            text={`I scored ${totalScore}/${maxPossible} (${rightCount}/${questions.length} right) in Stat Duel on CrickAuction!`}
+            path="/mini-games/stat-duel"
+            className={secondaryBtn}
+          />
         </div>
       </div>
     </section>;

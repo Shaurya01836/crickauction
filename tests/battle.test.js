@@ -303,3 +303,50 @@ test('Roulette credits bowling all-rounders at #8-#11 and penalizes off-role slo
     assert.ok(rateXI(swap(base, 7, ashutosh)).position < rateXI(swap(base, 6, ashutosh)).position);
   }
 });
+
+test('stat-ladder hides card values while playing, accumulates totals across 5 picks and resets on rematch', () => {
+  const r = createBattle('stat-ladder', { uid: 'a', name: 'A' }, 0);
+  assert.ok(admitChallenger(r, { uid: 'b', name: 'B' }, false));
+  startMatch(r, 1000);
+  assert.equal(r.draw.length, 5);
+  assert.ok(r.ladderGoal?.target > 0);
+  const seenPlayers = new Set();
+  for (const rung of r.draw) {
+    assert.equal(rung.cards.length, 4);
+    for (const c of rung.cards) {
+      assert.ok(!seenPlayers.has(c.id));
+      seenPlayers.add(c.id);
+    }
+  }
+  const hidden = view(r, 0, 1000);
+  assert.ok(!('myTotal' in hidden));
+  assert.equal(hidden.goal.id, r.ladderGoal.id);
+  assert.ok(hidden.current.cards.every(c => !('value' in c)));
+
+  // Seat 0 always picks the highest value card, seat 1 always picks the lowest.
+  let expectedA = 0, expectedB = 0;
+  for (let i = 0; i < 5; i++) {
+    const vals = r.draw[i].cards.map((c, idx) => ({ idx, v: c.value })).sort((a, b) => b.v - a.v);
+    expectedA += vals[0].v;
+    expectedB += vals[3].v;
+    assert.ok(act(r, 0, { type: 'pick', match: r.match, round: i, choice: vals[0].idx }, r.deadline - 1000));
+    assert.ok(act(r, 1, { type: 'pick', match: r.match, round: i, choice: vals[3].idx }, r.deadline - 1000));
+    if (i < 4) {
+      const mid = view(r, 0, r.deadline - 500);
+      assert.ok(!('myTotal' in mid));
+      assert.equal(mid.myPicks[i], r.draw[i].cards[vals[0].idx].name);
+    }
+  }
+  const done0 = view(r, 0, r.deadline);
+  assert.equal(done0.phase, 'done');
+  assert.equal(done0.totals[0], expectedA);
+  assert.equal(done0.totals[1], expectedB);
+  assert.equal(done0.winner, expectedA > expectedB ? 0 : expectedA < expectedB ? 1 : null);
+  assert.equal(done0.rungs.length, 5);
+
+  const prevMatch = r.match;
+  assert.ok(act(r, 0, { type: 'rematch', match: r.match }, r.deadline - 100, true));
+  assert.ok(act(r, 1, { type: 'rematch', match: r.match }, r.deadline - 100, true));
+  assert.equal(r.phase, 'playing');
+  assert.notEqual(r.match, prevMatch);
+});

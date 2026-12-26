@@ -17,7 +17,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === '/health') return Response.json({service:'crickauction-battles'});
-    const path = /^\/(blind-ranking|franchise-roulette|stat-duel|stat-auction)\/([A-F0-9]{10})$/.exec(url.pathname);
+    const path = /^\/(blind-ranking|franchise-roulette|stat-duel|stat-auction|stat-ladder)\/([A-F0-9]{10})$/.exec(url.pathname);
     if (!path || request.headers.get('Upgrade')?.toLowerCase() !== 'websocket') return new Response(null,{status:404});
     const origin = request.headers.get('Origin');
     if (origin !== 'https://crickauction.in' && origin !== 'https://www.crickauction.in' &&

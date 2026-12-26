@@ -3,10 +3,13 @@ import { rateXI } from '../src/features/mini-games/draft/rouletteRating.js';
 import { availablePlayers, drawFranchises, drawRanking, randomOpenRank, scoreRanking } from '../src/features/mini-games/draft/draft.js';
 import { drawStatDuel, publicQuestion, scoreOverUnder, STAT_DUEL_ROUNDS, STAT_DUEL_TIMER_MS } from '../src/features/mini-games/stat-duel/statDuel.js';
 import { budget, autoPick, drawStatAuctionBattle, STAT_AUCTION_TIMER_MS, publicStatAuctionRound } from '../src/features/mini-games/stat-auction/statAuction.js';
+import { drawStatLadder, publicStatLadderRound, STAT_LADDER_ROUNDS, STAT_LADDER_TIMER_MS } from '../src/features/mini-games/stat-ladder/statLadder.js';
 import { getEligiblePlayersForStat, HOL_CATEGORY_BY_ID, STAT_KEYS } from '../src/features/mini-games/higher-or-lower/engine/statCategories.js';
 
 const isStatDuel = game => game === 'stat-duel';
 const isStatAuction = game => game === 'stat-auction';
+const isStatLadder = game => game === 'stat-ladder';
+const isScoredBattle = game => isStatDuel(game) || isStatAuction(game) || isStatLadder(game);
 
 const lifetime = 15 * 60_000;
 const random = list => list[Math.floor(Math.random() * list.length)];
@@ -24,17 +27,26 @@ export function admitChallenger(room, member, guestOnline) {
 }
 
 export function startMatch(room, now) {
-  if (isStatAuction(room.game) || isStatDuel(room.game)) {
+  if (isScoredBattle(room.game)) {
     const auction = isStatAuction(room.game);
+    const ladder = isStatLadder(room.game);
+    const ladderData = ladder
+      ? drawStatLadder(data.players, { rounds: STAT_LADDER_ROUNDS, previousGoalId: room.ladderGoal?.id ?? null })
+      : null;
     const draw = auction
       ? drawStatAuctionBattle(data.players, { previous: room.draw })
-      : drawStatDuel(data.players, { rounds: STAT_DUEL_ROUNDS });
+      : ladder
+        ? ladderData.rungs
+        : drawStatDuel(data.players, { rounds: STAT_DUEL_ROUNDS });
     delete room.ratings;
+    if (ladder) room.ladderGoal = ladderData.goal;
+    else delete room.ladderGoal;
     Object.assign(room, {
       match: crypto.randomUUID(), phase:'playing', round:0, draw, stat:null,
       slots: [Array(draw.length).fill(null), Array(draw.length).fill(null)],
       roundScores: [Array(draw.length).fill(0), Array(draw.length).fill(0)],
-      locked: [false, false], rematch:[false, false], deadline:now + (auction ? STAT_AUCTION_TIMER_MS : STAT_DUEL_TIMER_MS),
+      locked: [false, false], rematch:[false, false],
+      deadline:now + (auction ? STAT_AUCTION_TIMER_MS : ladder ? STAT_LADDER_TIMER_MS : STAT_DUEL_TIMER_MS),
     });
     return;
   }
@@ -73,6 +85,15 @@ function place(room, seat, choice, automatic, now = Date.now()) {
     room.locked[seat] = true;
     return true;
   }
+  if (isStatLadder(room.game)) {
+    const r = room.draw[room.round];
+    const slot = automatic ? null : choice;
+    if (!automatic && (!Number.isInteger(slot) || slot < 0 || slot >= r.cards.length)) return false;
+    slots[room.round] = { slot, automatic };
+    room.roundScores[seat][room.round] = automatic ? 0 : (r.cards[slot].value || 0);
+    room.locked[seat] = true;
+    return true;
+  }
   if (isStatDuel(room.game)) {
     const q = room.draw[room.round];
     const guess = automatic ? null : choice;
@@ -103,10 +124,10 @@ function advance(room, now) {
   room.locked = [false, false];
   if (room.round === room.draw.length) {
     room.phase = 'done';
-    if (!room.stat && !isStatDuel(room.game) && !isStatAuction(room.game)) room.ratings = room.slots.map(rateXI);
+    if (!room.stat && !isScoredBattle(room.game)) room.ratings = room.slots.map(rateXI);
     room.deadline = now + lifetime;
   } else {
-    room.deadline = now + (isStatAuction(room.game) ? STAT_AUCTION_TIMER_MS : isStatDuel(room.game) ? STAT_DUEL_TIMER_MS : room.stat ? 20000 : 30000);
+    room.deadline = now + (isStatAuction(room.game) ? STAT_AUCTION_TIMER_MS : isStatLadder(room.game) ? STAT_LADDER_TIMER_MS : isStatDuel(room.game) ? STAT_DUEL_TIMER_MS : room.stat ? 20000 : 30000);
   }
 }
 
@@ -135,14 +156,19 @@ export function view(room, seat, now) {
   const base = {game, phase, match, round, deadline, now, seat, locked, rematch,
     names:room.members.map(m => m.name), category:HOL_CATEGORY_BY_ID.get(stat)?.label};
   if (phase === 'waiting') return base;
-  if (isStatAuction(game) || isStatDuel(game)) {
+  if (isScoredBattle(game)) {
     if (phase === 'done') {
       const totals = room.roundScores.map(arr => arr.reduce((a, b) => a + b, 0));
       const winner = totals[0] === totals[1] ? null : totals[0] > totals[1] ? 0 : 1;
-      return { ...base, [isStatAuction(game) ? 'rounds' : 'questions']: draw, slots, roundScores: room.roundScores, totals, winner };
+      const key = isStatAuction(game) ? 'rounds' : isStatLadder(game) ? 'rungs' : 'questions';
+      return { ...base, ...(isStatLadder(game) ? { goal: room.ladderGoal } : {}), [key]: draw, slots, roundScores: room.roundScores, totals, winner };
     }
     if (isStatAuction(game)) {
       return { ...base, ...budget(draw, slots[seat], round), current: publicStatAuctionRound(draw[round]), totalRounds: draw.length };
+    }
+    if (isStatLadder(game)) {
+      const myPicks = slots[seat].map((entry, idx) => entry ? (entry.slot != null ? draw[idx].cards[entry.slot]?.name : 'Missed') : null);
+      return { ...base, goal: room.ladderGoal, myPicks, current: publicStatLadderRound(draw[round]), totalRounds: draw.length };
     }
     return { ...base, current: publicQuestion(draw[round]), totalRounds: draw.length };
   }
