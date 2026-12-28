@@ -4,6 +4,7 @@ import { useMiniGamesData } from '../hooks/useMiniGamesData.js';
 import { useRankedGame } from '../hooks/useRankedGame.js';
 import { MiniGameError, MiniGameLoading } from './GameStatusStates.jsx';
 import MiniGameHeader from './MiniGameHeader.jsx';
+import PageBackground from '../../../../components/PageBackground.jsx';
 
 export default function StreakGame({ id, title, Page, Practice }) {
   const { user, loading } = useAuth();
@@ -14,13 +15,14 @@ export default function StreakGame({ id, title, Page, Practice }) {
     if (signedIn) return <Online key={user.uid} id={id} players={players} Page={Page} Practice={Practice} title={title} />;
     if (guest) return <Practice players={players} />;
   }
-  return <>
+  return <div className="relative min-h-screen text-white">
+    <PageBackground showArt={false} />
     <MiniGameHeader title={title} />
-    <main className="mx-auto max-w-xl p-6">
+    <main className="relative z-10 mx-auto max-w-xl p-6">
       {error ? <MiniGameError message={error} /> : <MiniGameLoading />}
       {!loading && !signedIn && !guest && !error && <GuestNotice proceed={() => setGuest(true)} />}
     </main>
-  </>;
+  </div>;
 }
 
 function GuestNotice({ proceed }) {
@@ -54,14 +56,15 @@ function Online(props) {
   const [offline, setOffline] = useState(false);
   if (offline) return <props.Practice players={players} />;
   if (game && !error) return <props.Page game={game} />;
-  return <>
+  return <div className="relative min-h-screen text-white">
+    <PageBackground showArt={false} />
     <MiniGameHeader title={title} />
-    <main className="mx-auto max-w-xl p-6 text-white">
+    <main className="relative z-10 mx-auto max-w-xl p-6 text-white">
       {error ? <>
         <MiniGameError message={error} />
         <button className="mr-4 min-h-12 underline" onClick={retry}>Try again</button>
         <button className="min-h-12 underline" onClick={() => setOffline(true)}>Play without saving scores</button>
       </> : <MiniGameLoading label="Loading game" />}
     </main>
-  </>;
+  </div>;
 }

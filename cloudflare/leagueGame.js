@@ -79,8 +79,9 @@ export async function play(db, code, game, input, reply, receivedAt) {
         best=max(league_runs.best,league_runs.streak)
       WHERE league_runs.state IS NULL OR json_extract(league_runs.state,'$.finished') IS NOT NULL
         OR json_extract(league_runs.state,'$.deadline') <= ? OR league_runs.turn=?
+        OR (?='open' AND league_runs.streak=0 AND json_extract(league_runs.state,'$.issuedAt') < ? - 1000)
       RETURNING best`)
-      .bind(code, game, turn, JSON.stringify(state), receivedAt, input.action === 'start' && typeof input.replace === 'string' ? input.replace : null).first();
+      .bind(code, game, turn, JSON.stringify(state), receivedAt, input.action === 'start' && typeof input.replace === 'string' ? input.replace : null, input.action, receivedAt).first();
     if (!saved && input.action === 'open') return recoverRun(db, code, game, reply, receivedAt);
     if (!saved) return reply({ error: 'A saved run is still active. Resume it before replacing it.' }, 409);
     return reply(snapshot(state, turn, 0, saved.best, receivedAt));

@@ -58,7 +58,9 @@ export function useHigherOrLower(players) {
       }));
       return;
     }
-    if (timeLeft < 10) playIntenseTickSound(timeLeft, 10);
+    if (timeLeft < 10 && (typeof document === 'undefined' || document.visibilityState === 'visible')) {
+      playIntenseTickSound(timeLeft, 10);
+    }
     const id = setTimeout(() => setTimeLeft((t) => t - 1), 1000);
     return () => clearTimeout(id);
   }, [question, revealed, gameOver, timeLeft, streak]);

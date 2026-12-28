@@ -3,6 +3,7 @@ import { useAuth } from '../../../../contexts/AuthContext.jsx';
 import { writeStorageJson } from '../utils/storage.js';
 import { leagueRequest } from '../../../../lib/directoryApi.js';
 import { buildCareerClues, getCareerPathPool } from '../../career-path/engine/careerPathEngine.js';
+import { evaluateComparison } from '../../higher-or-lower/engine/comparisonEngine.js';
 import { REVEAL_MS } from '../utils/advanceTimer.js';
 import { playCorrectSound, playIntenseTickSound, playWrongSound, triggerWinConfetti } from '../utils/soundEffects.js';
 
@@ -26,12 +27,13 @@ export function useRankedGame(id, players) {
     if (best != null) writeStorageJson('league-best:' + user.uid + ':' + id, best);
   }, [id, user.uid, best]);
 
-  async function send(body) {
+  async function send(body, optimisticReveal = null) {
     if (pending.current) return;
     const controller = new AbortController();
     pending.current = controller;
     setBusy(true);
     setError('');
+    if (optimisticReveal) setReveal(optimisticReveal);
     try {
       let result;
       try {
@@ -49,23 +51,29 @@ export function useRankedGame(id, players) {
       }
       const answering = body?.action === 'answer';
       if (answering && result.runId !== run.runId) throw new Error('A new game started in another tab.');
-      const current = reveal?.question || run?.question;
+      const current = optimisticReveal?.question || reveal?.question || run?.question;
       if (!result.question && (!current || result.runId !== run?.runId)) {
         setRun(null);
         setReveal(null);
         throw new Error('This game ended. Try again to start a new one.');
       }
       const correct = answering && result.correct === true;
-      if (correct) {
-        playCorrectSound();
-        if (career && result.streak >= 3) triggerWinConfetti();
-      } else if (result.correct === false) playWrongSound();
+      if (!optimisticReveal || optimisticReveal.correct !== correct) {
+        if (correct) {
+          playCorrectSound();
+          if (career && result.streak >= 3) triggerWinConfetti();
+        } else if (result.correct === false) playWrongSound();
+      }
       setReveal(correct || !result.question ? {
         question: current, correct, pick: answering ? body.pick : null,
+        startedAt: optimisticReveal?.startedAt ?? performance.now(),
       } : null);
       setRun(result);
     } catch (e) {
-      if (!controller.signal.aborted) setError(e.message);
+      if (!controller.signal.aborted) {
+        if (optimisticReveal) setReveal(null);
+        setError(e.message);
+      }
     } finally {
       if (pending.current === controller) {
         pending.current = null;
@@ -86,13 +94,27 @@ export function useRankedGame(id, players) {
 
   function answer(pick) {
     if (!run?.question || reveal || busy || error) return;
-    return send({ action: 'answer', turn: run.turn, pick, reveal: true });
+    // Show instant feedback in Higher or Lower while the server stays authoritative.
+    let optimistic = null;
+    if (id === 'higher-or-lower' && pick !== null) {
+      const q = run.question;
+      const left = byId.get(q.left);
+      const right = byId.get(q.right);
+      if (left && right) {
+        const { correct } = evaluateComparison(left, right, q.statKey, pick);
+        optimistic = { question: q, correct, pick, startedAt: performance.now() };
+        if (correct) playCorrectSound();
+        else playWrongSound();
+      }
+    }
+    return send({ action: 'answer', turn: run.turn, pick, reveal: true }, optimistic);
   }
   const timeout = useEffectEvent(() => answer(null));
   useEffect(() => {
     if (busy || error || !run?.question || career) return;
     if (reveal) {
-      const timer = setTimeout(() => setReveal(null), REVEAL_MS[id]);
+      const elapsed = reveal.startedAt ? performance.now() - reveal.startedAt : 0;
+      const timer = setTimeout(() => setReveal(null), Math.max(0, REVEAL_MS[id] - elapsed));
       return () => clearTimeout(timer);
     }
     let timer;
@@ -101,7 +123,9 @@ export function useRankedGame(id, players) {
       const next = Math.min(10, Math.ceil(left / 1000));
       setSeconds(next);
       if (!next) return timeout();
-      if (next < 10) playIntenseTickSound(next, 10);
+      if (next < 10 && (typeof document === 'undefined' || document.visibilityState === 'visible')) {
+        playIntenseTickSound(next, 10);
+      }
       timer = setTimeout(tick, left - (next - 1) * 1000 + 1);
     }
     tick();

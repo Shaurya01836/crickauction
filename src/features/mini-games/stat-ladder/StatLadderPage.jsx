@@ -20,7 +20,6 @@ import {
 } from './statLadder.js';
 import { getGameAudioContext, playClickSound } from '../shared/utils/soundEffects.js';
 import { warmAudioWhenIdle } from '../../../lib/warmAudioWhenIdle.js';
-import StatGameBottomAd from '../shared/components/StatGameBottomAd.jsx';
 import DesktopAd from '../shared/components/DesktopAd.jsx';
 import useDesktopAds from '../shared/hooks/useDesktopAds.js';
 
@@ -42,7 +41,7 @@ function RoundPips({ round, total }) {
   </div>;
 }
 
-function LadderBoard({ goal, pickedNames, rung, round, total, seconds, timerPct, locked, hintText, onPick, showMobileAd }) {
+function LadderBoard({ goal, pickedNames, rung, round, total, seconds, timerPct, locked, hintText, onPick }) {
   return <section className="space-y-3">
     <div className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#0c0d10] px-3.5 py-2.5 text-xs">
       <RoundPips round={round} total={total} />
@@ -108,11 +107,10 @@ function LadderBoard({ goal, pickedNames, rung, round, total, seconds, timerPct,
         </div>
       </div>
     </div>
-    {showMobileAd && <StatGameBottomAd />}
   </section>;
 }
 
-function SoloStatLadder({ players, sound, showMobileAd, onChallenge }) {
+function SoloStatLadder({ players, sound, onChallenge }) {
   const [setup, setSetup] = useState(() => drawStatLadder(players, { rounds: STAT_LADDER_ROUNDS }));
   const [picks, setPicks] = useState([]);
   const { goal, rungs } = setup;
@@ -204,7 +202,6 @@ function SoloStatLadder({ players, sound, showMobileAd, onChallenge }) {
     locked={false}
     hintText="Final total reveals after pick 5"
     onPick={submit}
-    showMobileAd={showMobileAd}
   />;
 }
 
@@ -282,7 +279,7 @@ function LadderDialog({ children }) {
   </dialog>;
 }
 
-function BattleLadderMatch({ room, send, error, sound, showMobileAd }) {
+function BattleLadderMatch({ room, send, error, sound }) {
   const { left, locked, timerPct, pick } = useBattleCountdown(room, STAT_LADDER_TIMER_MS, sound, send);
   const rival = 1 - room.seat;
   if (room.phase === 'done') return <LadderResults room={room} sound={sound} send={send} />;
@@ -299,7 +296,6 @@ function BattleLadderMatch({ room, send, error, sound, showMobileAd }) {
       locked={locked || !left}
       hintText={locked ? `Locked! Waiting for ${room.names[rival]}…` : 'Final total reveals after pick 5'}
       onPick={pick}
-      showMobileAd={showMobileAd}
     />
   </div>;
 }
@@ -332,9 +328,9 @@ export default function StatLadderPage() {
             setParams({ battle: code }, { state: { create } });
           }} />
         </LadderDialog> : <BattleLobby key={user.uid + battle} uid={user.uid} game="stat-ladder" code={battle} title="Stat Ladder" create={state?.create === true} dialog={LadderDialog}>
-          {props => <BattleLadderMatch {...props} sound={sound} showMobileAd={!showAds} />}
+          {props => <BattleLadderMatch {...props} sound={sound} />}
         </BattleLobby>)
-          : <SoloStatGame game={SoloStatLadder} sound={sound} showMobileAd={!showAds} onChallenge={() => setParams({ battle: 'play' })} />}
+          : <SoloStatGame game={SoloStatLadder} sound={sound} onChallenge={() => setParams({ battle: 'play' })} />}
       </div>
       {showAds && <DesktopAd />}
     </main>

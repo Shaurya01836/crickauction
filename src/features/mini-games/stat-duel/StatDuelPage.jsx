@@ -14,7 +14,6 @@ import BattleLobby from '../draft/BattleLobby.jsx';
 import BattleSetup from '../draft/BattleSetup.jsx';
 import {
   drawStatDuel,
-  formatStatQuestion,
   scoreOverUnder,
   STAT_DUEL_ROUNDS,
   STAT_DUEL_TIMER_MS,
@@ -46,12 +45,11 @@ function RoundPips({ round, total }) {
 function PromptHero({ q }) {
   const displayTarget = q.decimals ? Number(q.target.toFixed(q.decimals === 2 ? 1 : 0)) : q.target;
   const formatted = q.stat === 'r' ? displayTarget.toLocaleString('en-IN') : displayTarget;
-  return <div className="mt-4 rounded-2xl border border-white/10 bg-white/[.03] px-4 py-4 text-center">
-    <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400">{q.label}</p>
-    <div className="mt-1 font-pixel text-4xl leading-none tabular-nums text-white sm:text-5xl">
+  return <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[.03] px-4 py-3">
+    <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">{q.label}</p>
+    <div className="font-pixel text-3xl leading-none tabular-nums text-white sm:text-4xl">
       {formatted}
     </div>
-    <p className="mt-1.5 text-xs text-slate-400">{formatStatQuestion(q)}</p>
   </div>;
 }
 

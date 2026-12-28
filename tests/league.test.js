@@ -385,3 +385,19 @@ test('only recipients can accept, friends alone can compare, removal revokes acc
   await call('a', path, undefined, 403);
   assert.deepEqual((await call('b', 'me')).friends, []);
 });
+
+test('reopening a zero-streak run starts a fresh turn instead of resuming an old countdown', async t => {
+  let now = Date.now();
+  t.mock.method(Date, 'now', () => now);
+  const { call, join } = setup(t);
+  await join('a');
+  const path = 'play?game=higher-or-lower';
+  const first = await call('a', path, { action: 'open', category: 'f6' });
+  assert.equal(first.streak, 0);
+  // Leave for 5 seconds without answering, then reopen.
+  now += 5000;
+  const reopened = await call('a', path, { action: 'open', category: 'f6' });
+  assert.ok(reopened.question);
+  assert.notEqual(reopened.turn, first.turn);
+  assert.equal(reopened.question.deadline, now + 10000);
+});
