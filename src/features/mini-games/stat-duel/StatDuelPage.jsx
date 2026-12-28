@@ -125,7 +125,9 @@ function SoloStatDuel({ players, sound, showMobileAd, onChallenge }) {
               <div className="truncate font-semibold text-white">{r.q.name}</div>
             </div>
             <span className="shrink-0">
-              {r.correct ? <Check size={15} className="text-emerald-300" aria-label="Correct" /> : <X size={15} className="text-amber-300" aria-label="Wrong" />}
+              {r.timedOut ? <span className="text-amber-300">Time out</span>
+                : r.correct ? <Check size={15} className="text-emerald-300" aria-label="Correct" />
+                : <X size={15} className="text-amber-300" aria-label="Wrong" />}
             </span>
             <span className={`w-10 shrink-0 text-right font-bold tabular-nums ${r.correct ? 'text-emerald-300' : 'text-slate-400'}`}>
               +{r.points}

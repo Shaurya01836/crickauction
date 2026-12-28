@@ -24,6 +24,7 @@ export const AuctionProvider = ({ children }) => {
   const [roomTeams, setRoomTeams] = useState([]);
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [reconnecting, setReconnecting] = useState(false);
   const [archivedRoomId, setArchivedRoomId] = useState(null);
   const [soloLockStatus, setSoloLockStatus] = useState('active'); // 'active' | 'blocked' | 'taken_over'
   const isSoloLockHeldRef = React.useRef(false);
@@ -220,22 +221,27 @@ export const AuctionProvider = ({ children }) => {
     setLoading(true);
     const connection = openRoom(id, room => {
       clearConnectionAlert();
+      setReconnecting(false);
       setCurrentAuction(room);
       setRoomTeams(room.roomTeams);
       setTeam(room.roomTeams.find(t => t.userId === uid) || null);
       setMessages(room.messages);
       setLoading(false);
     }, (reason, terminal) => {
+      setReconnecting(!terminal);
       if (terminal) {
         setLoading(false);
         if (reason === 'Auction archived') setArchivedRoomId(id);
         if (reason?.includes('Kicked')) setCurrentAuction(prev => ({ ...prev, id, bannedPlayers: [uid] }));
         else setCurrentAuction(null);
       } else reportConnectionTrouble();
-    }, onSnapshot, emoji => setRoomReaction({ roomId: id, emoji, expiresAt: Date.now() + 2000 }));
+    }, onSnapshot,
+      emoji => setRoomReaction({ roomId: id, emoji, expiresAt: Date.now() + 2000 }),
+      () => setReconnecting(true));
     socket.current = connection;
     return () => {
       connection.close();
+      setReconnecting(false);
       socket.current = null;
       setArchivedRoomId(null);
       setRoomReaction(null);
@@ -287,6 +293,7 @@ export const AuctionProvider = ({ children }) => {
     team,
     roomTeams,
     loading,
+    reconnecting,
     createRoom,
     joinRoomDb,
     leaveLobby: id => send(id, { type: 'leave' }),

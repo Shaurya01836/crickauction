@@ -8,14 +8,22 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const browser = process.env.STAT_GAME_BROWSER;
-test('Stat games in a browser: deadlines, locked picks, ads and replay', { skip: !browser }, async () => {
+test('Stat games in a browser: deadlines, locked picks, ads and replay', { skip: !browser },
+  () => runBrowser('tests/statGames.browser.jsx'));
+test('Auction bidding in a browser: price races, delayed replies, expiry and recovery', { skip: !browser },
+  () => runBrowser('tests/auctionBids.browser.jsx'));
+
+async function runBrowser(entry) {
   const { build } = await import('esbuild');
   const bundle = await build({
-    entryPoints: ['tests/statGames.browser.jsx'], bundle: true, write: false, jsx: 'automatic',
-    define: { 'import.meta.env': '{}' },
+    entryPoints: [entry], bundle: true, write: false, jsx: 'automatic',
+    define: entry === 'tests/auctionBids.browser.jsx'
+      ? { 'import.meta.env': '{"VITE_DIRECTORY_API_URL":"https://example.test"}', 'process.env.NODE_ENV': '"production"' }
+      : { 'import.meta.env': '{}' },
     plugins: [{ name: 'local-only', setup(b) {
-      b.onLoad({ filter: /AuthContext\.jsx$/ }, () => ({ contents: 'export const useAuth = () => ({user:{uid:"a"}})' }));
-      b.onLoad({ filter: /lib[/\\]firebase\.js$/ }, () => ({ contents: 'export const auth = {currentUser:{uid:"a",getIdToken:async()=>"test"}}' }));
+      b.onLoad({ filter: /AuthContext\.jsx$/ }, () => ({ contents: 'const user={uid:"a"}; export const useAuth = () => ({user})' }));
+      b.onLoad({ filter: /lib[/\\]firebase\.js$/ }, () => ({ contents: 'export const auth = {authStateReady:async()=>{},currentUser:{uid:"a",getIdToken:async()=>"test"}}' }));
+      b.onLoad({ filter: /ConnectionAlertContext\.jsx$/ }, () => ({ contents: 'const alerts={reportConnectionTrouble(){},clearConnectionAlert(){}}; export const useConnectionAlert=()=>alerts' }));
       b.onLoad({ filter: /soundEffects\.js$/ }, () => ({ contents: `
         export const playIntenseTickSound=()=>window.ticks++, triggerRibbonCelebration=()=>window.ribbons++;
         export const getGameAudioContext=()=>{}, playClickSound=()=>window.clicks++, playDefeatSound=()=>{}, playVictoryFanfare=()=>{};
@@ -29,9 +37,9 @@ test('Stat games in a browser: deadlines, locked picks, ads and replay', { skip:
     writeFileSync(file, '<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'self\'; style-src \'unsafe-inline\'"><body><script src="check.js"></script>');
     const html = execFileSync(browser, ['--headless=new', '--disable-gpu', '--no-first-run',
       '--user-data-dir=' + dir, '--virtual-time-budget=8000', '--dump-dom', pathToFileURL(file).href],
-      { encoding: 'utf8', timeout: 30000, windowsHide: true });
+      { encoding: 'utf8', timeout: 60000, windowsHide: true });
     assert.match(html, /<body>PASS<\/body>/, html.slice(-500));
   } finally {
     rmSync(dir, { recursive: true, force: true, maxRetries: 5 });
   }
-});
+}

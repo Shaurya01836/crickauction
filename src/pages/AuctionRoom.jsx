@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo, useRef, useCallback } from 'react';
+import React, { useEffect, useState, useMemo, useRef, useCallback, useSyncExternalStore } from 'react';
 import { toPng } from 'html-to-image';
 import BidPaddleSvg from '../components/BidPaddleSvg';
 import { TEAM_SLOGANS } from '../data/slogans';
@@ -7,7 +7,6 @@ import { useParams, useNavigate, Navigate } from 'react-router-dom';
 import { useAuction } from '../contexts/AuctionContext';
 import { useAuth } from '../contexts/AuthContext';
 import { IPL_PLAYERS } from '../data/players';
-import { computeExtendedTimerEndsAt } from '../lib/auctionTransactions';
 import { auctionReactions } from '../lib/auctionReactions';
 import {
    History,
@@ -79,6 +78,7 @@ const AuctionRoom = () => {
       team: contextTeam,
       roomTeams,
       loading,
+      reconnecting,
       placeBid,
       joinAuction,
       joinRoomDb,
@@ -206,7 +206,6 @@ const AuctionRoom = () => {
       };
    }, []);
    const [newTimerValue, setNewTimerValue] = useState(currentAuction?.settings?.bidTimer || 10);
-   const [optimisticState, setOptimisticState] = useState(null);
    const [joiningTeam, setJoiningTeam] = useState(null);
    const [banError, setBanError] = useState(null);
    const [isBiddingInFlight, setIsBiddingInFlight] = useState(false);
@@ -215,31 +214,18 @@ const AuctionRoom = () => {
       return params.get('spectate') === 'true';
    });
 
-   // Clear optimistic state when DB catches up, player changes, or lot finalizes
-   useEffect(() => {
-      if (!optimisticState) return;
-      const dbLive = currentAuction?.currentAuction;
-      if (!dbLive) return;
-
-      const shouldClear =
-         dbLive.playerId !== optimisticState.playerId ||
-         dbLive.currentBid >= optimisticState.currentBid ||
-         dbLive.status !== 'bidding' ||
-         dbLive.highBidderId === user?.uid;
-
-      if (shouldClear) {
-         setOptimisticState(null);
-      }
-   }, [
-      currentAuction?.currentAuction?.currentBid,
-      currentAuction?.currentAuction?.playerId,
-      currentAuction?.currentAuction?.status,
-      currentAuction?.currentAuction?.highBidderId,
-      optimisticState,
-      user?.uid
-   ]);
-
-   const displayAuctionState = optimisticState || currentAuction?.currentAuction || currentAuction?.currentLot;
+   const displayAuctionState = currentAuction?.currentAuction || currentAuction?.currentLot;
+   const bidDeadline = displayAuctionState?.status === 'bidding' ? displayAuctionState.timerEndsAt : null;
+   // A fresh snapshot can correct the clock without changing the lot's deadline.
+   const subscribeExpiry = useCallback(notify => {
+      const deadline = displayAuctionState?.timerEndsAt;
+      if (reconnecting || displayAuctionState?.status !== 'bidding' || !deadline) return () => {};
+      const timer = setTimeout(notify, Math.max(0, Math.ceil(deadline - getSyncedTime())));
+      return () => clearTimeout(timer);
+   }, [displayAuctionState, getSyncedTime, reconnecting]);
+   const expired = useSyncExternalStore(subscribeExpiry, () => Boolean(bidDeadline && getSyncedTime() >= bidDeadline));
+   const biddingClosed = displayAuctionState?.status !== 'bidding' || expired;
+   const leading = displayAuctionState?.highBidderId === user?.uid;
 
    // Solo vs AI bots detection: strictly device-local rooms
    const isSoloVsBots = useMemo(() => {
@@ -1045,13 +1031,10 @@ const AuctionRoom = () => {
 
 
 
-   const handleBid = async (targetAmount = null) => {
-      if (isBiddingInFlight) return;
-      if (displayAuctionState?.highBidderId === user?.uid) return;
-
-      const bidToPlace = typeof targetAmount === 'number' && Number.isFinite(targetAmount)
-         ? targetAmount
-         : nextBidAmount;
+   const bidDisabled = spectateMode || !team || reconnecting || biddingClosed || leading || isBiddingInFlight;
+   const handleBid = async () => {
+      if (bidDisabled || (bidDeadline && getSyncedTime() >= bidDeadline)) return;
+      const bidToPlace = nextBidAmount;
 
       // Budget Guard
       if ((team?.budgetRemaining || 0) < bidToPlace) {
@@ -1084,43 +1067,23 @@ const AuctionRoom = () => {
          }
       }
 
-      if (!isSoloVsBots) playBeep(660, 0.1);
       setError('');
       setIsBiddingInFlight(true);
-
-      if (!isSoloVsBots) setOptimisticState({
-         ...displayAuctionState,
-         currentBid: bidToPlace,
-         highBidderId: user?.uid,
-         highBidderName: user?.displayName || 'Manager',
-         highBidderTeamId: team?.teamId,
-         timerEndsAt: computeExtendedTimerEndsAt(
-            displayAuctionState?.timerEndsAt,
-            getSyncedTime(),
-            (currentAuction?.settings?.bidTimer || 10) * 1000
-         )
-      });
-
       try {
          const result = await placeBid(bidToPlace);
-         if (isSoloVsBots) {
-            const acceptedLot = result?.currentAuction;
-            if (acceptedLot?.playerId !== displayAuctionState?.playerId ||
-               acceptedLot?.highBidderId !== user?.uid ||
-               acceptedLot?.currentBid !== bidToPlace) {
-               throw new Error('Bid was not accepted. Check the current lot and try again.');
-            }
-            playBeep(660, 0.1);
+         const live = result?.currentAuction;
+         const accepted = live?.playerId === displayAuctionState.playerId &&
+            live.highBidderId === user.uid && live.currentBid === bidToPlace;
+         if (isSoloVsBots && !accepted) {
+            throw new Error('Bid was not accepted. Check the current lot and try again.');
          }
+         if (accepted) playBeep(660, 0.1);
       } catch (err) {
-         setOptimisticState(null);
          setError(err?.message || 'Bid failed');
          playBeep(220, 0.3);
          setTimeout(() => setError(''), 3000);
       } finally {
          setIsBiddingInFlight(false);
-         // Safety: ensure optimistic state never outlives the bid request
-         setTimeout(() => setOptimisticState(null), 1000);
       }
    };
 
@@ -2027,8 +1990,8 @@ const AuctionRoom = () => {
                                              )}
 
                                              <button
-                                                onClick={() => handleBid()}
-                                                disabled={spectateMode || !team || displayAuctionState?.status !== 'bidding' || displayAuctionState?.highBidderId === user?.uid}
+                                                onClick={handleBid}
+                                                disabled={bidDisabled}
                                                 className={`flex-1 h-10 sm:h-12 md:h-11 lg:h-12 font-black text-xs sm:text-sm md:text-sm lg:text-base rounded-xl md:rounded-2xl flex items-center justify-center gap-2 sm:gap-3 transition-all active:scale-[0.98] disabled:opacity-50 disabled:grayscale cursor-pointer ${spectateMode
                                                    ? 'bg-blue-500/10 text-blue-400 border border-blue-500/20'
                                                    : displayAuctionState?.highBidderId === user?.uid
@@ -2040,7 +2003,12 @@ const AuctionRoom = () => {
                                                    <span className="flex items-center gap-2 text-xs xl:text-sm font-black uppercase tracking-widest text-blue-400">
                                                       <Eye size={16} /> Spectator View (Read Only)
                                                    </span>
-                                                ) : displayAuctionState?.status === 'paused' ? 'PAUSED' : displayAuctionState?.highBidderId === user?.uid ? "LEADING BIDDER" : `PLACE BID: ${formatPurse(nextBidAmount, roomMode)}`}
+                                                ) : reconnecting ? 'RECONNECTING...'
+                                                   : displayAuctionState?.status === 'paused' ? 'PAUSED'
+                                                   : biddingClosed ? 'BIDDING CLOSED'
+                                                   : leading ? 'LEADING BIDDER'
+                                                   : isBiddingInFlight ? 'PLACING BID...'
+                                                   : `PLACE BID: ${formatPurse(nextBidAmount, roomMode)}`}
                                              </button>
                                              <button onClick={() => setShowPlayersOverlay(true)} className="w-10 h-10 sm:w-12 sm:h-12 md:w-11 md:h-11 lg:w-12 lg:h-12 bg-white/5 border border-white/10 rounded-xl md:rounded-2xl flex items-center justify-center text-gray-400 hover:bg-white/10 hover:text-white transition-all shrink-0"><List size={18} /></button>
                                           </div>
