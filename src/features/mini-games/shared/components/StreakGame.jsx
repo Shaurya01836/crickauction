@@ -1,0 +1,67 @@
+import { useEffect, useRef, useState } from 'react';
+import { useAuth } from '../../../../contexts/AuthContext.jsx';
+import { useMiniGamesData } from '../hooks/useMiniGamesData.js';
+import { useRankedGame } from '../hooks/useRankedGame.js';
+import { MiniGameError, MiniGameLoading } from './GameStatusStates.jsx';
+import MiniGameHeader from './MiniGameHeader.jsx';
+
+export default function StreakGame({ id, title, Page, Practice }) {
+  const { user, loading } = useAuth();
+  const { status, players, error } = useMiniGamesData();
+  const [guest, setGuest] = useState(false);
+  const signedIn = user && !user.isAnonymous;
+  if (!loading && status === 'ready') {
+    if (signedIn) return <Online key={user.uid} id={id} players={players} Page={Page} Practice={Practice} title={title} />;
+    if (guest) return <Practice players={players} />;
+  }
+  return <>
+    <MiniGameHeader title={title} />
+    <main className="mx-auto max-w-xl p-6">
+      {error ? <MiniGameError message={error} /> : <MiniGameLoading />}
+      {!loading && !signedIn && !guest && !error && <GuestNotice proceed={() => setGuest(true)} />}
+    </main>
+  </>;
+}
+
+function GuestNotice({ proceed }) {
+  const { loginWithGoogle } = useAuth();
+  const dialog = useRef(null);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const node = dialog.current;
+    node.showModal();
+    return () => node.close();
+  }, []);
+  return <dialog ref={dialog} onCancel={proceed} aria-labelledby="guest-title"
+    className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-white/10 bg-[#0c0d10] p-5 text-white backdrop:bg-black/75">
+    <h2 id="guest-title" className="font-pixel text-lg">Playing as a guest?</h2>
+    <p className="my-3 text-sm text-slate-300">Guest scores stay on this device. Sign in to show your display name and best streak on the leaderboard.</p>
+    {failed && <p role="alert" className="mb-3 text-sm text-amber-200">Couldn’t sign in. Try again or play as a guest.</p>}
+    <button className="min-h-11 w-full rounded-xl bg-emerald-200 font-bold text-black" disabled={busy} onClick={async () => {
+      setBusy(true);
+      try { await loginWithGoogle(); }
+      catch { setFailed(true); }
+      finally { setBusy(false); }
+    }}>Sign in with Google</button>
+    <button className="mt-2 min-h-11 w-full text-sm" onClick={proceed}>Play as guest</button>
+  </dialog>;
+}
+
+function Online(props) {
+  const { id, players, title } = props;
+  const { game, error, retry } = useRankedGame(id, players);
+  const [offline, setOffline] = useState(false);
+  if (offline) return <props.Practice players={players} />;
+  if (game && !error) return <props.Page game={game} />;
+  return <>
+    <MiniGameHeader title={title} />
+    <main className="mx-auto max-w-xl p-6 text-white">
+      {error ? <>
+        <MiniGameError message={error} />
+        <button className="mr-4 min-h-12 underline" onClick={retry}>Try again</button>
+        <button className="min-h-12 underline" onClick={() => setOffline(true)}>Play without saving scores</button>
+      </> : <MiniGameLoading label="Loading game" />}
+    </main>
+  </>;
+}

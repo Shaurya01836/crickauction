@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../../../../contexts/AuthContext.jsx';
 import { ArrowRight, Swords, Trophy, X } from 'lucide-react';
 import { readLastRoom, clearLastRoom } from '../../../../lib/lastRoom.js';
 import GameCardLink from '../components/GameCardLink.jsx';
@@ -40,7 +41,7 @@ const GAMES = [
     title: 'Higher or Lower',
     preview: <HigherOrLowerStage />,
     description: 'Compare two players’ IPL stats. Make your pick in 10 seconds to keep your streak going.',
-    bestLabel: 'Best streak',
+    ranked: true, bestLabel: 'Best streak',
     best: () => readStorageJson('ca_mg_higher_lower_v1', {})?.stats?.bestStreak || 0,
   },
   {
@@ -48,7 +49,7 @@ const GAMES = [
     title: 'Odd One Out',
     preview: <OddOneOutStage />,
     description: '4 players, 1 franchise. Spot the cricketer who never played for that team.',
-    bestLabel: 'Best streak',
+    ranked: true, bestLabel: 'Best streak',
     best: () => readStorageJson('ca_mg_odd_one_out_v1', {})?.stats?.bestStreak || 0,
   },
   {
@@ -56,7 +57,7 @@ const GAMES = [
     title: 'Career Path',
     preview: <CareerPathStage />,
     description: 'Identify the cricketer from their IPL franchise journey and progressive career clues.',
-    bestLabel: 'Best streak',
+    ranked: true, bestLabel: 'Best streak',
     best: () => readStorageJson('ca_mg_career_path_v1', {})?.stats?.bestStreak || 0,
   },
   {
@@ -71,6 +72,7 @@ const GAMES = [
 
 export default function MiniGamesLandingPage() {
   useDocumentTitle();
+  const { user } = useAuth();
   const [lastBattle, setLastBattle] = useState(() => readLastRoom('battle'));
 
   return (
@@ -99,7 +101,7 @@ export default function MiniGamesLandingPage() {
         )}
         <h1 className="font-pixel text-3xl uppercase tracking-tight sm:text-5xl">Mini Games</h1>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-slate-400 sm:text-base">Play solo, or challenge a friend in 1v1 battles.</p>
+          <p className="text-sm text-slate-400 sm:text-base">Signed-in streaks appear on leaderboards under your display name.</p>
           <div className="flex gap-2 text-sm font-semibold">
             <Link className="flex items-center gap-2 rounded-xl bg-amber-300/10 px-3 py-3 text-amber-200 hover:bg-amber-300/20" to="/mini-games/leaderboards"><Trophy size={16} /> Leaderboards</Link>
             <Link className="flex items-center gap-2 rounded-xl bg-white/5 px-3 py-3 hover:bg-white/10" to="/mini-games/leaderboards?tab=friends"><Swords size={16} /> Friends</Link>
@@ -124,7 +126,8 @@ export default function MiniGamesLandingPage() {
                   <span className="flex items-center gap-2 text-xs text-slate-400">
                     {!game.multi && <Trophy size={16} className="text-emerald-200" aria-hidden="true" />}
                     {game.bestLabel}
-                    <strong className="text-base tabular-nums text-white">{game.best()}</strong>
+                    <strong className="text-base tabular-nums text-white">{game.ranked && user && !user.isAnonymous
+                      ? readStorageJson('league-best:' + user.uid + ':' + game.id, '–') : game.best()}</strong>
                   </span>
                   <span className="flex min-h-11 items-center gap-3 rounded-xl bg-emerald-200 px-5 text-sm font-bold text-black group-hover:bg-emerald-100">
                     Play <ArrowRight size={17} className="motion-safe:transition-transform motion-safe:group-hover:translate-x-1" aria-hidden="true" />

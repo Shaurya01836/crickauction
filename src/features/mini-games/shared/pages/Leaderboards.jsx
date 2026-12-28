@@ -1,16 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Copy, Swords, Trophy, Users } from 'lucide-react';
+import { Copy, Trophy, Users } from 'lucide-react';
 import PageBackground from '../../../../components/PageBackground.jsx';
 import useDocumentTitle from '../../../../hooks/useDocumentTitle.js';
 import { useAuth } from '../../../../contexts/AuthContext.jsx';
 import { leagueRequest } from '../../../../lib/directoryApi.js';
 import MiniGameHeader from '../components/MiniGameHeader.jsx';
-import RankedRun from '../components/RankedRun.jsx';
 
 const games = [
   ['odd-one-out', 'Odd One Out', 'Find the outsider in 10 seconds.'],
-  ['higher-or-lower', 'Higher or Lower', 'Mixed stats · 10 seconds per pick.'],
+  ['higher-or-lower', 'Higher or Lower', 'All categories · 10 seconds per pick.'],
   ['career-path', 'Career Path', 'Three guesses per player. No timer.'],
 ];
 const button = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-white/5 px-4 text-sm font-semibold hover:bg-white/10 disabled:opacity-50';
@@ -45,22 +44,21 @@ export default function Leaderboards() {
 }
 
 function League({ uid, game, friends }) {
-  const [params, setParams] = useSearchParams();
   const { loginWithGoogle } = useAuth();
   const [me, setMe] = useState(null);
   const [busy, setBusy] = useState(Boolean(uid));
   const [error, setError] = useState('');
   const [refresh, setRefresh] = useState(0);
-  const [id, name, rules] = game;
+  const [id, , rules] = game;
   useEffect(() => {
     if (!uid) return;
     const controller = new AbortController();
-    leagueRequest('me', null, controller.signal).then(result => {
+    leagueRequest('me', friends ? { action: 'friends' } : null, controller.signal).then(result => {
       if (!controller.signal.aborted) setMe(result && { ...result, checked: new Date().toLocaleTimeString() });
     }).catch(e => { if (!controller.signal.aborted) setError(e.message); })
       .finally(() => { if (!controller.signal.aborted) setBusy(false); });
     return () => controller.abort();
-  }, [uid, refresh]);
+  }, [uid, refresh, friends]);
 
   function reload() {
     setError('');
@@ -81,23 +79,13 @@ function League({ uid, game, friends }) {
     setBusy(false);
   }
 
-  if (params.has('play') && me && !friends) return <RankedRun key={id} game={id} title={name} savedTurn={me.active?.[id]}
-    exit={() => setParams({ game: id }, { replace: true })}
-    onRun={run => setMe(prev => ({ ...prev, scores: { ...prev.scores, [id]: run.best },
-      active: { ...prev.active, [id]: run.question ? run.turn : null } }))} />;
   return <>
     {error && <p role="alert" className="text-sm text-amber-200">{error} {uid && <button className="underline" onClick={reload}>Refresh</button>}</p>}
     {!me && <section className={panel}>
       <h2 className="font-bold">{friends ? 'Play with people you know' : 'Put your streak on the board'}</h2>
-      <p className="my-3 text-sm text-slate-400">Ranked scores and your chosen name are public. Solo runs stay on your device.</p>
+      <p className="my-3 text-sm text-slate-400">Your display name and best streaks are public. Guest scores stay on your device.</p>
       {!uid ? <button className={primary} disabled={busy} onClick={() => submit()}>Sign in with Google</button>
-        : busy ? <p role="status">Loading…</p> : <form className="flex flex-wrap gap-2" onSubmit={e => {
-          e.preventDefault();
-          submit('join', { name: e.currentTarget.elements.alias.value });
-        }}>
-          <input required minLength={2} maxLength={24} className={input} name="alias" placeholder="Public nickname" aria-label="Public nickname" />
-          <button className={primary}>Create profile</button>
-        </form>}
+        : busy && <p role="status">Loading...</p>}
     </section>}
     {friends ? me && <Friends me={me} busy={busy} submit={submit} reload={reload} refresh={refresh} /> : <>
       {me && <section className={panel + ' grid items-center gap-4 sm:grid-cols-[1fr_auto]'}>
@@ -108,10 +96,8 @@ function League({ uid, game, friends }) {
             <p className="mt-1 text-xs text-slate-400 sm:text-sm">{rules}</p>
           </div>
         </div>
-        <button className={primary} disabled={busy} onClick={() => setParams({ game: id, play: '1' }, { replace: true })}><Swords size={17} /> Play ranked</button>
       </section>}
       <Board key={id} game={id} me={me} reload={uid ? reload : null} busy={busy} />
-      <Link className="block text-center text-sm text-slate-300 underline" to={'/mini-games/' + id}>Practice {name} solo</Link>
     </>}
   </>;
 }

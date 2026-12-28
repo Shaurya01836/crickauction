@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
-import { ChevronRight, Home, Trophy } from 'lucide-react';
+import { ChevronRight, Home } from 'lucide-react';
 
-export default function MiniGameHeader({ title, rightSlot = null, rankedGame }) {
+export default function MiniGameHeader({ title, rightSlot = null }) {
   return (
     <header className="sticky top-0 z-50 flex h-14 items-center justify-between gap-2 border-b border-white/10 bg-black/70 px-3 backdrop-blur-md sm:px-6 lg:px-8">
       <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-xs font-medium tracking-wide sm:gap-2">
@@ -20,7 +20,6 @@ export default function MiniGameHeader({ title, rightSlot = null, rankedGame }) 
           </>
         )}
       </nav>
-      {rankedGame && <Link to={'/mini-games/leaderboards?game=' + rankedGame} className="flex shrink-0 items-center gap-1.5 rounded-xl bg-amber-300/10 px-3 py-2 text-xs font-bold text-amber-200 hover:bg-amber-300/20"><Trophy size={15} /> Ranked</Link>}
       {rightSlot && <div className="flex shrink-0 items-center gap-2">{rightSlot}</div>}
     </header>
   );

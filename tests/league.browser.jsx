@@ -1,15 +1,18 @@
 import { createRoot } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import Leaderboards from '../src/features/mini-games/shared/pages/Leaderboards.jsx';
+import Odd from '../src/features/mini-games/odd-one-out/pages/OddOneOutPage.jsx';
+import Higher from '../src/features/mini-games/higher-or-lower/pages/HigherOrLowerPage.jsx';
+import Career from '../src/features/mini-games/career-path/pages/CareerPathPage.jsx';
 import data from '../public/data/ipl-mini-games.json';
 
 const wait = () => new Promise(resolve => setTimeout(resolve, 150));
 const check = value => { if (!value) throw Error(document.body.textContent.slice(-260)); };
 const text = s => document.body.textContent.includes(s);
 const players = data.players.slice(0, 4);
-let submissions = 0, recoveries = 0, comparisons = 0, starts = 0, checks = 0, confirmations = 0;
+let submissions = 0, recoveries = 0, comparisons = 0, starts = 0, checks = 0, logins = 0;
 let profileReads = 0, invalidResponse = false;
-window.confirm = () => { confirmations++; return false; };
+
 const odd = { turn: 'abc', runId: 'abc', receivedAt: 0, now: 0, streak: 0, best: 7,
   question: { team: 'MI', options: players.map(p => p.id), deadline: 10000 } };
 window.fetch = async (url, options) => {
@@ -31,9 +34,6 @@ window.fetch = async (url, options) => {
   }
   if (url.includes('/rivalry?')) return Response.json({ wins: ++comparisons + 1, losses: 1 });
   if (!options.body) {
-    if (url.includes('career-path')) return Response.json({ ...odd, turn: 'saved', question: {
-      guesses: [], teams: ['MI', 'GT'], clues: [{ label: 'Role', value: 'Batter' }],
-    } });
     recoveries++;
     if (recoveries === 2) throw Error('Still offline');
     if (recoveries === 3) return Response.json({ ...odd, question: null, answer: players[1].id, streak: 1 });
@@ -41,17 +41,28 @@ window.fetch = async (url, options) => {
   }
   const body = JSON.parse(options.body);
   if (url.includes('higher-or-lower')) {
-    if (body.action === 'start') return Response.json({ ...odd, question: {
-      left: players[0].id, right: players[1].id, statKey: 'r', deadline: 10000,
+    if (body.action === 'open' || body.action === 'start') return Response.json({ ...odd, question: {
+      category: body.category,
+      left: players[0].id, right: players[1].id, statKey: body.category, deadline: 10000,
     } });
-    check(body.pick === 'higher');
+    if (body.pick === 'lower') return Response.json({ ...odd, correct: true, turn: 'higher2', streak: 1,
+      question: { left: players[1].id, right: players[2].id, category: 'r', statKey: 'r', deadline: 10900 } });
+    check(body.pick === 'higher' && body.turn === 'higher2');
     return Response.json({ ...odd, question: null, answer: 'lower' });
   }
   if (url.includes('career-path')) {
+    if (body.action === 'open') return Response.json({ ...odd, turn: 'saved', question: {
+      guesses: [players[3].id, players[1].id], teams: ['MI', 'GT'], clues: [{ label: 'Role', value: 'Batter' }],
+    } });
+    if (body.action === 'start') return Response.json({ ...odd, turn: 'new', question: {
+      guesses: [], teams: ['MI', 'RR'], clues: [{ label: 'Role', value: 'Batter' }],
+    } });
+    if (body.turn === 'new') return Response.json({ ...odd, turn: 'next', correct: true, streak: 1,
+      question: { guesses: [], teams: ['DC', 'SRH'], clues: [{ label: 'Role', value: 'Spinner' }] } });
     check(body.turn === 'saved' && body.pick);
     return Response.json({ ...odd, question: null, answer: players[2].id });
   }
-  if (body.action === 'start') {
+  if (body.action === 'start' || body.action === 'open') {
     if (++starts !== 3) return Response.json(odd);
     await wait();
     return Response.json({ ...odd, question: { ...odd.question, deadline: 1100 } });
@@ -71,7 +82,7 @@ window.fetch = async (url, options) => {
 
 async function click(label) {
   const target = [...document.querySelectorAll('a,button')].find(e => e.textContent.trim() === label);
-  check(target && !target.disabled);
+  if (!target || target.disabled) throw Error(label + ' missing ' + document.body.textContent.slice(-220));
   target.click();
   await wait();
 }
@@ -93,48 +104,64 @@ async function run() {
   check(text('Champion') && !text('Could not load your ranked profile'));
   await click('Friends only');
   check(text('Rival') && !text('Champion'));
-  await click('Play ranked');
-  await click('Start run');
-  check(text('Who never played'));
-  await click(players[0].name);
-  check(submissions === 1 && text('Incorrect'));
-  const result = document.querySelector('[aria-label="Ranked result"]');
-  check(result?.textContent.includes(players[1].name));
-  check([...result.querySelectorAll('dd')].map(el => el.textContent).join() === '0,7');
-  await click('Play again');
-  check(text('Who never played'));
-  await click(players[0].name);
-  check(submissions === 2 && recoveries === 1 && text('Streak 1'));
-  await click(players[0].name);
-  check(submissions === 3 && recoveries === 2 && text('Check saved run'));
-  await click('Check saved run');
-  check(submissions === 3 && recoveries === 3 && text('Incorrect'));
-  await click('Back to scores');
-  await click('Play ranked');
-  await click('Start run');
+  check(!text('Play ranked') && !text('Create profile'));
+  async function show(page) {
+    root.render(<MemoryRouter>{page}</MemoryRouter>);
+    await wait();
+  }
+  async function pickOdd() {
+    const target = [...document.querySelectorAll('button')].find(b => b.textContent.includes(players[0].name));
+    check(target && !target.disabled);
+    target.click();
+    await wait();
+  }
+  window.testAuth = { user: { isAnonymous: true }, loginWithGoogle: async () => { logins++; throw Error('cancel'); } };
+  await show(<Odd />);
+  check(text('Playing as a guest?') && !text('Who Never Played') && !starts);
+  await click('Sign in with Google');
+  check(logins === 1 && text('Try again or play as a guest.'));
+  await click('Play as guest');
+  check(text('Who Never Played') && starts === 0);
+  window.testAuth = undefined;
+  await show(<Odd />);
+  check(text('Who Never Played') && !text('Start run') && !text('Ranked') && starts === 1);
+  await pickOdd();
+  check(submissions === 1 && text('Wrong!') && text(players[1].name) && text('Best: 7') && text('Download'));
+  await click('Restart');
+  await pickOdd();
+  check(submissions === 2 && recoveries === 1 && text('Who Never Played'));
+  await pickOdd();
+  check(submissions === 3 && recoveries === 2 && text('Try again'));
+  await click('Try again');
+  check(submissions === 3 && recoveries === 3 && text('Wrong!'));
+  await click('Restart');
   await wait();
   check(text('1s') && !text('2s'));
   await new Promise(resolve => setTimeout(resolve, 1050));
-  check(text('Time out') && submissions === 3 && recoveries === 3);
-  await click('Back to scores');
-  await click('Higher or Lower');
-  check(text('Mixed stats'));
-  await click('Play ranked');
-  await click('Start run');
+  check(text("Time's up!") && submissions === 3 && recoveries === 3);
+  await show(<Higher />);
+  check(text('Higher Sixes'));
+  await click('Runs');
+  await click('Lower Runs');
+  check(text('Correct!') && !text('Higher Runs'));
+  await new Promise(resolve => setTimeout(resolve, 900));
+  check(text('Higher Runs') && text('10s'));
   await click('Higher Runs');
-  check(text('Correct answerLower') && text('Incorrect') && text('Personal best'));
-  await click('Back to scores');
-  await click('Career Path');
-  check(text('Three guesses'));
-  await click('Play ranked');
-  await click('Start new game');
-  check(confirmations === 1 && text('Resume game'));
-  await click('Resume game');
-  await click('Guess player');
-  document.querySelector('[role="dialog"] li button').click();
+  check(text('Wrong! Game Over.') && text('Download'));
+  await show(<Career />);
+  check(text('Tries: 2/3') && text('Skip / New'));
+  await click('Guess Player');
+  document.querySelector('[role="dialog"] li button:not(:disabled)').click();
   await wait();
-  check(text('Incorrect') && text(players[2].name));
-  await click('Back to scores');
+  check(text('Out of tries!') && text(players[2].name));
+  await click('Next Player');
+  await click('Guess Player');
+  document.querySelector('[role="dialog"] li button:not(:disabled)').click();
+  await wait();
+  check(text('Correct!') && !text('Spinner'));
+  await click('Next Player');
+  check(text('Spinner') && text('Tries: 0/3'));
+  await show(<Leaderboards />);
   await click('Friends');
   await click('Compare');
   check(text('You 2') && text('1 Them'));

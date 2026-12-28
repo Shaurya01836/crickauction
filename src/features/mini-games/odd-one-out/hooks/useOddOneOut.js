@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createOddOneOutQuestion } from '../engine/oddOneOutEngine.js';
-import { createAdvanceScheduler } from '../../shared/utils/advanceTimer.js';
+import { createAdvanceScheduler, REVEAL_MS } from '../../shared/utils/advanceTimer.js';
 import { createSeededRng } from '../../shared/utils/seededRandom.js';
 import { readStorageJson, writeStorageJson } from '../../shared/utils/storage.js';
 import { playCorrectSound, playIntenseTickSound, playWrongSound } from '../../shared/utils/soundEffects.js';
@@ -88,7 +88,7 @@ export function useOddOneOut(players) {
           setStore((prev) => ({
             stats: { ...prev.stats, bestStreak: Math.max(prev.stats?.bestStreak || 0, nextStreak) },
           }));
-        }, 850);
+        }, REVEAL_MS['odd-one-out']);
       } else {
         const oddName = question.options.find((p) => p.id === question.oddPlayerId)?.name || 'Unknown';
         setFeedback({ type: 'wrong', text: `Wrong! ${oddName} never played for ${question.team}.` });

@@ -8,11 +8,11 @@ import dataset from '../public/data/ipl-mini-games.json' with { type: 'json' };
 import { getCareerPathPool } from '../src/features/mini-games/career-path/engine/careerPathEngine.js';
 
 const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
-function token(sub) {
+function token(sub, name) {
   const encode = obj => Buffer.from(JSON.stringify(obj)).toString('base64url');
   const now = Math.floor(Date.now() / 1000);
   const data = encode({ kid: 'league', alg: 'RS256' }) + '.' + encode({
-    sub, aud: 'league', iss: 'https://securetoken.google.com/league', exp: now + 600, iat: now,
+    sub, name, aud: 'league', iss: 'https://securetoken.google.com/league', exp: now + 600, iat: now,
     firebase: { sign_in_provider: sub === 'guest' ? 'anonymous' : 'google.com' }, email_verified: true,
   });
   return data + '.' + sign('sha256', Buffer.from(data), privateKey).toString('base64url');
@@ -35,11 +35,11 @@ function setup(t) {
   t.mock.method(globalThis, 'fetch', async () => Response.json({
     keys: [{ ...publicKey.export({ format: 'jwk' }), kid: 'league' }],
   }));
-  async function call(uid, path, data, expected = 200, ctx) {
+  async function call(uid, path, data, expected = 200, ctx, name) {
     const body = JSON.stringify(data);
     const response = await worker.fetch(new Request('https://example.org/api/league/' + path, {
       method: body ? 'POST' : 'GET', body, headers: { Origin: 'https://crickauction.in',
-        ...(uid && { Authorization: 'Bearer ' + token(uid) }), ...(body && { 'Content-Length': String(Buffer.byteLength(body)) }) },
+        ...(uid && { Authorization: 'Bearer ' + token(uid, name) }), ...(body && { 'Content-Length': String(Buffer.byteLength(body)) }) },
     }), { DB, FIREBASE_PROJECT_ID: 'league' }, ctx);
     const value = await response.json();
     if (expected === null) return response.status;
@@ -90,6 +90,58 @@ test('league requires verified Google accounts and only publishes nicknames and 
   }
   assert.equal(sql.prepare('SELECT count(*) n FROM league_runs').get().n, 3);
   assert.equal(sql.prepare('SELECT count(*) n FROM auctions').get().n, 0);
+});
+
+test('automatic play uses the verified display name and keeps one account, code, friends and best', async t => {
+  let now = Date.now();
+  t.mock.method(Date, 'now', () => now);
+  const { call, join, sql } = setup(t);
+  const path = 'play?game=higher-or-lower';
+  const open = { action: 'open', category: 'f6', name: 'Untrusted' };
+  const request = (url, data, name = 'Captain') => call('auto', url, data, 200, undefined, name);
+  await call('guest', path, open, 403);
+  await request('me', { action: 'sync' });
+  assert.equal(await request('me'), null);
+  const [one, two] = await Promise.all([request(path, open), request(path, open)]);
+  assert.equal(one.turn, two.turn);
+  assert.equal(one.question.statKey, 'f6');
+  const profile = await request('me');
+  assert.equal(profile.name, 'Captain');
+  assert.match(profile.code, /^[A-F0-9]{12}$/);
+  const friend = await join('friend');
+  await request('friends', { action: 'request', code: friend });
+  await call('friend', 'friends', { action: 'accept', code: profile.code });
+  const pick = JSON.parse(sql.prepare('SELECT state FROM league_runs').get().state).answer;
+  now += 1000;
+  const next = await request(path, { action: 'answer', turn: one.turn, pick, reveal: true });
+  assert.equal(next.question.statKey, 'f6');
+  assert.equal(next.question.deadline - now, 10900);
+  assert.equal((await request(path, { ...open, replace: next.turn })).turn, next.turn);
+  await request('me', { action: 'sync' }, 'New Captain');
+  const updated = await request('me');
+  assert.equal(updated.name, 'New Captain');
+  assert.equal(updated.code, profile.code);
+  assert.equal(updated.friends[0].code, friend);
+  assert.equal(updated.scores['higher-or-lower'], 1);
+  assert.equal((await call('friend', 'me')).friends[0].name, 'New Captain');
+  const change = { action: 'start', replace: next.turn, category: 'w' };
+  await call('auto', path, { ...change, category: 'invalid' }, 400);
+  const switched = await request(path, change);
+  assert.equal(switched.question.statKey, 'w');
+  assert.equal(switched.best, 1);
+  assert.equal(switched.streak, 0);
+  await call('auto', path, change, 409);
+});
+
+test('friends can be opened before playing and existing profiles keep their code', async t => {
+  const { join, call } = setup(t);
+  const code = await join('old');
+  const first = await call('new', 'me', { action: 'friends' }, 200, undefined, 'Rookie');
+  assert.equal(first.name, 'Rookie');
+  await call('old', 'play?game=career-path', { action: 'open' }, 200, undefined, 'Current');
+  const member = await call('old', 'me');
+  assert.equal(member.code, code);
+  assert.equal(member.name, 'Current');
 });
 
 test('concurrent picks consume one turn and a later loss preserves the best', async t => {

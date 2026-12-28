@@ -88,8 +88,23 @@ export async function league(request, env, ctx, json, checkRateLimit) {
   const limit = checkRateLimit(uid, 'manager');
   if (!limit.allowed) return json({ error: 'Too many league requests. Please try again shortly.', retryAfter: limit.retryAfter },
     429, { 'Retry-After': String(limit.retryAfter), 'Cache-Control': 'no-store' });
-  const member = await db.prepare('SELECT code,name,uid FROM league_members WHERE uid=?').bind(uid).first();
-  if (read && route === 'me') {
+  let member = await db.prepare('SELECT code,name,uid FROM league_members WHERE uid=?').bind(uid).first();
+  const opening = route === 'play' && games.includes(game) && input?.action === 'open';
+  const profile = route === 'me' && input?.action === 'friends';
+  const rename = route === 'me' && input?.action === 'sync';
+  if (opening || profile || rename) {
+    const name = Array.from(String(claims.name || '').replace(/[\p{Cc}\u202a-\u202e\u2066-\u2069]/gu, '').trim()).slice(0, 64).join('') || 'Manager';
+    if (!member && !rename) {
+      member = await db.prepare(`INSERT INTO league_members(code,uid,name) VALUES (?,?,?)
+        ON CONFLICT(uid) DO UPDATE SET name=excluded.name RETURNING code,name,uid`)
+        .bind(crypto.randomUUID().replaceAll('-', '').slice(0, 12).toUpperCase(), uid, name).first();
+    } else if (member && member.name !== name) {
+      await db.prepare('UPDATE league_members SET name=? WHERE uid=?').bind(name, uid).run();
+      member.name = name;
+    }
+    if (rename) return reply({ ok: true });
+  }
+  if ((read && route === 'me') || profile) {
     if (!member) return reply(null);
     const { results } = await db.prepare(`SELECT game,best,turn,state,streak FROM league_runs WHERE code=?`).bind(member.code).all();
     const active = {};
@@ -117,7 +132,7 @@ export async function league(request, env, ctx, json, checkRateLimit) {
   if (!member) return fail('Create a ranked profile first.', 403);
   const { code } = member;
   const { action, code: other } = input;
-  if (route === 'play' && games.includes(game) && (action === 'start' || (action === 'answer' && typeof input.turn === 'string'))) {
+  if (route === 'play' && games.includes(game) && (opening || action === 'start' || (action === 'answer' && typeof input.turn === 'string'))) {
     return play(db, code, game, input, reply, receivedAt);
   }
   if (route !== 'friends' || typeof other !== 'string' || !/^[A-F0-9]{12}$/.test(other) || other === code) return fail('Enter a different manager’s friend code.');

@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 
+import { leagueRequest } from '../lib/directoryApi.js';
 import { auth } from '../lib/firebase';
 import { validateDisplayName } from '../lib/displayName';
 import {
@@ -74,6 +75,10 @@ export const AuthProvider = ({ children }) => {
       await updateProfile(account, { displayName: name });
       try { localStorage.setItem(key, String(Date.now())); } catch { /* The Firebase change already succeeded. */ }
       refreshProfile();
+      // A failed sync is retried on the next game or Friends visit.
+      void account.getIdToken(true).then(() => {
+        if (auth.currentUser === account) return leagueRequest('me', { action: 'sync' });
+      }).catch(() => {});
     } finally {
       renaming.current = false;
     }

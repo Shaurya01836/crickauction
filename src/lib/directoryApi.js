@@ -39,7 +39,7 @@ export async function leagueRequest(path, body, signal) {
     typeof row?.name === 'string' && Number.isSafeInteger(row.best)))) {
     throw new Error('Rankings unavailable. Try again later.');
   }
-  if (path === 'me' && result !== null && (!validLeagueMember(result) ||
+  if (path === 'me' && body?.action !== 'sync' && result !== null && (!validLeagueMember(result) ||
       !Array.isArray(result.friends) || !result.friends.every(validLeagueMember))) {
     throw new Error('Could not load your ranked profile. Please refresh.');
   }

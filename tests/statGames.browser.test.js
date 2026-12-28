@@ -23,11 +23,11 @@ async function runBrowser(entry) {
       ? { 'import.meta.env': '{"VITE_DIRECTORY_API_URL":"https://example.test"}', 'process.env.NODE_ENV': '"production"' }
       : { 'import.meta.env': '{}' },
     plugins: [{ name: 'local-only', setup(b) {
-      b.onLoad({ filter: /AuthContext\.jsx$/ }, () => ({ contents: 'const user={uid:"a"}; export const useAuth = () => ({user})' }));
+      b.onLoad({ filter: /AuthContext\.jsx$/ }, () => ({ contents: 'const user={uid:"a"}; export const useAuth = () => window.testAuth || ({user})' }));
       b.onLoad({ filter: /lib[/\\]firebase\.js$/ }, () => ({ contents: 'export const auth = {authStateReady:async()=>{},currentUser:{uid:"a",getIdToken:async()=>"test"}}' }));
       b.onLoad({ filter: /ConnectionAlertContext\.jsx$/ }, () => ({ contents: 'const alerts={reportConnectionTrouble(){},clearConnectionAlert(){}}; export const useConnectionAlert=()=>alerts' }));
       b.onLoad({ filter: /soundEffects\.js$/ }, () => ({ contents: `
-        export const playCorrectSound=()=>{}, playWrongSound=()=>{};
+        export const triggerWinConfetti=()=>{}, playCorrectSound=()=>{}, playWrongSound=()=>{};
         export const playIntenseTickSound=()=>window.ticks++, triggerRibbonCelebration=()=>window.ribbons++;
         export const getGameAudioContext=()=>{}, playClickSound=()=>window.clicks++, playDefeatSound=()=>{}, playVictoryFanfare=()=>{};
       ` }));
@@ -39,7 +39,7 @@ async function runBrowser(entry) {
     writeFileSync(join(dir, 'check.js'), bundle.outputFiles[0].contents);
     writeFileSync(file, '<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'self\'; style-src \'unsafe-inline\'"><body><script src="check.js"></script>');
     const html = execFileSync(browser, ['--headless=new', '--disable-gpu', '--no-first-run',
-      '--user-data-dir=' + dir, '--virtual-time-budget=8000', '--dump-dom', pathToFileURL(file).href],
+      '--user-data-dir=' + dir, entry === 'tests/league.browser.jsx' ? '--virtual-time-budget=15000' : '--virtual-time-budget=8000', '--dump-dom', pathToFileURL(file).href],
       { encoding: 'utf8', timeout: 60000, windowsHide: true });
     assert.match(html, /<body>PASS<\/body>/, html.slice(-500));
   } finally {

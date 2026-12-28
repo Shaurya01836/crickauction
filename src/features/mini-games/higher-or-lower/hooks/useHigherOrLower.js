@@ -4,7 +4,7 @@ import { HOL_CATEGORY_BY_ID } from '../engine/statCategories.js';
 import { createSeededRng } from '../../shared/utils/seededRandom.js';
 import { readStorageJson, writeStorageJson } from '../../shared/utils/storage.js';
 import { playCorrectSound, playIntenseTickSound, playWrongSound } from '../../shared/utils/soundEffects.js';
-import { createAdvanceScheduler } from '../../shared/utils/advanceTimer.js';
+import { createAdvanceScheduler, REVEAL_MS } from '../../shared/utils/advanceTimer.js';
 
 const STORAGE_KEY = 'ca_mg_higher_lower_v1';
 
@@ -90,7 +90,7 @@ export function useHigherOrLower(players) {
           setStore((prev) => ({
             stats: { ...prev.stats, bestStreak: Math.max(prev.stats?.bestStreak || 0, nextStreak) },
           }));
-        }, 900);
+        }, REVEAL_MS['higher-or-lower']);
       } else {
         setFeedback({ type: 'wrong', text: 'Wrong! Game Over.' });
         playWrongSound();

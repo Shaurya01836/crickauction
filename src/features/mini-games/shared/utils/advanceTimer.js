@@ -1,3 +1,5 @@
+export const REVEAL_MS = { 'odd-one-out': 850, 'higher-or-lower': 900 };
+
 export function createAdvanceScheduler(setTimer = setTimeout, clearTimer = clearTimeout) {
   let id = null;
   const clear = () => {

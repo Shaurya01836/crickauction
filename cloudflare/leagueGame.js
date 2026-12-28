@@ -1,4 +1,6 @@
 import dataset from '../public/data/ipl-mini-games.json' with { type: 'json' };
+import { HOL_CATEGORY_BY_ID } from '../src/features/mini-games/higher-or-lower/engine/statCategories.js';
+import { REVEAL_MS } from '../src/features/mini-games/shared/utils/advanceTimer.js';
 import { createOddOneOutQuestion } from '../src/features/mini-games/odd-one-out/engine/oddOneOutEngine.js';
 import { createNextQuestion, evaluateComparison } from '../src/features/mini-games/higher-or-lower/engine/comparisonEngine.js';
 import { buildCareerClues, CAREER_PATH_MAX_TRIES, getCareerPathPool, pickCareerPathTarget } from '../src/features/mini-games/career-path/engine/careerPathEngine.js';
@@ -8,7 +10,7 @@ const byId = new Map(players.map(p => [p.id, p]));
 const career = getCareerPathPool(players);
 export const games = ['odd-one-out', 'higher-or-lower', 'career-path'];
 
-function question(game, previous, now) {
+function question(game, previous, now, category = previous?.category || 'mixed') {
   const recent = previous?.recent || [];
   const deadline = now + 10000;
   if (game === 'odd-one-out') {
@@ -16,9 +18,9 @@ function question(game, previous, now) {
     return { team, options: options.map(p => p.id), answer: oddPlayerId, deadline, recent: [...recent.slice(-14), oddPlayerId] };
   }
   if (game === 'higher-or-lower') {
-    const { left, right, statKey } = createNextQuestion(players, byId.get(previous?.right), 'mixed', recent, Math.random);
+    const { left, right, statKey } = createNextQuestion(players, byId.get(previous?.right), category, recent, Math.random);
     const { actual } = evaluateComparison(left, right, statKey, 'higher');
-    return { left: left.id, right: right.id, statKey, answer: actual, deadline,
+    return { left: left.id, right: right.id, category, statKey, answer: actual, deadline,
       recent: previous ? [...recent.slice(-14), right.id] : [left.id, right.id] };
   }
   const target = pickCareerPathTarget(career, recent, crypto.randomUUID());
@@ -66,9 +68,11 @@ export async function recoverRun(db, code, game, reply, receivedAt) {
 
 export async function play(db, code, game, input, reply, receivedAt) {
   const turn = crypto.randomUUID();
-  if (input.action === 'start') {
+  if (input.action === 'start' || input.action === 'open') {
+    const category = input.category ?? 'mixed';
+    if (!HOL_CATEGORY_BY_ID.has(category)) return reply({ error: 'Unknown category.' }, 400);
     const issuedAt = Date.now();
-    const state = { ...question(game, null, issuedAt), issuedAt, runId: turn };
+    const state = { ...question(game, null, issuedAt, category), issuedAt, runId: turn };
     // A confirmation from another tab must not replace a more recent turn.
     const saved = await db.prepare(`INSERT INTO league_runs(code,game,turn,state) VALUES (?,?,?,?)
       ON CONFLICT(code,game) DO UPDATE SET turn=excluded.turn,state=excluded.state,streak=0,
@@ -76,7 +80,8 @@ export async function play(db, code, game, input, reply, receivedAt) {
       WHERE league_runs.state IS NULL OR json_extract(league_runs.state,'$.finished') IS NOT NULL
         OR json_extract(league_runs.state,'$.deadline') <= ? OR league_runs.turn=?
       RETURNING best`)
-      .bind(code, game, turn, JSON.stringify(state), receivedAt, typeof input.replace === 'string' ? input.replace : null).first();
+      .bind(code, game, turn, JSON.stringify(state), receivedAt, input.action === 'start' && typeof input.replace === 'string' ? input.replace : null).first();
+    if (!saved && input.action === 'open') return recoverRun(db, code, game, reply, receivedAt);
     if (!saved) return reply({ error: 'A saved run is still active. Resume it before replacing it.' }, 409);
     return reply(snapshot(state, turn, 0, saved.best, receivedAt));
   }
@@ -103,7 +108,11 @@ export async function play(db, code, game, input, reply, receivedAt) {
   const streak = flagged ? row.streak - state.rapid : row.streak + Number(correct);
   const issuedAt = Date.now();
   let next = null;
-  if (correct && !flagged) next = { ...question(game, state, issuedAt), issuedAt, rapid, runId: state.runId };
+  if (correct && !flagged) {
+    // The regular game shows the previous answer briefly before the next timer starts.
+    const reveal = input.reveal ? REVEAL_MS[game] || 0 : 0;
+    next = { ...question(game, state, issuedAt + reveal), issuedAt, rapid, runId: state.runId };
+  }
   else if (!correct && state.guesses && state.guesses.length + 1 < CAREER_PATH_MAX_TRIES) {
     state.guesses.push(pick);
     next = state;

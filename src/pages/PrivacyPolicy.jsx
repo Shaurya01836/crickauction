@@ -119,7 +119,7 @@ const PrivacyPolicy = () => {
 
           <div className="mb-8 sm:mb-12 border-b border-white/10 pb-6 sm:pb-8">
             <h1 className="text-3xl sm:text-4xl font-bold text-white tracking-tight mb-4">Privacy Policy</h1>
-            <p className="text-sm text-gray-500 mb-6">Last updated: November 15, 2026</p>
+            <p className="text-sm text-gray-500 mb-6">Last updated: December 29, 2026</p>
             <p className="text-base text-[#E5E5E5] leading-relaxed">
               This policy explains what information CrickAuction collects, how it is used, and which third-party services are involved. We aim to collect only the minimal data necessary to provide a real-time multiplayer auction experience.
             </p>
@@ -132,6 +132,7 @@ const PrivacyPolicy = () => {
                 <p>When you use CrickAuction, we collect the following information:</p>
                 <ul className="list-disc pl-5 space-y-2 text-gray-400">
                   <li><strong className="text-gray-200">Account information:</strong> If you sign in with Google, we collect your display name, email address, and profile picture URL.</li>
+                  <li><strong className="text-gray-200">Mini-games:</strong> When you play Odd One Out, Higher or Lower or Career Path while signed in with Google, your display name and best streaks can appear on public leaderboards. We save your game progress, friend code and connections. Friends can compare results from shared auctions. Guest scores stay on your device.</li>
                   <li><strong className="text-gray-200">Auction data:</strong> We store the state of the auction rooms you create or join, including team configurations, bids, and chat messages.</li>
                   <li><strong className="text-gray-200">Device & network information:</strong> We collect non-personally identifiable device specifications (browser type, screen resolution, operating system) and IP addresses for edge security, rate limiting, and ad fraud prevention.</li>
                 </ul>
