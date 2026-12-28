@@ -128,6 +128,7 @@ Use Node.js 22.12.0 or newer to run the local Worker with Wrangler.
 
    ```bash
    npx wrangler d1 execute DB --local --config cloudflare/wrangler.toml --file cloudflare/schema.sql
+   npx wrangler d1 execute DB --local --config cloudflare/wrangler.toml --file cloudflare/migrations/0002_mini_league.sql
    npx wrangler dev --local --config cloudflare/wrangler.toml
    ```
 

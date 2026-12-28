@@ -1,0 +1,123 @@
+import dataset from '../public/data/ipl-mini-games.json' with { type: 'json' };
+import { createOddOneOutQuestion } from '../src/features/mini-games/odd-one-out/engine/oddOneOutEngine.js';
+import { createNextQuestion, evaluateComparison } from '../src/features/mini-games/higher-or-lower/engine/comparisonEngine.js';
+import { buildCareerClues, CAREER_PATH_MAX_TRIES, getCareerPathPool, pickCareerPathTarget } from '../src/features/mini-games/career-path/engine/careerPathEngine.js';
+
+const players = dataset.players;
+const byId = new Map(players.map(p => [p.id, p]));
+const career = getCareerPathPool(players);
+export const games = ['odd-one-out', 'higher-or-lower', 'career-path'];
+
+function question(game, previous, now) {
+  const recent = previous?.recent || [];
+  const deadline = now + 10000;
+  if (game === 'odd-one-out') {
+    const { team, options, oddPlayerId } = createOddOneOutQuestion(players, recent);
+    return { team, options: options.map(p => p.id), answer: oddPlayerId, deadline, recent: [...recent.slice(-14), oddPlayerId] };
+  }
+  if (game === 'higher-or-lower') {
+    const { left, right, statKey } = createNextQuestion(players, byId.get(previous?.right), 'mixed', recent, Math.random);
+    const { actual } = evaluateComparison(left, right, statKey, 'higher');
+    return { left: left.id, right: right.id, statKey, answer: actual, deadline,
+      recent: previous ? [...recent.slice(-14), right.id] : [left.id, right.id] };
+  }
+  const target = pickCareerPathTarget(career, recent, crypto.randomUUID());
+  return { answer: target.id, teams: target.path || target.teams, guesses: [], recent: [...recent.slice(-15), target.id] };
+}
+
+function view(state) {
+  const { answer, recent: _recent, issuedAt: _issuedAt, rapid: _rapid, runId: _runId, ...visible } = state;
+  if (visible.guesses) visible.clues = buildCareerClues(byId.get(answer)).slice(0, visible.guesses.length + 1);
+  return visible;
+}
+
+function snapshot(state, turn, streak, best, receivedAt) {
+  const now = Date.now();
+  const data = { turn, runId: state.runId, streak, best, now, receivedAt };
+  if (state.finished) return { ...data, question: null, ...state.finished };
+  if (state.deadline && state.deadline <= now) {
+    return { ...data, question: null, answer: state.answer, timedOut: true };
+  }
+  return { ...data, question: view(state) };
+}
+
+// A closed tab can miss the timeout that confirms a short run of quick answers.
+export async function confirmExpiredBest(db, code, row, state) {
+  if (!state?.deadline || state.deadline > Date.now() || state.finished || row.streak <= row.best) return;
+  const saved = await db.prepare(`UPDATE league_runs SET best=streak
+    WHERE code=? AND game=? AND turn=? AND streak>best RETURNING best`)
+    .bind(code, row.game, row.turn).first();
+  if (saved) row.best = saved.best;
+  else {
+    // Another tab confirmed the score or replaced the turn while this request was waiting.
+    const current = await db.prepare('SELECT best FROM league_runs WHERE code=? AND game=?').bind(code, row.game).first();
+    if (current) row.best = current.best;
+  }
+}
+
+export async function recoverRun(db, code, game, reply, receivedAt) {
+  const row = await db.prepare('SELECT game,state,turn,streak,best FROM league_runs WHERE code=? AND game=?')
+    .bind(code, game).first();
+  if (!row?.state) return reply({ error: 'No saved run. Start a new run.' }, 404);
+  const state = JSON.parse(row.state);
+  await confirmExpiredBest(db, code, row, state);
+  return reply(snapshot(state, row.turn, row.streak, row.best, receivedAt));
+}
+
+export async function play(db, code, game, input, reply, receivedAt) {
+  const turn = crypto.randomUUID();
+  if (input.action === 'start') {
+    const issuedAt = Date.now();
+    const state = { ...question(game, null, issuedAt), issuedAt, runId: turn };
+    // A confirmation from another tab must not replace a more recent turn.
+    const saved = await db.prepare(`INSERT INTO league_runs(code,game,turn,state) VALUES (?,?,?,?)
+      ON CONFLICT(code,game) DO UPDATE SET turn=excluded.turn,state=excluded.state,streak=0,
+        best=max(league_runs.best,league_runs.streak)
+      WHERE league_runs.state IS NULL OR json_extract(league_runs.state,'$.finished') IS NOT NULL
+        OR json_extract(league_runs.state,'$.deadline') <= ? OR league_runs.turn=?
+      RETURNING best`)
+      .bind(code, game, turn, JSON.stringify(state), receivedAt, typeof input.replace === 'string' ? input.replace : null).first();
+    if (!saved) return reply({ error: 'A saved run is still active. Resume it before replacing it.' }, 409);
+    return reply(snapshot(state, turn, 0, saved.best, receivedAt));
+  }
+
+  const row = await db.prepare('SELECT state,streak,best FROM league_runs WHERE code=? AND game=? AND turn=?')
+    .bind(code, game, input.turn).first();
+  const stale = () => reply({ error: 'This turn already ended. Start a new run.' }, 409);
+  if (!row?.state) return stale();
+  const state = JSON.parse(row.state);
+  if (state.finished) return stale();
+  const pick = input.pick;
+  const expired = state.deadline && receivedAt >= state.deadline;
+  // A client clock is only an estimate. Early timeout checks never consume a turn.
+  if (pick === null && state.deadline && !expired) {
+    return reply(snapshot(state, input.turn, row.streak, row.best, receivedAt));
+  }
+  const valid = state.guesses ? career.some(p => p.id === pick) && !state.guesses.includes(pick)
+    : pick === null || (state.options || ['higher', 'lower']).includes(pick);
+  if (!valid) return reply({ error: 'Choose a valid answer.' }, 400);
+  const correct = !expired && pick === state.answer;
+  // A single quick tap is common. Stop only sustained, sub-300 ms correct answers.
+  const rapid = correct && receivedAt - state.issuedAt < 300 ? (state.rapid || 0) + 1 : 0;
+  const flagged = rapid >= 6;
+  const streak = flagged ? row.streak - state.rapid : row.streak + Number(correct);
+  const issuedAt = Date.now();
+  let next = null;
+  if (correct && !flagged) next = { ...question(game, state, issuedAt), issuedAt, rapid, runId: state.runId };
+  else if (!correct && state.guesses && state.guesses.length + 1 < CAREER_PATH_MAX_TRIES) {
+    state.guesses.push(pick);
+    next = state;
+  }
+  const result = next || { runId: state.runId, finished: flagged ? { flagged: true }
+    : { answer: state.answer, timedOut: Boolean(expired || pick === null) } };
+
+  // Consume exactly one turn even when two tabs answer simultaneously.
+  // Keep fast answers provisional until the sequence ends, including in cached rankings.
+  const best = rapid ? row.best : Math.max(streak, row.best);
+  const saved = await db.prepare(`UPDATE league_runs SET turn=?, state=?, streak=?${best > row.best ? ', best=?' : ''}
+    WHERE code=? AND game=? AND turn=? RETURNING best`)
+    .bind(turn, JSON.stringify(result), streak, ...(best > row.best ? [best] : []), code, game, input.turn).first();
+  if (!saved) return stale();
+  if (flagged) console.warn('[ranked-speed-review]', { game, runId: state.runId, streak, rapid });
+  return reply({ ...snapshot(result, turn, streak, saved.best, receivedAt), correct: correct && !flagged });
+}

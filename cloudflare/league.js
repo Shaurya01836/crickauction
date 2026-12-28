@@ -1,0 +1,137 @@
+import { verifyFirebaseClaims } from './roomAuth.js';
+import { computeAuctionFinish } from '../src/lib/auctionFinish.js';
+import { confirmExpiredBest, games, play, recoverRun } from './leagueGame.js';
+
+async function leaderboard(db, game, url, ctx, reply) {
+  const key = new Request(new URL('/api/league/top?game=' + game, url.origin));
+  const cache = globalThis.caches?.default;
+  const cached = await cache?.match(key);
+  if (cached) return reply(await cached.json());
+  const { results } = await db.prepare(`SELECT m.name, r.best FROM league_runs r
+    JOIN league_members m ON m.code=r.code WHERE r.game=? AND r.best>0
+    ORDER BY r.best DESC,r.code LIMIT 50`).bind(game).all();
+  if (cache && ctx) ctx.waitUntil(cache.put(key, Response.json(results, { headers: { 'Cache-Control': 'max-age=60' } })));
+  return reply(results);
+}
+
+async function friends(db, code) {
+  const { results } = await db.prepare(`SELECT m.code,m.name,f.accepted,f.recipient=?1 AS incoming,
+    r.game,r.best FROM league_friends f
+    JOIN league_members m ON m.code=CASE WHEN f.sender=?1 THEN f.recipient ELSE f.sender END
+    LEFT JOIN league_runs r ON f.accepted=1 AND r.code=m.code AND r.best>0
+    WHERE f.sender=?1 OR f.recipient=?1 ORDER BY f.accepted,incoming DESC,m.name`).bind(code).all();
+  const list = new Map();
+  for (const { code, name, accepted, incoming, game, best } of results) {
+    if (!list.has(code)) list.set(code, { code, name, accepted, incoming, scores: {} });
+    if (game) list.get(code).scores[game] = best;
+  }
+  return [...list.values()];
+}
+
+async function rivalry(db, member, other, reply) {
+  const friend = await db.prepare(`SELECT uid FROM league_members WHERE code=?2 AND EXISTS (
+    SELECT 1 FROM league_friends WHERE accepted=1 AND
+    ((sender=?1 AND recipient=?2) OR (sender=?2 AND recipient=?1)))`).bind(member.code, other).first();
+  if (!friend) return reply({ error: 'Only friends can compare results.' }, 403);
+
+  // Bound history reads even for long-time managers. Never return private room details.
+  const recent = 'SELECT auction_id,team_id FROM teams WHERE user_id=? ORDER BY created_at DESC,auction_id DESC LIMIT 100';
+  const { results } = await db.prepare(`WITH mine AS (${recent}), theirs AS (${recent})
+    SELECT mine.team_id AS me,t.team_id AS rival,a.settings,a.ai_analysis
+    FROM mine JOIN theirs t ON t.auction_id=mine.auction_id
+    JOIN auctions a ON a.id=mine.auction_id WHERE a.status='completed'
+    ORDER BY a.created_at DESC,a.id DESC LIMIT 10`).bind(member.uid, friend.uid).all();
+  let wins = 0, losses = 0;
+  for (const row of results) {
+    let teams, ai;
+    try {
+      teams = JSON.parse(row.settings)?.finalTeams;
+      ai = JSON.parse(row.ai_analysis);
+    } catch { continue; }
+    if (!Array.isArray(teams) || row.me === row.rival) continue;
+    // The profile comparator orders each pair independently of the other teams.
+    const pair = teams.filter(t => [row.me, row.rival].includes(t?.teamId || t?.team_id));
+    if (pair.length !== 2 || !pair.every(t => Array.isArray(t.squad)) ||
+        (pair[0].teamId || pair[0].team_id) === (pair[1].teamId || pair[1].team_id)) continue;
+    if (computeAuctionFinish(pair, row.me, ai)?.is1st) wins++;
+    else losses++;
+  }
+  return reply({ wins, losses });
+}
+
+export async function league(request, env, ctx, json, checkRateLimit) {
+  const url = new URL(request.url);
+  const route = url.pathname.slice('/api/league/'.length);
+  const db = env.DB;
+  const reply = (body, status) => json(body, status, { 'Cache-Control': 'private, no-store' });
+  const fail = (error, status = 400) => reply({ error }, status);
+  const game = url.searchParams.get('game');
+  const read = request.method === 'GET';
+  if (read && route === 'top' && games.includes(game)) return leaderboard(db, game, url, ctx, reply);
+
+  let input;
+  if (request.method === 'POST') {
+    const size = Number(request.headers.get('content-length'));
+    if (!(size > 0 && size <= 1024)) return fail('Invalid request size.', 413);
+    try { input = await request.json(); } catch { return fail('Invalid request.'); }
+    if (!input || typeof input !== 'object') return fail('Invalid request.');
+  }
+  // Time the complete answer before authentication and database work.
+  const receivedAt = Date.now();
+  let claims;
+  try {
+    const token = request.headers.get('Authorization')?.match(/^Bearer (\S+)$/)?.[1];
+    claims = await verifyFirebaseClaims(token, env.FIREBASE_PROJECT_ID);
+  } catch { return fail('Sign in again to continue.', 401); }
+  if (claims.firebase?.sign_in_provider !== 'google.com' || !claims.email_verified) return fail('Use Google sign-in to play ranked.', 403);
+  const uid = claims.sub;
+  const limit = checkRateLimit(uid, 'manager');
+  if (!limit.allowed) return json({ error: 'Too many league requests. Please try again shortly.', retryAfter: limit.retryAfter },
+    429, { 'Retry-After': String(limit.retryAfter), 'Cache-Control': 'no-store' });
+  const member = await db.prepare('SELECT code,name,uid FROM league_members WHERE uid=?').bind(uid).first();
+  if (read && route === 'me') {
+    if (!member) return reply(null);
+    const { results } = await db.prepare(`SELECT game,best,turn,state,streak FROM league_runs WHERE code=?`).bind(member.code).all();
+    const active = {};
+    for (const row of results) {
+      const state = JSON.parse(row.state);
+      await confirmExpiredBest(db, member.code, row, state);
+      if (state && !state.finished && (!state.deadline || state.deadline > Date.now())) active[row.game] = row.turn;
+    }
+    return reply({ name: member.name, code: member.code, scores: Object.fromEntries(results.filter(r => r.best > 0).map(r => [r.game, r.best])),
+      active,
+      friends: await friends(db, member.code) });
+  }
+  if (read && member && route === 'rivalry') return rivalry(db, member, url.searchParams.get('code'), reply);
+  if (read && member && route === 'play' && games.includes(game)) {
+    return recoverRun(db, member.code, game, reply, receivedAt);
+  }
+  if (request.method !== 'POST') return fail('Unknown request.', 404);
+  if (route === 'join') {
+    const name = typeof input.name === 'string' ? input.name.trim() : '';
+    if (!/^[\p{L}\p{N}][\p{L}\p{M}\p{N} ._'-]{1,23}$/u.test(name)) return fail('Use 2–24 letters, numbers, spaces or simple punctuation.');
+    if (!member) await db.prepare('INSERT INTO league_members(code,uid,name) VALUES (?,?,?) ON CONFLICT(uid) DO NOTHING')
+      .bind(crypto.randomUUID().replaceAll('-', '').slice(0, 12).toUpperCase(), uid, name).run();
+    return reply({ ok: true });
+  }
+  if (!member) return fail('Create a ranked profile first.', 403);
+  const { code } = member;
+  const { action, code: other } = input;
+  if (route === 'play' && games.includes(game) && (action === 'start' || (action === 'answer' && typeof input.turn === 'string'))) {
+    return play(db, code, game, input, reply, receivedAt);
+  }
+  if (route !== 'friends' || typeof other !== 'string' || !/^[A-F0-9]{12}$/.test(other) || other === code) return fail('Enter a different manager’s friend code.');
+  let result;
+  if (action === 'request') {
+    result = await db.prepare(`INSERT OR IGNORE INTO league_friends(sender,recipient)
+      SELECT ?1,code FROM league_members WHERE code=?2
+      AND (SELECT count(*) FROM league_friends WHERE sender=?1 OR recipient=?1)<50
+      AND (SELECT count(*) FROM league_friends WHERE sender=?2 OR recipient=?2)<50`).bind(code, other).run();
+  } else if (action === 'accept') {
+    result = await db.prepare('UPDATE league_friends SET accepted=1 WHERE recipient=? AND sender=? AND accepted=0').bind(code, other).run();
+  } else if (action === 'remove') {
+    result = await db.prepare(`DELETE FROM league_friends WHERE (sender=?1 AND recipient=?2) OR (recipient=?1 AND sender=?2)`).bind(code, other).run();
+  } else return fail('Unknown action.');
+  if (!result.meta.changes) return fail('Check the code, existing requests and 50-connection limit.', 409);
+  return reply({ ok: true });
+}

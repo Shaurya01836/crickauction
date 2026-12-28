@@ -98,7 +98,13 @@ export default function MiniGamesLandingPage() {
           </div>
         )}
         <h1 className="font-pixel text-3xl uppercase tracking-tight sm:text-5xl">Mini Games</h1>
-        <p className="mt-2 text-sm text-slate-400 sm:text-base">Play solo, or challenge a friend in 1v1 battles.</p>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-slate-400 sm:text-base">Play solo, or challenge a friend in 1v1 battles.</p>
+          <div className="flex gap-2 text-sm font-semibold">
+            <Link className="flex items-center gap-2 rounded-xl bg-amber-300/10 px-3 py-3 text-amber-200 hover:bg-amber-300/20" to="/mini-games/leaderboards"><Trophy size={16} /> Leaderboards</Link>
+            <Link className="flex items-center gap-2 rounded-xl bg-white/5 px-3 py-3 hover:bg-white/10" to="/mini-games/leaderboards?tab=friends"><Swords size={16} /> Friends</Link>
+          </div>
+        </div>
         <div className="mt-6 grid gap-5 md:mt-9 md:grid-cols-2 lg:grid-cols-3 md:gap-6">
           {GAMES.map(game => (
             <GameCardLink

@@ -2,6 +2,7 @@ import { selectMatchmakingRoom } from '../src/lib/matchmaking.js';
 import { rebuildAuctionStats } from './auctionStats.js';
 export { AuctionRoomDO } from './AuctionRoomDO.js';
 import { routeRoom } from './roomRoute.js';
+import { league } from './league.js';
 import { verifyFirebaseClaims, verifyRoomToken } from './roomAuth.js';
 import { isUserAdmin } from '../src/lib/adminAuth.js';
 /**
@@ -69,12 +70,12 @@ function cleanupRateLimits(now) {
   }
 }
 
-function checkRateLimit(ip, category = 'read') {
-  if (!ip) return { allowed: true };
+function checkRateLimit(identity, category = 'read') {
+  if (!identity) return { allowed: true };
   const now = Date.now();
   cleanupRateLimits(now);
 
-  const key = `${category}:${ip}`;
+  const key = `${category}:${identity}`;
   let entry = rateLimitMap.get(key);
 
   if (!entry || now > entry.resetAt) {
@@ -84,8 +85,7 @@ function checkRateLimit(ip, category = 'read') {
   }
 
   entry.count += 1;
-  // Maximum operations per 60-second window per IP
-  const maxLimit = category === 'write' ? 40 : 60;
+  const maxLimit = { league: 1800, manager: 180, write: 40 }[category] ?? 60;
   if (entry.count > maxLimit) {
     const retryAfter = Math.max(1, Math.ceil((entry.resetAt - now) / 1000));
     return { allowed: false, retryAfter };
@@ -176,7 +176,8 @@ export default {
       'unknown';
     const isMutation = ['POST', 'PATCH', 'DELETE'].includes(request.method);
     const isStatsRead = request.method === 'GET' && path === '/api/auction-stats';
-    const rateLimit = checkRateLimit(clientIp, isMutation ? 'write' : isStatsRead ? 'auction-stats' : 'read');
+    const isLeague = path.startsWith('/api/league/');
+    const rateLimit = checkRateLimit(clientIp, isLeague ? 'league' : isMutation ? 'write' : isStatsRead ? 'auction-stats' : 'read');
 
     if (!rateLimit.allowed) {
       return new Response(
@@ -207,6 +208,13 @@ export default {
 
     try {
 
+      if (isLeague) {
+        try { return await league(request, env, ctx, json, checkRateLimit); }
+        catch (error) {
+          console.error('[league-error]', error);
+          return json({ error: 'Ranked play is unavailable. Try again later.' }, 503);
+        }
+      }
       const getLiveAuctionStats = async () => {
         const key = new Request(new URL('/api/stats?count=active', url.origin));
         const cached = await caches.default.match(key);

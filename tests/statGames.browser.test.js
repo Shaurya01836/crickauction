@@ -8,6 +8,8 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const browser = process.env.STAT_GAME_BROWSER;
+test('Mini-game league in a browser: ranked turns, tabs, friends and rivalries', { skip: !browser },
+  () => runBrowser('tests/league.browser.jsx'));
 test('Stat games in a browser: deadlines, locked picks, ads and replay', { skip: !browser },
   () => runBrowser('tests/statGames.browser.jsx'));
 test('Auction bidding in a browser: price races, delayed replies, expiry and recovery', { skip: !browser },
@@ -25,6 +27,7 @@ async function runBrowser(entry) {
       b.onLoad({ filter: /lib[/\\]firebase\.js$/ }, () => ({ contents: 'export const auth = {authStateReady:async()=>{},currentUser:{uid:"a",getIdToken:async()=>"test"}}' }));
       b.onLoad({ filter: /ConnectionAlertContext\.jsx$/ }, () => ({ contents: 'const alerts={reportConnectionTrouble(){},clearConnectionAlert(){}}; export const useConnectionAlert=()=>alerts' }));
       b.onLoad({ filter: /soundEffects\.js$/ }, () => ({ contents: `
+        export const playCorrectSound=()=>{}, playWrongSound=()=>{};
         export const playIntenseTickSound=()=>window.ticks++, triggerRibbonCelebration=()=>window.ribbons++;
         export const getGameAudioContext=()=>{}, playClickSound=()=>window.clicks++, playDefeatSound=()=>{}, playVictoryFanfare=()=>{};
       ` }));

@@ -214,6 +214,7 @@ export default function Profile() {
       </header>
 
       <main className="relative z-10 max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-8 space-y-4 sm:space-y-6">
+        <Link to="/mini-games/leaderboards?tab=friends" className="block text-right text-sm font-semibold text-emerald-200 hover:underline">Friends &amp; rivalries →</Link>
         <section className="rounded-3xl border border-white/10 bg-[#0c0d10] p-4 sm:p-7">
           <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
             {/* Left (7 cols): Franchise Pass Identity + Avatar with Overlapping Tier Medallion */}

@@ -19,6 +19,43 @@ export function fetchAuctionStats(signal) {
   return request('/api/auction-stats', { signal });
 }
 
+function validLeagueMember(member) {
+  return typeof member?.name === 'string' && typeof member.code === 'string' &&
+    member.scores && typeof member.scores === 'object' && !Array.isArray(member.scores) &&
+    Object.values(member.scores).every(Number.isSafeInteger);
+}
+
+export async function leagueRequest(path, body, signal) {
+  const leaderboard = path.startsWith('top?');
+  const headers = leaderboard ? {} : await signedInHeaders();
+  const timeout = AbortSignal.timeout?.(body?.action === 'answer' ? 4000 : 15000);
+  const sent = performance.now();
+  const result = await request('/api/league/' + path, {
+    headers,
+    ...(body && { method: 'POST', body: JSON.stringify(body) }),
+    signal: signal && timeout && AbortSignal.any ? AbortSignal.any([signal, timeout]) : signal || timeout,
+  });
+  if (leaderboard && (!Array.isArray(result) || !result.every(row =>
+    typeof row?.name === 'string' && Number.isSafeInteger(row.best)))) {
+    throw new Error('Rankings unavailable. Try again later.');
+  }
+  if (path === 'me' && result !== null && (!validLeagueMember(result) ||
+      !Array.isArray(result.friends) || !result.friends.every(validLeagueMember))) {
+    throw new Error('Could not load your ranked profile. Please refresh.');
+  }
+  if (path.startsWith('play?')) {
+    if (!result?.turn) throw new Error('Unable to confirm your turn. Check the saved run.');
+    if (result.question?.deadline) {
+      // Reserve travel time for both the question and the answer, excluding server work.
+      const received = performance.now();
+      // After an early timeout check, wait the full remaining interval before checking again.
+      const travel = body?.pick === null ? 0 : Math.max(0, received - sent - (result.now - result.receivedAt));
+      result.end = received + result.question.deadline - result.now - travel;
+    }
+  }
+  return result;
+}
+
 // ─── Multi-Tier Storage Cache Helpers ───
 function readStorageCache(storage, key, ttlMs) {
   try {

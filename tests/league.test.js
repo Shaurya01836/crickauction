@@ -1,0 +1,335 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { DatabaseSync } from 'node:sqlite';
+import { readFileSync } from 'node:fs';
+import { generateKeyPairSync, sign } from 'node:crypto';
+import worker from '../cloudflare/worker.js';
+import dataset from '../public/data/ipl-mini-games.json' with { type: 'json' };
+import { getCareerPathPool } from '../src/features/mini-games/career-path/engine/careerPathEngine.js';
+
+const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
+function token(sub) {
+  const encode = obj => Buffer.from(JSON.stringify(obj)).toString('base64url');
+  const now = Math.floor(Date.now() / 1000);
+  const data = encode({ kid: 'league', alg: 'RS256' }) + '.' + encode({
+    sub, aud: 'league', iss: 'https://securetoken.google.com/league', exp: now + 600, iat: now,
+    firebase: { sign_in_provider: sub === 'guest' ? 'anonymous' : 'google.com' }, email_verified: true,
+  });
+  return data + '.' + sign('sha256', Buffer.from(data), privateKey).toString('base64url');
+}
+
+function setup(t) {
+  const sql = new DatabaseSync(':memory:');
+  t.after(() => sql.close());
+  sql.exec(readFileSync('cloudflare/schema.sql', 'utf8'));
+  const migration = readFileSync('cloudflare/migrations/0002_mini_league.sql', 'utf8');
+  sql.exec(migration);
+  sql.exec(migration);
+  const DB = { prepare(query) {
+    const stmt = sql.prepare(query);
+    return { bind(...params) {
+      const args = query.includes('?1') ? [Object.fromEntries(params.map((x, i) => [i + 1, x]))] : params;
+      return { first: () => stmt.get(...args), run: () => ({ meta: stmt.run(...args) }), all: () => ({ results: stmt.all(...args) }) };
+    } };
+  } };
+  t.mock.method(globalThis, 'fetch', async () => Response.json({
+    keys: [{ ...publicKey.export({ format: 'jwk' }), kid: 'league' }],
+  }));
+  async function call(uid, path, data, expected = 200, ctx) {
+    const body = JSON.stringify(data);
+    const response = await worker.fetch(new Request('https://example.org/api/league/' + path, {
+      method: body ? 'POST' : 'GET', body, headers: { Origin: 'https://crickauction.in',
+        ...(uid && { Authorization: 'Bearer ' + token(uid) }), ...(body && { 'Content-Length': String(Buffer.byteLength(body)) }) },
+    }), { DB, FIREBASE_PROJECT_ID: 'league' }, ctx);
+    const value = await response.json();
+    if (expected === null) return response.status;
+    assert.equal(response.status, expected, JSON.stringify(value));
+    return value;
+  }
+  async function join(uid) {
+    await call(uid, 'join', { name: 'Player ' + uid });
+    return (await call(uid, 'me')).code;
+  }
+  return { call, join, sql };
+}
+
+test('league requires verified Google accounts and only publishes nicknames and earned streaks', async t => {
+  let now = Date.now();
+  t.mock.method(Date, 'now', () => now);
+  const { call, join, sql } = setup(t);
+  await call(null, 'me', undefined, 401);
+  await call('guest', 'join', { name: 'Guest' }, 403);
+  await call('a', 'join', { name: ' ' }, 400);
+  await call('a', 'play?game=career-path', { action: 'start' }, 403);
+  const code = await join('a');
+  assert.equal(await join('a'), code);
+  await call('a', 'play?game=blind-ranking', { action: 'start' }, 400);
+  for (const game of ['odd-one-out', 'higher-or-lower', 'career-path']) {
+    const path = 'play?game=' + game;
+    const start = await call('a', path, { action: 'start', best: 999 });
+    assert.equal(start.best, 0);
+    assert.equal(start.question.answer, undefined);
+    assert.equal(start.question.recent, undefined);
+    const state = JSON.parse(sql.prepare('SELECT state FROM league_runs WHERE game=?').get(game).state);
+    const answer = { action: 'answer', pick: state.answer, turn: start.turn, streak: 999 };
+    now += 1000;
+    await call('a', path, { ...answer, pick: 'invalid' }, 400);
+    const next = await call('a', path, answer);
+    assert.equal(next.streak, 1);
+    assert.notEqual(next.turn, start.turn);
+    await call('a', path, answer, 409);
+    assert.deepEqual(await call(null, 'top?game=' + game), [{ name: 'Player a', best: 1 }]);
+    await call('a', path, { action: 'start' }, 409);
+    await call('a', path, { action: 'start', replace: start.turn }, 409);
+    assert.equal((await call('a', 'me')).active[game], next.turn);
+    assert.equal((await call('a', path)).streak, 1);
+    const restart = await call('a', path, { action: 'start', replace: next.turn });
+    assert.equal(restart.best, 1);
+    assert.equal(restart.streak, 0);
+    await call('a', path, { ...answer, turn: next.turn }, 409);
+  }
+  assert.equal(sql.prepare('SELECT count(*) n FROM league_runs').get().n, 3);
+  assert.equal(sql.prepare('SELECT count(*) n FROM auctions').get().n, 0);
+});
+
+test('concurrent picks consume one turn and a later loss preserves the best', async t => {
+  let now = Date.now();
+  t.mock.method(Date, 'now', () => now);
+  const { call, join, sql } = setup(t);
+  await join('a');
+  const path = 'play?game=higher-or-lower';
+  await call('a', path, { action: 'start' });
+  const row = () => sql.prepare('SELECT * FROM league_runs').get();
+  for (let i = 1; i <= 3; i++) {
+    const { state, turn } = row();
+    const pick = JSON.parse(state).answer;
+    const submit = () => call('a', path, { action: 'answer', turn, pick }, null);
+    assert.deepEqual((await Promise.all([submit(), submit()])).sort(), [200, 409]);
+    assert.equal(row().streak, i);
+  }
+  now += 10000;
+  await call('a', path, { action: 'answer', turn: row().turn, pick: null });
+  assert.equal(row().best, 3);
+  const finished = await call('a', path);
+  assert.equal(finished.question, null);
+  assert.equal(finished.timedOut, true);
+  await call('a', path, { action: 'answer', turn: finished.turn, pick: 'higher' }, 409);
+});
+
+test('early client timeout cannot consume the turn or extend its deadline', async t => {
+  const { call, join, sql } = setup(t);
+  let now = Date.now();
+  t.mock.method(Date, 'now', () => now);
+  await join('early');
+  const path = 'play?game=odd-one-out';
+  const first = await call('early', path, { action: 'start' });
+  const changes = () => sql.prepare('SELECT total_changes() n').get().n;
+  const before = changes();
+  now += 7100;
+  const check = await call('early', path, { action: 'answer', turn: first.turn, pick: null });
+  assert.equal(check.turn, first.turn);
+  assert.equal(check.question.deadline - check.now, 2900);
+  assert.equal(changes(), before);
+  now += 2000;
+  const pick = JSON.parse(sql.prepare('SELECT state FROM league_runs').get().state).answer;
+  const next = await call('early', path, { action: 'answer', turn: first.turn, pick });
+  assert.equal(next.streak, 1);
+  now += 10000;
+  assert.equal((await call('early', 'me')).active['odd-one-out'], undefined);
+  assert.equal((await call('early', path, { action: 'start' })).best, 1);
+});
+
+test('shared IP allows separate manager budgets and limits a single manager', async t => {
+  const { call } = setup(t);
+  for (let i = 0; i < 200; i++) await call('shared' + i % 10, 'me');
+  for (let i = 0; i < 160; i++) await call('shared0', 'me');
+  await call('shared0', 'me', undefined, 429);
+  await call('shared1', 'me');
+});
+
+test('active recovery is private, read-only and never reveals the next answer or restarts the timer', async t => {
+  const { call, join, sql } = setup(t);
+  await join('a');
+  await join('b');
+  const path = 'play?game=odd-one-out';
+  const first = await call('a', path, { action: 'start' });
+  await call(null, path, undefined, 401);
+  await call('b', path, undefined, 404);
+  const state = () => JSON.parse(sql.prepare('SELECT state FROM league_runs').get().state);
+  const changes = () => sql.prepare('SELECT total_changes() n').get().n;
+  const next = await call('a', path, { action: 'answer', turn: first.turn, pick: state().answer });
+  const before = changes();
+  const saved = await call('a', path);
+  assert.equal(changes(), before);
+  assert.equal(saved.turn, next.turn);
+  assert.equal(saved.runId, first.runId);
+  assert.equal(saved.streak, 1);
+  assert.deepEqual(saved.question, next.question);
+  assert.equal(saved.question.answer, undefined);
+  assert.equal(saved.question.rapid, undefined);
+  const answer = state().answer;
+  sql.prepare('UPDATE league_runs SET state=?').run(JSON.stringify({ ...state(), deadline: Date.now() - 1 }));
+  const expired = await call('a', path);
+  assert.equal(expired.question, null);
+  assert.equal(expired.timedOut, true);
+  assert.equal(expired.answer, answer);
+  assert.equal(expired.streak, 1);
+  assert.equal(expired.best, 1);
+  assert.equal(sql.prepare('SELECT best FROM league_runs').get().best, 1);
+  assert.equal((await call('a', path, { action: 'start' })).best, 1);
+});
+
+test('opening the profile confirms an expired quick streak once without restarting play', async t => {
+  const { call, join, sql } = setup(t);
+  let now = Date.now();
+  t.mock.method(Date, 'now', () => now);
+  await join('quick');
+  const path = 'play?game=higher-or-lower';
+  const first = await call('quick', path, { action: 'start' });
+  const pick = JSON.parse(sql.prepare('SELECT state FROM league_runs').get().state).answer;
+  now += 230;
+  const next = await call('quick', path, { action: 'answer', turn: first.turn, pick });
+  const changes = () => sql.prepare('SELECT total_changes() n').get().n;
+  const before = changes();
+  assert.deepEqual((await call('quick', 'me')).scores, {});
+  assert.equal(changes(), before);
+  now = next.question.deadline;
+  const profile = await call('quick', 'me');
+  assert.deepEqual(profile.active, {});
+  assert.equal(profile.scores['higher-or-lower'], 1);
+  assert.equal((await call('quick', path)).best, 1);
+  assert.deepEqual(await call(null, 'top?game=higher-or-lower'), [{ name: 'Player quick', best: 1 }]);
+  await call('quick', 'me');
+  assert.equal(changes(), before + 1);
+});
+
+test('six consecutive implausibly fast answers stop scoring, while a normal pause resets the check', async t => {
+  const { call, join, sql } = setup(t);
+  await join('a');
+  const warn = t.mock.method(console, 'warn', () => {});
+  let now = Date.now();
+  t.mock.method(Date, 'now', () => now);
+  const path = 'play?game=higher-or-lower';
+  let run = await call('a', path, { action: 'start' });
+  for (let i = 1; i <= 10; i++) {
+    now += i === 4 ? 1200 : 100;
+    const pick = JSON.parse(sql.prepare('SELECT state FROM league_runs').get().state).answer;
+    run = await call('a', path, { action: 'answer', turn: run.turn, pick });
+    if (i < 10) assert.equal(run.streak, i);
+  }
+  assert.equal(run.flagged, true);
+  assert.equal(run.best, 4);
+  assert.equal((await call('a', 'me')).scores['higher-or-lower'], 4);
+  assert.deepEqual(await call(null, 'top?game=higher-or-lower'), [{ name: 'Player a', best: 4 }]);
+  assert.equal(run.question, null);
+  assert.equal(warn.mock.callCount(), 1);
+  assert.equal((await call('a', path)).flagged, true);
+  await call('a', path, { action: 'answer', turn: run.turn, pick: 'higher' }, 409);
+});
+
+test('a flagged first run never appears in global or friend scores, even before the sixth pick', async t => {
+  const { call, join, sql } = setup(t);
+  const a = await join('a');
+  const b = await join('b');
+  await call('a', 'friends', { action: 'request', code: b });
+  await call('b', 'friends', { action: 'accept', code: a });
+  t.mock.method(console, 'warn', () => {});
+  let now = Date.now();
+  t.mock.method(Date, 'now', () => now);
+  const path = 'play?game=odd-one-out';
+  let run = await call('a', path, { action: 'start' });
+  for (let i = 0; i < 6; i++) {
+    now += 150;
+    const pick = JSON.parse(sql.prepare('SELECT state FROM league_runs').get().state).answer;
+    run = await call('a', path, { action: 'answer', turn: run.turn, pick });
+    assert.equal(run.best, 0);
+    assert.deepEqual(await call(null, 'top?game=odd-one-out'), []);
+    assert.deepEqual((await call('b', 'me')).friends[0].scores, {});
+  }
+  assert.equal(run.flagged, true);
+});
+
+test('top 50 cache is shared only within the same game and contains no private fields', async t => {
+  const { call, sql } = setup(t);
+  const cache = new Map();
+  const previous = globalThis.caches;
+  t.after(() => { if (previous) globalThis.caches = previous; else delete globalThis.caches; });
+  globalThis.caches = { default: {
+    put: async (key, value) => cache.set(key.url, value),
+    match: async key => cache.get(key.url)?.clone(),
+  } };
+  const top = path => call(null, 'top?game=' + path, undefined, 200, { waitUntil() {} });
+  for (let i = 1; i <= 60; i++) {
+    sql.prepare('INSERT INTO league_members VALUES (?,?,?)').run('code' + i, 'uid' + i, 'Player ' + i);
+    sql.prepare("INSERT INTO league_runs(code,game,turn,best) VALUES (?,'career-path','secret',?)").run('code' + i, i);
+  }
+  const list = await top('career-path');
+  assert.equal(list.length, 50);
+  assert.deepEqual(list[0], { name: 'Player 60', best: 60 });
+  sql.exec('DELETE FROM league_runs');
+  assert.deepEqual(await top('career-path&extra=1'), list);
+  assert.deepEqual(await top('odd-one-out'), []);
+});
+
+test('server enforces deadlines, binds turns to members and prevents repeated career guesses', async t => {
+  const { call, join, sql } = setup(t);
+  const code = await join('a');
+  await join('b');
+  const path = 'play?game=odd-one-out';
+  const { turn } = await call('a', path, { action: 'start' });
+  const state = JSON.parse(sql.prepare('SELECT state FROM league_runs').get().state);
+  const body = { turn, action: 'answer', pick: state.answer };
+  await call('b', path, body, 409);
+  sql.prepare('UPDATE league_runs SET state=?').run(JSON.stringify({ ...state, deadline: Date.now() - 1 }));
+  const late = await call('a', path, body);
+  assert.equal(late.best, 0);
+  assert.equal(late.timedOut, true);
+  assert.equal(late.question, null);
+  await call('a', path, { ...body, turn: late.turn }, 409);
+
+  const career = 'play?game=career-path';
+  let run = await call('a', career, { action: 'start' });
+  const target = JSON.parse(sql.prepare("SELECT state FROM league_runs WHERE code=? AND game='career-path'").get(code).state).answer;
+  const wrong = getCareerPathPool(dataset.players).filter(p => p.id !== target);
+  for (let i = 0; i < 3; i++) {
+    assert.equal(run.question.clues.length, i + 1);
+    if (i) await call('a', career, { action: 'answer', turn: run.turn, pick: wrong[0].id }, 400);
+    run = await call('a', career, { action: 'answer', turn: run.turn, pick: wrong[i].id });
+  }
+  assert.equal(run.question, null);
+  assert.equal(run.answer, target);
+});
+
+test('only recipients can accept, friends alone can compare, removal revokes access', async t => {
+  const { call, join, sql } = setup(t);
+  const a = await join('a'), b = await join('b');
+  await join('c');
+  const change = (uid, action, code, status) => call(uid, 'friends', { action, code }, status);
+  await change('a', 'request', a, 400);
+  await change('a', 'request', b);
+  await change('b', 'request', a, 409);
+  await change('a', 'accept', b, 409);
+  await change('c', 'remove', b, 409);
+  const path = 'rivalry?code=' + b;
+  await call('a', path, undefined, 403);
+  assert.equal((await call('b', 'me')).friends[0].incoming, 1);
+  await change('b', 'accept', a);
+  assert.equal((await call('a', 'me')).friends[0].accepted, 1);
+  await call('c', path, undefined, 403);
+  const teams = [{ teamId: 'MI', squad: [] }, { teamId: 'GT', squad: [] }];
+  sql.prepare("INSERT INTO auctions(id,status,settings,ai_analysis,created_at) VALUES ('PRIVATE','completed',?,?,1)")
+    .run(JSON.stringify({ finalTeams: teams }), JSON.stringify({ winner: { teamId: 'GT' } }));
+  sql.exec("INSERT INTO teams(id,auction_id,user_id,team_id,team_name,created_at) VALUES ('1','PRIVATE','a','MI','Mumbai',1),('2','PRIVATE','b','GT','Gujarat',1)");
+  assert.deepEqual(await call('a', path), { wins: 0, losses: 1 });
+  assert.deepEqual(await call('b', 'rivalry?code=' + a), { wins: 1, losses: 0 });
+  for (let i = 2; i <= 101; i++) {
+    sql.prepare("INSERT INTO auctions(id,status,created_at) VALUES (?,'completed',?)").run(String(i), i);
+    sql.prepare("INSERT INTO teams(id,auction_id,user_id,team_id,team_name,created_at) VALUES (?,?,'a','MI','Mumbai',?)")
+      .run('other' + i, String(i), i);
+  }
+  assert.deepEqual(await call('a', path), { wins: 0, losses: 0 });
+  assert.deepEqual(await call('b', 'rivalry?code=' + a), { wins: 0, losses: 0 });
+  await change('a', 'remove', b);
+  await call('a', path, undefined, 403);
+  assert.deepEqual((await call('b', 'me')).friends, []);
+});

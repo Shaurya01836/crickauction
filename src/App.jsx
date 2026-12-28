@@ -17,6 +17,7 @@ const routes = [
   ['/mini-games/stat-ladder', () => import('./features/mini-games/stat-ladder/StatLadderPage')],
   ['/stats', () => import('./pages/AuctionStats')],
   ['/mini-games', () => import('./features/mini-games/shared/pages/MiniGamesLandingPage')],
+  ['/mini-games/leaderboards', () => import('./features/mini-games/shared/pages/Leaderboards')],
   ['/mini-games/cricket-grid', () => import('./features/mini-games/cricket-grid/pages/CricketGridPage')],
   ['/mini-games/higher-or-lower', () => import('./features/mini-games/higher-or-lower/pages/HigherOrLowerPage')],
   ['/mini-games/career-path', () => import('./features/mini-games/career-path/pages/CareerPathPage')],

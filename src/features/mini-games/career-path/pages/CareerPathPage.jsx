@@ -26,7 +26,7 @@ export default function CareerPathPage() {
   return (
     <div className="relative min-h-screen bg-transparent text-white">
       <PageBackground showArt={false} />
-      <MiniGameHeader title="Career Path" />
+      <MiniGameHeader title="Career Path" rankedGame="career-path" />
 
       <main className="relative z-10 mx-auto max-w-[1560px] px-3 py-3 sm:px-6 sm:py-7 xl:grid xl:grid-cols-[300px_minmax(0,1fr)_300px] xl:items-start xl:gap-6">
         <aside className="hidden xl:block sticky top-20 min-h-[280px] rounded-2xl border border-white/10 bg-[#0c0d10] p-2">
