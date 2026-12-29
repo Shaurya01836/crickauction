@@ -132,6 +132,8 @@ const useAdSenseSlot = ({
     if (!adRef.current) return;
     const { host, ins } = adRef.current;
     const arena = host.closest('.auction-room-shell main');
+    const gameBanner = host.closest('[data-stat-banner]');
+    const viewport = gameBanner && window.visualViewport;
     const threshold = arena ? 1 : 0.5;
     const observes = typeof IntersectionObserver !== 'undefined';
     let visible = !observes;
@@ -143,6 +145,8 @@ const useAdSenseSlot = ({
       io?.disconnect();
       ro?.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
+      viewport?.removeEventListener('resize', tryPush);
+      viewport?.removeEventListener('scroll', tryPush);
       if (!observes) window.removeEventListener('scroll', tryPush, true);
     };
 
@@ -154,6 +158,10 @@ const useAdSenseSlot = ({
           window.getComputedStyle(host).visibility === 'hidden') return;
       const bounds = arena?.getBoundingClientRect();
       if (bounds && (rect.top < bounds.top || rect.bottom > bounds.bottom)) return;
+      const mobile = gameBanner && !window.matchMedia('(min-width: 640px)').matches;
+      const bottom = viewport ? viewport.offsetTop + viewport.height : window.innerHeight;
+      const space = bottom - rect.top;
+      if (mobile && (rect.top < (viewport?.offsetTop ?? 0) || space < 50)) return;
       if (detectAdBlocker()) {
         setIsAdBlocked(true);
         return;
@@ -163,17 +171,18 @@ const useAdSenseSlot = ({
         return;
       }
       // Choose once when visible, even if the device rotated before loading.
-      if (host.closest('[data-stat-banner]') && window.matchMedia('(min-width: 640px)').matches) {
+      if (gameBanner && !mobile) {
         ins.dataset.adSlot = AD_SLOTS.tablet;
       }
-      const mobile = ins.dataset.adSlot === AD_SLOTS.mobile;
-      if ((bounds && bounds.bottom - rect.top < 250) ||
-          (mobile && window.matchMedia('(max-height: 680px)').matches)) {
-        ins.style.height = '50px';
+      // Keep the game's bottom padding clear before allowing a larger responsive ad.
+      const main = mobile && host.closest('main');
+      const padding = main ? parseFloat(getComputedStyle(main).paddingBottom) : 0;
+      const arenaSpace = bounds ? bounds.bottom - rect.top : Infinity;
+      if ((bounds && arenaSpace < 250) || (mobile && space - padding < 270)) {
+        const room = bounds ? arenaSpace : space;
+        ins.style.height = room >= 110 ? '100px' : '50px';
         delete ins.dataset.adFormat;
         delete ins.dataset.fullWidthResponsive;
-      } else if (mobile) {
-        ins.dataset.adFormat = 'horizontal';
       }
       try {
         detachError = ensureAdSenseScript(clientId, () => setUnfilled(unit));
@@ -199,12 +208,14 @@ const useAdSenseSlot = ({
       if (!document.hidden) io.observe(host);
     };
     document.addEventListener('visibilitychange', onVisibility);
+    viewport?.addEventListener('resize', tryPush);
+    viewport?.addEventListener('scroll', tryPush);
     if (observes) {
       io = new IntersectionObserver(entries => {
         const entry = entries[entries.length - 1];
         visible = entry.isIntersecting && entry.intersectionRatio >= threshold;
         tryPush();
-      }, { threshold });
+      }, { threshold: gameBanner ? [threshold, 1] : threshold });
       io.observe(host);
     } else {
       window.addEventListener('scroll', tryPush, true);

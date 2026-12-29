@@ -74,7 +74,7 @@ export default function CricketGridPage() {
             </div>
 
             <section className="rounded-[1.75rem] border border-white/10 bg-[#0c0d10] p-4 shadow-2xl sm:rounded-[2.2rem] sm:p-6 space-y-4">
-              <div className="max-sm:[@media(max-height:680px)]:sr-only">
+              <div className="max-sm:[@media(max-height:780px)]:sr-only">
                 <h1 className="font-pixel text-base uppercase tracking-tight text-white sm:text-xl">
                   Cricket Grid
                 </h1>

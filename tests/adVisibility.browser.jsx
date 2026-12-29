@@ -53,10 +53,16 @@ async function run() {
   await wait(100);
   check(!document.querySelector('section ins'), 'unfilled ad retained');
   let wide = false;
-  window.matchMedia = query => ({ matches: query === '(max-height: 680px)' ? !wide : wide });
+  window.matchMedia = () => ({ matches: wide });
   root.render(<StrictMode><StatGameBottomAd /></StrictMode>);
   await wait(100);
   const banner = slots.at(-1);
+  let space = 49;
+  const bottom = window.visualViewport.height;
+  banner.host.getBoundingClientRect = () => new DOMRect(0, bottom - space, 320, 50);
+  banner.show(0.98);
+  check(!document.querySelector('aside ins'), 'requested before 50px fit');
+  space = 50;
   banner.show(1);
   const ins = document.querySelector('aside ins');
   check(ins?.style.width === '100%' && ins.getBoundingClientRect().height === 50, 'short mobile banner size');
@@ -90,6 +96,23 @@ async function run() {
   const ids = [...document.querySelectorAll('ins')].map(el => el.dataset.adSlot);
   check(ids.join() === '4526423858,1476385035,7038083301,2911895830', 'shared placement IDs');
   check(document.querySelectorAll('script[src*="adsbygoogle.js"]').length === 1, 'duplicate script');
+  wide = false;
+  for (const [remaining, height] of [[109, '50px'], [110, '100px'], [269, '100px'], [270, '']]) {
+    root.render(<StatGameBottomAd key={remaining} />);
+    await wait(100);
+    const current = slots.at(-1);
+    current.host.getBoundingClientRect = () => new DOMRect(0, bottom - remaining, 320, 50);
+    current.show(1);
+    const ad = document.querySelector('aside ins');
+    check(ad?.style.height === height, 'wrong size at ' + remaining);
+    check(ad.dataset.adFormat === (height ? undefined : 'auto'), 'wrong format at ' + remaining);
+  }
+  root.render(<main style={{ paddingBottom: 20 }}><StatGameBottomAd /></main>);
+  await wait(100);
+  const grid = slots.at(-1);
+  grid.host.getBoundingClientRect = () => new DOMRect(0, bottom - 279, 320, 50);
+  grid.show(1);
+  check(document.querySelector('main ins')?.style.height === '100px', 'grid bottom padding ignored');
   let attempts = 0;
   window.adsbygoogle = { push() { attempts++; throw Error('simulated failure'); } };
   root.render(<section id="feed"><LandingFeedAd /></section>);

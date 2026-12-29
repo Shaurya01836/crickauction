@@ -101,7 +101,7 @@ function Play({ game }) {
                     <h1 className="font-pixel text-base uppercase tracking-tight text-white sm:text-xl">
                       Who Never Played For <span className="text-rose-400">{game.question.team}</span>?
                     </h1>
-                    <p className="mt-1 text-xs text-slate-400 max-sm:[@media(max-height:680px)]:sr-only">3 played for {game.question.team}, 1 didn&apos;t — tap the odd one out</p>
+                    <p className="mt-1 text-xs text-slate-400 max-sm:[@media(max-height:780px)]:sr-only">3 played for {game.question.team}, 1 didn&apos;t — tap the odd one out</p>
                   </div>
                 </div>
 
@@ -148,7 +148,7 @@ function Play({ game }) {
                         type="button"
                         disabled={revealed || game.busy}
                         onClick={() => game.submitPick(p.id)}
-                        className={`flex w-full cursor-pointer touch-manipulation items-center gap-3 rounded-xl border p-3 text-left transition-all max-sm:[@media(max-height:680px)]:py-1.5 sm:p-4 disabled:cursor-default ${cardCls}`}
+                        className={`flex w-full cursor-pointer touch-manipulation items-center gap-3 rounded-xl border p-3 text-left transition-all max-sm:[@media(max-height:780px)]:py-1.5 sm:p-4 disabled:cursor-default ${cardCls}`}
                       >
                         <PlayerAvatarImg
                           player={p}

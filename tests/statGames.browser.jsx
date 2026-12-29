@@ -69,7 +69,13 @@ async function run() {
       const slots = [...document.querySelectorAll('main aside ins')].map(ins => ins.dataset.adSlot);
       if (width < 1280) {
         check(slots.join() === (width < 640 ? '8939145929' : '2064746191'), 'bottom ad slot');
-        check(find('main aside ins')?.dataset.adFormat === (width < 640 ? 'horizontal' : 'auto'), 'banner format');
+        const ad = find('main aside ins');
+        const space = window.innerHeight - ad.getBoundingClientRect().top;
+        if (width < 640 && space < 270) {
+          check(ad.style.height === (space >= 110 ? '100px' : '50px'), 'banner size');
+        } else {
+          check(ad.dataset.adFormat === 'auto', 'banner format');
+        }
       } else {
         check(slots.join() === '3010374238,1697292566', 'desktop ad slots');
       }
