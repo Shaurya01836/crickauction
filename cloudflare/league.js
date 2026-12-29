@@ -2,27 +2,39 @@ import { verifyFirebaseClaims } from './roomAuth.js';
 import { computeAuctionFinish } from '../src/lib/auctionFinish.js';
 import { confirmExpiredBest, games, play, recoverRun } from './leagueGame.js';
 
+const battleGames = ['stat-ladder', 'stat-auction', 'stat-duel', 'franchise-roulette', 'blind-ranking'];
+
+function safePhoto(value) {
+  if (typeof value !== 'string') return null;
+  try {
+    const u = new URL(value);
+    return u.protocol === 'https:' && u.hostname === 'lh3.googleusercontent.com' ? value.slice(0, 512) : null;
+  } catch {
+    return null;
+  }
+}
+
 async function leaderboard(db, game, url, ctx, reply) {
   const key = new Request(new URL('/api/league/top?game=' + game, url.origin));
   const cache = globalThis.caches?.default;
   const cached = await cache?.match(key);
   if (cached) return reply(await cached.json());
-  const { results } = await db.prepare(`SELECT m.name, r.best FROM league_runs r
+  const { results } = await db.prepare(`SELECT m.name, m.photo, r.best FROM league_runs r
     JOIN league_members m ON m.code=r.code WHERE r.game=? AND r.best>0
-    ORDER BY r.best DESC,r.code LIMIT 50`).bind(game).all();
+    ORDER BY r.best DESC,r.code LIMIT 20`).bind(game).all();
   if (cache && ctx) ctx.waitUntil(cache.put(key, Response.json(results, { headers: { 'Cache-Control': 'max-age=60' } })));
   return reply(results);
 }
 
 async function friends(db, code) {
-  const { results } = await db.prepare(`SELECT m.code,m.name,f.accepted,f.recipient=?1 AS incoming,
+  const { results } = await db.prepare(`SELECT m.code,m.name,m.photo,f.accepted,f.recipient=?1 AS incoming,
     r.game,r.best FROM league_friends f
     JOIN league_members m ON m.code=CASE WHEN f.sender=?1 THEN f.recipient ELSE f.sender END
     LEFT JOIN league_runs r ON f.accepted=1 AND r.code=m.code AND r.best>0
     WHERE f.sender=?1 OR f.recipient=?1 ORDER BY f.accepted,incoming DESC,m.name`).bind(code).all();
   const list = new Map();
-  for (const { code, name, accepted, incoming, game, best } of results) {
-    if (!list.has(code)) list.set(code, { code, name, accepted, incoming, scores: {} });
+  for (const { code, name, photo, accepted, incoming, game, best } of results) {
+    if (!list.has(code)) list.set(code, { code, name, photo: photo || null, accepted, incoming, scores: {} });
     if (game) list.get(code).scores[game] = best;
   }
   return [...list.values()];
@@ -88,19 +100,22 @@ export async function league(request, env, ctx, json, checkRateLimit) {
   const limit = checkRateLimit(uid, 'manager');
   if (!limit.allowed) return json({ error: 'Too many league requests. Please try again shortly.', retryAfter: limit.retryAfter },
     429, { 'Retry-After': String(limit.retryAfter), 'Cache-Control': 'no-store' });
-  let member = await db.prepare('SELECT code,name,uid FROM league_members WHERE uid=?').bind(uid).first();
+  let member = await db.prepare('SELECT code,name,uid,photo FROM league_members WHERE uid=?').bind(uid).first();
   const opening = route === 'play' && games.includes(game) && input?.action === 'open';
   const profile = route === 'me' && input?.action === 'friends';
   const rename = route === 'me' && input?.action === 'sync';
   if (opening || profile || rename) {
     const name = Array.from(String(claims.name || '').replace(/[\p{Cc}\u202a-\u202e\u2066-\u2069]/gu, '').trim()).slice(0, 64).join('') || 'Manager';
+    const photo = safePhoto(claims.picture);
     if (!member && !rename) {
-      member = await db.prepare(`INSERT INTO league_members(code,uid,name) VALUES (?,?,?)
-        ON CONFLICT(uid) DO UPDATE SET name=excluded.name RETURNING code,name,uid`)
-        .bind(crypto.randomUUID().replaceAll('-', '').slice(0, 12).toUpperCase(), uid, name).first();
-    } else if (member && member.name !== name) {
-      await db.prepare('UPDATE league_members SET name=? WHERE uid=?').bind(name, uid).run();
+      member = await db.prepare(`INSERT INTO league_members(code,uid,name,photo) VALUES (?,?,?,?)
+        ON CONFLICT(uid) DO UPDATE SET name=excluded.name, photo=COALESCE(excluded.photo, league_members.photo)
+        RETURNING code,name,uid,photo`)
+        .bind(crypto.randomUUID().replaceAll('-', '').slice(0, 12).toUpperCase(), uid, name, photo).first();
+    } else if (member && (member.name !== name || (photo && member.photo !== photo))) {
+      await db.prepare('UPDATE league_members SET name=?, photo=COALESCE(?, photo) WHERE uid=?').bind(name, photo, uid).run();
       member.name = name;
+      if (photo) member.photo = photo;
     }
     if (rename) return reply({ ok: true });
   }
@@ -113,9 +128,14 @@ export async function league(request, env, ctx, json, checkRateLimit) {
       await confirmExpiredBest(db, member.code, row, state);
       if (state && !state.finished && (!state.deadline || state.deadline > Date.now())) active[row.game] = row.turn;
     }
-    return reply({ name: member.name, code: member.code, scores: Object.fromEntries(results.filter(r => r.best > 0).map(r => [r.game, r.best])),
+    const { results: invites } = profile ? await db.prepare(`SELECT i.id, i.game, i.room_code AS roomCode, i.expires_at AS expiresAt,
+      m.name AS fromName, m.photo AS fromPhoto
+      FROM league_invites i JOIN league_members m ON m.code=i.sender
+      WHERE i.recipient=? AND i.expires_at>? ORDER BY i.expires_at DESC LIMIT 10`).bind(member.code, Date.now()).all() : { results: [] };
+    return reply({ name: member.name, photo: member.photo || null, code: member.code, scores: Object.fromEntries(results.filter(r => r.best > 0).map(r => [r.game, r.best])),
       active,
-      friends: await friends(db, member.code) });
+      friends: await friends(db, member.code),
+      ...(profile && { invites }) });
   }
   if (read && member && route === 'rivalry') return rivalry(db, member, url.searchParams.get('code'), reply);
   if (read && member && route === 'play' && games.includes(game)) {
@@ -134,6 +154,26 @@ export async function league(request, env, ctx, json, checkRateLimit) {
   const { action, code: other } = input;
   if (route === 'play' && games.includes(game) && (opening || action === 'start' || (action === 'answer' && typeof input.turn === 'string'))) {
     return play(db, code, game, input, reply, receivedAt);
+  }
+  if (route === 'invite') {
+    if (action === 'dismiss' && typeof input.id === 'string') {
+      await db.prepare('DELETE FROM league_invites WHERE id=? AND (recipient=? OR sender=?)').bind(input.id, code, code).run();
+      return reply({ ok: true });
+    }
+    if (action !== 'send' || typeof other !== 'string' || !/^[A-F0-9]{12}$/.test(other) || other === code ||
+        !battleGames.includes(input.game) || typeof input.roomCode !== 'string' || !/^[A-F0-9]{10}$/.test(input.roomCode)) {
+      return fail('Invalid challenge request.');
+    }
+    const isFriend = await db.prepare(`SELECT 1 FROM league_friends WHERE accepted=1 AND
+      ((sender=?1 AND recipient=?2) OR (sender=?2 AND recipient=?1))`).bind(code, other).first();
+    if (!isFriend) return fail('You can only challenge accepted friends.', 403);
+    const now = Date.now();
+    await db.prepare('DELETE FROM league_invites WHERE recipient=? AND (expires_at<=? OR (sender=? AND game=?))').bind(other, now, code, input.game).run();
+    const id = crypto.randomUUID();
+    const expiresAt = now + 10 * 60_000;
+    await db.prepare('INSERT INTO league_invites(id,sender,recipient,game,room_code,expires_at) VALUES (?,?,?,?,?,?)')
+      .bind(id, code, other, input.game, input.roomCode, expiresAt).run();
+    return reply({ ok: true, id, expiresAt });
   }
   if (route !== 'friends' || typeof other !== 'string' || !/^[A-F0-9]{12}$/.test(other) || other === code) return fail('Enter a different manager’s friend code.');
   let result;

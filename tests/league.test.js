@@ -8,11 +8,11 @@ import dataset from '../public/data/ipl-mini-games.json' with { type: 'json' };
 import { getCareerPathPool } from '../src/features/mini-games/career-path/engine/careerPathEngine.js';
 
 const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
-function token(sub, name) {
+function token(sub, name, picture) {
   const encode = obj => Buffer.from(JSON.stringify(obj)).toString('base64url');
   const now = Math.floor(Date.now() / 1000);
   const data = encode({ kid: 'league', alg: 'RS256' }) + '.' + encode({
-    sub, name, aud: 'league', iss: 'https://securetoken.google.com/league', exp: now + 600, iat: now,
+    sub, name, ...(picture && { picture }), aud: 'league', iss: 'https://securetoken.google.com/league', exp: now + 600, iat: now,
     firebase: { sign_in_provider: sub === 'guest' ? 'anonymous' : 'google.com' }, email_verified: true,
   });
   return data + '.' + sign('sha256', Buffer.from(data), privateKey).toString('base64url');
@@ -25,6 +25,8 @@ function setup(t) {
   const migration = readFileSync('cloudflare/migrations/0002_mini_league.sql', 'utf8');
   sql.exec(migration);
   sql.exec(migration);
+  sql.exec(readFileSync('cloudflare/migrations/0003_league_photo.sql', 'utf8'));
+  sql.exec(readFileSync('cloudflare/migrations/0004_league_invites.sql', 'utf8'));
   const DB = { prepare(query) {
     const stmt = sql.prepare(query);
     return { bind(...params) {
@@ -35,11 +37,11 @@ function setup(t) {
   t.mock.method(globalThis, 'fetch', async () => Response.json({
     keys: [{ ...publicKey.export({ format: 'jwk' }), kid: 'league' }],
   }));
-  async function call(uid, path, data, expected = 200, ctx, name) {
+  async function call(uid, path, data, expected = 200, ctx, name, picture) {
     const body = JSON.stringify(data);
     const response = await worker.fetch(new Request('https://example.org/api/league/' + path, {
       method: body ? 'POST' : 'GET', body, headers: { Origin: 'https://crickauction.in',
-        ...(uid && { Authorization: 'Bearer ' + token(uid, name) }), ...(body && { 'Content-Length': String(Buffer.byteLength(body)) }) },
+        ...(uid && { Authorization: 'Bearer ' + token(uid, name, picture) }), ...(body && { 'Content-Length': String(Buffer.byteLength(body)) }) },
     }), { DB, FIREBASE_PROJECT_ID: 'league' }, ctx);
     const value = await response.json();
     if (expected === null) return response.status;
@@ -78,7 +80,7 @@ test('league requires verified Google accounts and only publishes nicknames and 
     assert.equal(next.streak, 1);
     assert.notEqual(next.turn, start.turn);
     await call('a', path, answer, 409);
-    assert.deepEqual(await call(null, 'top?game=' + game), [{ name: 'Player a', best: 1 }]);
+    assert.deepEqual(await call(null, 'top?game=' + game), [{ name: 'Player a', photo: null, best: 1 }]);
     await call('a', path, { action: 'start' }, 409);
     await call('a', path, { action: 'start', replace: start.turn }, 409);
     assert.equal((await call('a', 'me')).active[game], next.turn);
@@ -250,7 +252,7 @@ test('opening the profile confirms an expired quick streak once without restarti
   assert.deepEqual(profile.active, {});
   assert.equal(profile.scores['higher-or-lower'], 1);
   assert.equal((await call('quick', path)).best, 1);
-  assert.deepEqual(await call(null, 'top?game=higher-or-lower'), [{ name: 'Player quick', best: 1 }]);
+  assert.deepEqual(await call(null, 'top?game=higher-or-lower'), [{ name: 'Player quick', photo: null, best: 1 }]);
   await call('quick', 'me');
   assert.equal(changes(), before + 1);
 });
@@ -272,7 +274,7 @@ test('six consecutive implausibly fast answers stop scoring, while a normal paus
   assert.equal(run.flagged, true);
   assert.equal(run.best, 4);
   assert.equal((await call('a', 'me')).scores['higher-or-lower'], 4);
-  assert.deepEqual(await call(null, 'top?game=higher-or-lower'), [{ name: 'Player a', best: 4 }]);
+  assert.deepEqual(await call(null, 'top?game=higher-or-lower'), [{ name: 'Player a', photo: null, best: 4 }]);
   assert.equal(run.question, null);
   assert.equal(warn.mock.callCount(), 1);
   assert.equal((await call('a', path)).flagged, true);
@@ -301,7 +303,7 @@ test('a flagged first run never appears in global or friend scores, even before 
   assert.equal(run.flagged, true);
 });
 
-test('top 50 cache is shared only within the same game and contains no private fields', async t => {
+test('top 20 cache is shared only within the same game and contains no private fields', async t => {
   const { call, sql } = setup(t);
   const cache = new Map();
   const previous = globalThis.caches;
@@ -312,12 +314,12 @@ test('top 50 cache is shared only within the same game and contains no private f
   } };
   const top = path => call(null, 'top?game=' + path, undefined, 200, { waitUntil() {} });
   for (let i = 1; i <= 60; i++) {
-    sql.prepare('INSERT INTO league_members VALUES (?,?,?)').run('code' + i, 'uid' + i, 'Player ' + i);
+    sql.prepare('INSERT INTO league_members(code,uid,name) VALUES (?,?,?)').run('code' + i, 'uid' + i, 'Player ' + i);
     sql.prepare("INSERT INTO league_runs(code,game,turn,best) VALUES (?,'career-path','secret',?)").run('code' + i, i);
   }
   const list = await top('career-path');
-  assert.equal(list.length, 50);
-  assert.deepEqual(list[0], { name: 'Player 60', best: 60 });
+  assert.equal(list.length, 20);
+  assert.deepEqual(list[0], { name: 'Player 60', photo: null, best: 60 });
   sql.exec('DELETE FROM league_runs');
   assert.deepEqual(await top('career-path&extra=1'), list);
   assert.deepEqual(await top('odd-one-out'), []);
@@ -384,6 +386,49 @@ test('only recipients can accept, friends alone can compare, removal revokes acc
   await change('a', 'remove', b);
   await call('a', path, undefined, 403);
   assert.deepEqual((await call('b', 'me')).friends, []);
+});
+
+test('1v1 friend challenges enforce friendship, expire after 10 min and can be dismissed', async t => {
+  let now = Date.now();
+  t.mock.method(Date, 'now', () => now);
+  const { call, join } = setup(t);
+  const a = await join('a');
+  const b = await join('b');
+  await join('c');
+  const inviteBody = { action: 'send', code: b, game: 'stat-ladder', roomCode: 'AABBCCDDEE' };
+  await call('a', 'invite', inviteBody, 403);
+  await call('a', 'friends', { action: 'request', code: b });
+  await call('b', 'friends', { action: 'accept', code: a });
+  const sent = await call('a', 'invite', inviteBody);
+  assert.ok(sent.id);
+  const inbox = (await call('b', 'me', { action: 'friends' })).invites;
+  assert.equal(inbox.length, 1);
+  assert.equal(inbox[0].roomCode, 'AABBCCDDEE');
+  assert.equal(inbox[0].game, 'stat-ladder');
+  await call('c', 'invite', { action: 'dismiss', id: sent.id });
+  assert.equal((await call('b', 'me', { action: 'friends' })).invites.length, 1);
+  await call('b', 'invite', { action: 'dismiss', id: sent.id });
+  assert.equal((await call('b', 'me', { action: 'friends' })).invites.length, 0);
+  await call('a', 'invite', inviteBody);
+  const replaced = await call('a', 'invite', { ...inviteBody, roomCode: '1122334455' });
+  const deduped = (await call('b', 'me', { action: 'friends' })).invites;
+  assert.equal(deduped.length, 1);
+  assert.equal(deduped[0].id, replaced.id);
+  assert.equal(deduped[0].roomCode, '1122334455');
+  now += 10 * 60_000 + 1;
+  assert.equal((await call('b', 'me', { action: 'friends' })).invites.length, 0);
+});
+
+test('Google profile photo syncs only trusted lh3.googleusercontent.com URLs', async t => {
+  const { call } = setup(t);
+  const good = 'https://lh3.googleusercontent.com/a/avatar-1';
+  const bad = 'https://evil.example/tracker.png';
+  const first = await call('pic', 'me', { action: 'friends' }, 200, undefined, 'Asha', bad);
+  assert.equal(first.photo, null);
+  const updated = await call('pic', 'me', { action: 'friends' }, 200, undefined, 'Asha', good);
+  assert.equal(updated.photo, good);
+  const kept = await call('pic', 'me', { action: 'friends' }, 200, undefined, 'Asha', bad);
+  assert.equal(kept.photo, good);
 });
 
 test('reopening a zero-streak run starts a fresh turn instead of resuming an old countdown', async t => {

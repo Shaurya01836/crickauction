@@ -99,15 +99,27 @@ export default function MiniGamesLandingPage() {
             </button>
           </div>
         )}
-        <h1 className="font-pixel text-3xl uppercase tracking-tight sm:text-5xl">Mini Games</h1>
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-slate-400 sm:text-base">Signed-in streaks appear on leaderboards under your display name.</p>
-          <div className="flex gap-2 text-sm font-semibold">
-            <Link className="flex items-center gap-2 rounded-xl bg-amber-300/10 px-3 py-3 text-amber-200 hover:bg-amber-300/20" to="/mini-games/leaderboards"><Trophy size={16} /> Leaderboards</Link>
-            <Link className="flex items-center gap-2 rounded-xl bg-white/5 px-3 py-3 hover:bg-white/10" to="/mini-games/leaderboards?tab=friends"><Swords size={16} /> Friends</Link>
+        <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h1 className="font-pixel text-3xl uppercase tracking-tight sm:text-5xl">Mini Games</h1>
+            <p className="mt-1.5 text-sm text-slate-400 sm:text-base">Play solo or challenge friends 1v1 across {GAMES.length} IPL games.</p>
           </div>
-        </div>
-        <div className="mt-6 grid gap-5 md:mt-9 md:grid-cols-2 lg:grid-cols-3 md:gap-6">
+          <nav aria-label="Mini game rankings" className="grid grid-cols-2 gap-2 text-sm font-semibold sm:flex sm:shrink-0">
+            <Link
+              to="/mini-games/leaderboards"
+              className="flex h-10 items-center justify-center gap-2 rounded-xl border border-amber-300/20 bg-amber-300/10 px-4 text-amber-200 transition-colors hover:bg-amber-300/20"
+            >
+              <Trophy size={15} aria-hidden="true" /> Leaderboards
+            </Link>
+            <Link
+              to="/mini-games/friends"
+              className="flex h-10 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 text-slate-200 transition-colors hover:bg-white/10 hover:text-white"
+            >
+              <Swords size={15} aria-hidden="true" /> Friends
+            </Link>
+          </nav>
+        </header>
+        <div className="mt-5 grid gap-5 md:mt-8 md:grid-cols-2 lg:grid-cols-3 md:gap-6">
           {GAMES.map(game => (
             <GameCardLink
               key={game.id}

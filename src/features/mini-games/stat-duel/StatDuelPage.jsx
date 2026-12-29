@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowDown, ArrowLeft, ArrowUp, Check, RotateCcw, Swords, Trophy, Volume2, VolumeX, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { useLocation, useSearchParams } from 'react-router-dom';
+import { ArrowDown, ArrowUp, Check, RotateCcw, Swords, Trophy, Volume2, VolumeX, X } from 'lucide-react';
 import PageBackground from '../../../components/PageBackground.jsx';
 import useDocumentTitle from '../../../hooks/useDocumentTitle.js';
 import { useAuth } from '../../../contexts/AuthContext.jsx';
@@ -11,6 +11,7 @@ import SoloStatGame from '../shared/components/SoloStatGame.jsx';
 import { useBattleCountdown, useSoloCountdown } from '../shared/hooks/useStatTimers.js';
 import { useResultEffects } from '../shared/hooks/useResultEffects.js';
 import BattleLobby from '../draft/BattleLobby.jsx';
+import BattleDialog from '../draft/BattleDialog.jsx';
 import BattleSetup from '../draft/BattleSetup.jsx';
 import {
   drawStatDuel,
@@ -241,16 +242,7 @@ function DuelResults({ room, sound, send }) {
   </section>;
 }
 
-function DuelDialog({ children }) {
-  const ref = useRef(null);
-  const navigate = useNavigate();
-  useEffect(() => { ref.current.showModal(); }, []);
-  return <dialog ref={ref} aria-label="Stat Duel challenge" onCancel={() => navigate('/mini-games/stat-duel')}
-    className="m-auto w-[calc(100%-1.5rem)] max-w-sm rounded-3xl border border-white/10 bg-[#0c0d10] p-4 text-white shadow-2xl backdrop:bg-black/75 sm:p-5 has-[section[data-results]]:max-w-2xl">
-    <Link to="/mini-games/stat-duel" className="mb-2 inline-flex min-h-10 items-center gap-1 text-sm text-slate-300 hover:text-white"><ArrowLeft size={16} /> Back</Link>
-    {children}
-  </dialog>;
-}
+const DuelDialog = props => <BattleDialog {...props} label="Stat Duel challenge" />;
 
 function DuelMatch({ room, send, error, sound, showMobileAd }) {
   const q = room.current;

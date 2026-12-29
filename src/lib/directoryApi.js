@@ -36,7 +36,7 @@ export async function leagueRequest(path, body, signal) {
     signal: signal && timeout && AbortSignal.any ? AbortSignal.any([signal, timeout]) : signal || timeout,
   });
   if (leaderboard && (!Array.isArray(result) || !result.every(row =>
-    typeof row?.name === 'string' && Number.isSafeInteger(row.best)))) {
+    typeof row?.name === 'string' && Number.isSafeInteger(row.best) && (row.photo == null || typeof row.photo === 'string')))) {
     throw new Error('Rankings unavailable. Try again later.');
   }
   if (path === 'me' && body?.action !== 'sync' && result !== null && (!validLeagueMember(result) ||

@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, RotateCcw, Swords, Trophy, Volume2, VolumeX } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { useLocation, useSearchParams } from 'react-router-dom';
+import { RotateCcw, Swords, Trophy, Volume2, VolumeX } from 'lucide-react';
 import PageBackground from '../../../components/PageBackground.jsx';
 import useDocumentTitle from '../../../hooks/useDocumentTitle.js';
 import { useAuth } from '../../../contexts/AuthContext.jsx';
@@ -11,6 +11,7 @@ import SoloStatGame from '../shared/components/SoloStatGame.jsx';
 import { useBattleCountdown, useSoloCountdown } from '../shared/hooks/useStatTimers.js';
 import { useResultEffects } from '../shared/hooks/useResultEffects.js';
 import BattleLobby from '../draft/BattleLobby.jsx';
+import BattleDialog from '../draft/BattleDialog.jsx';
 import BattleSetup from '../draft/BattleSetup.jsx';
 import {
   drawStatLadder,
@@ -268,16 +269,7 @@ function LadderResults({ room, sound, send }) {
   </section>;
 }
 
-function LadderDialog({ children }) {
-  const ref = useRef(null);
-  const navigate = useNavigate();
-  useEffect(() => { ref.current.showModal(); }, []);
-  return <dialog ref={ref} aria-label="Stat Ladder challenge" onCancel={() => navigate('/mini-games/stat-ladder')}
-    className="m-auto w-[calc(100%-1.5rem)] max-w-md rounded-3xl border border-white/10 bg-[#0c0d10] p-4 text-white shadow-2xl backdrop:bg-black/75 sm:p-5 has-[section[data-results]]:max-w-xl">
-    <Link to="/mini-games/stat-ladder" className="mb-2 inline-flex min-h-10 items-center gap-1 text-sm text-slate-300 hover:text-white"><ArrowLeft size={16} /> Back</Link>
-    {children}
-  </dialog>;
-}
+const LadderDialog = props => <BattleDialog {...props} label="Stat Ladder challenge" className="max-w-md has-[section[data-results]]:max-w-xl" />;
 
 function BattleLadderMatch({ room, send, error, sound }) {
   const { left, locked, timerPct, pick } = useBattleCountdown(room, STAT_LADDER_TIMER_MS, sound, send);

@@ -2,9 +2,10 @@ import { useCountdownSound } from './useCountdownSound.js';
 import BattleSetup from './BattleSetup.jsx';
 import Round from './Round.jsx';
 import BattleLobby from './BattleLobby.jsx';
-import { useEffect, useRef, useState } from 'react';
+import BattleDialog from './BattleDialog.jsx';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Check, Download, Trophy } from 'lucide-react';
+import { Check, Download, Trophy } from 'lucide-react';
 import { useAuth } from '../../../contexts/AuthContext.jsx';
 import PlayerAvatarImg from '../shared/components/PlayerAvatarImg.jsx';
 import { downloadComparison } from './downloadComparison.js';
@@ -39,16 +40,7 @@ export default function BattlePage({code, ranking, title, sound}) {
   </BattleLobby>;
 }
 
-function LobbyDialog({children}) {
-  const ref = useRef(null);
-  const navigate = useNavigate();
-  useEffect(() => { ref.current.showModal(); }, []);
-  return <dialog ref={ref} aria-label="Private challenge" onCancel={() => navigate('/mini-games')}
-    className="m-auto w-[calc(100%-1.5rem)] max-w-sm rounded-3xl border border-white/10 bg-[#0c0d10] p-4 text-white shadow-2xl backdrop:bg-black/75 sm:p-5 has-[section[data-results]]:max-w-2xl">
-    <Link to="/mini-games" className="mb-2 inline-flex min-h-10 items-center gap-1 text-sm text-slate-300 hover:text-white"><ArrowLeft size={16} /> Back</Link>
-    {children}
-  </dialog>;
-}
+const LobbyDialog = BattleDialog;
 
 function Timer({endsAt, sound}) {
   const [now, setNow] = useState(Date.now);
