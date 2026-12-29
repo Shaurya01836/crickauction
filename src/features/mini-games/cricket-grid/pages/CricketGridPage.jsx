@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Eye, RotateCcw, Trophy } from 'lucide-react';
 import PageBackground from '../../../../components/PageBackground.jsx';
-import { AuctionMobileBannerAd, AuctionRoomAd, DEFAULT_AUCTION_ROOM_SLOT, DEFAULT_SIDEBAR_ACTIVITY_SLOT } from '../../../../components/AdSlot.jsx';
+import { AD_SLOTS } from '../../../../lib/adSlots.js';
+import { AuctionRoomAd } from '../../../../components/AdSlot.jsx';
 import useDocumentTitle from '../../../../hooks/useDocumentTitle.js';
+import StatGameBottomAd from '../../shared/components/StatGameBottomAd.jsx';
 import MiniGameHeader from '../../shared/components/MiniGameHeader.jsx';
 import { MiniGameError, MiniGameLoading } from '../../shared/components/GameStatusStates.jsx';
 import { useMiniGamesData } from '../../shared/hooks/useMiniGamesData.js';
@@ -17,11 +19,6 @@ export default function CricketGridPage() {
   const game = useCricketGrid(players, meta?.version);
   const [inspectCell, setInspectCell] = useState(null);
 
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (_) {}
-  }, []);
-
   const activeCellIdx = game.isFinished ? inspectCell : game.selectedCell;
   const activeTitle =
     activeCellIdx !== null && game.grid
@@ -35,7 +32,7 @@ export default function CricketGridPage() {
 
       <main className="relative z-10 mx-auto max-w-[1560px] px-3 py-5 sm:px-6 sm:py-7 xl:grid xl:grid-cols-[300px_minmax(0,1fr)_300px] xl:items-start xl:gap-6">
         <aside className="hidden xl:block sticky top-20 min-h-[280px] rounded-2xl border border-white/10 bg-[#0c0d10] p-2">
-          <AuctionRoomAd slot={import.meta.env.VITE_ADSENSE_SIDEBAR_ACTIVITY_SLOT || DEFAULT_SIDEBAR_ACTIVITY_SLOT} />
+          <AuctionRoomAd slot={AD_SLOTS.desktopLeft} />
         </aside>
 
         <div className="mx-auto w-full max-w-3xl min-w-0 space-y-4 sm:space-y-5">
@@ -77,7 +74,7 @@ export default function CricketGridPage() {
             </div>
 
             <section className="rounded-[1.75rem] border border-white/10 bg-[#0c0d10] p-4 shadow-2xl sm:rounded-[2.2rem] sm:p-6 space-y-4">
-              <div>
+              <div className="max-sm:[@media(max-height:680px)]:sr-only">
                 <h1 className="font-pixel text-base uppercase tracking-tight text-white sm:text-xl">
                   Cricket Grid
                 </h1>
@@ -106,18 +103,13 @@ export default function CricketGridPage() {
               />
             </section>
 
-            <div className="pt-1 sm:hidden">
-              <AuctionMobileBannerAd />
-            </div>
-            <div className="hidden pt-2 sm:block xl:hidden">
-              <AuctionRoomAd slot={import.meta.env.VITE_ADSENSE_AUCTION_ROOM_SLOT || DEFAULT_AUCTION_ROOM_SLOT} />
-            </div>
+            <StatGameBottomAd className="pt-1 sm:pt-2 xl:hidden" />
           </>
         )}
         </div>
 
         <aside className="hidden xl:block sticky top-20 min-h-[280px] rounded-2xl border border-white/10 bg-[#0c0d10] p-2">
-          <AuctionRoomAd slot={import.meta.env.VITE_ADSENSE_SIDEBAR_ACTIVITY_SLOT || DEFAULT_SIDEBAR_ACTIVITY_SLOT} />
+          <AuctionRoomAd slot={AD_SLOTS.desktopRight} />
         </aside>
       </main>
 

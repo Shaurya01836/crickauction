@@ -1,7 +1,8 @@
-import { AuctionRoomAd, DEFAULT_SIDEBAR_ACTIVITY_SLOT } from '../../../../components/AdSlot.jsx';
+import { AD_SLOTS } from '../../../../lib/adSlots.js';
+import { AuctionRoomAd } from '../../../../components/AdSlot.jsx';
 
-export default function DesktopAd() {
+export default function DesktopAd({ side }) {
   return <aside aria-label="Advertisement" className="mt-14 hidden w-[300px] shrink-0 xl:block">
-    <AuctionRoomAd slot={import.meta.env.VITE_ADSENSE_SIDEBAR_ACTIVITY_SLOT || DEFAULT_SIDEBAR_ACTIVITY_SLOT} />
+    <AuctionRoomAd slot={side === 'left' ? AD_SLOTS.desktopLeft : AD_SLOTS.desktopRight} />
   </aside>;
 }

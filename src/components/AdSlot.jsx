@@ -1,15 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { detectAdBlocker, isAdScriptBlocked, markAdScriptBlocked } from '../lib/adBlockDetect';
+import { AD_SLOTS } from '../lib/adSlots.js';
+import { detectAdBlocker } from '../lib/adBlockDetect';
 
 const DEFAULT_CLIENT_ID = 'ca-pub-2952599241278941';
-const DEFAULT_LANDING_SLOT_1 = '6078587405';
-const DEFAULT_LANDING_SLOT_2 = '2911895830';
-export const DEFAULT_AUCTION_ROOM_SLOT = '6494103537';
-export const DEFAULT_AUCTION_ROOM_MOBILE_SLOT = '8939145929';
-export const DEFAULT_SIDEBAR_ACTIVITY_SLOT = '2911895830';
-export const DEFAULT_TEAMS_AD_SLOT = '1476385035';
 
-const ensureAdSenseScript = (clientId, onBlocked) => {
+const ensureAdSenseScript = (clientId, onFailure) => {
   if (typeof document === 'undefined') return;
   let script = document.querySelector('script[src*="adsbygoogle.js"]');
   if (!script) {
@@ -20,14 +15,16 @@ const ensureAdSenseScript = (clientId, onBlocked) => {
     script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${clientId}`;
     document.head.appendChild(script);
   }
-  script.addEventListener(
-    'error',
-    () => {
-      markAdScriptBlocked();
-      onBlocked?.();
-    },
-    { once: true }
-  );
+  const failed = () => {
+    script.dataset.failed = 'true';
+    onFailure();
+  };
+  if (script.dataset.failed === 'true') {
+    onFailure();
+    return;
+  }
+  script.addEventListener('error', failed, { once: true });
+  return () => script.removeEventListener('error', failed);
 };
 
 const AdBlockedNotice = ({ compact = false }) => (
@@ -63,9 +60,7 @@ const AdBlockedNotice = ({ compact = false }) => (
 const AdIns = ({
   slot,
   clientId,
-  refreshKey = 0,
   adRef,
-  style = { display: 'block', width: '100%' },
   format = 'auto',
   responsive = 'true',
 }) => {
@@ -78,57 +73,49 @@ const AdIns = ({
 
     const ins = document.createElement('ins');
     ins.className = 'adsbygoogle';
-    Object.assign(ins.style, style);
+    Object.assign(ins.style, { display: 'block', width: '100%' });
     ins.setAttribute('data-ad-client', clientId);
     ins.setAttribute('data-ad-slot', slot);
     if (format) ins.setAttribute('data-ad-format', format);
     if (responsive) ins.setAttribute('data-full-width-responsive', responsive);
 
-    host.appendChild(ins);
-    adRef.current = ins;
+    // AdSense can pick the first available ins, including one in a hidden tab.
+    adRef.current = { host, ins };
 
     return () => {
       adRef.current = null;
       host.innerHTML = '';
     };
-  }, [slot, clientId, refreshKey, format, responsive]);
+  }, [slot, clientId, format, responsive, adRef]);
 
-  return <div ref={hostRef} className="w-full" />;
+  return <div ref={hostRef} className="w-full" style={{ minHeight: 50 }} />;
 };
 
 /**
  * Shared AdSense lifecycle hook:
  * - Pushes ads only once layout width > 0 (retries via ResizeObserver + IntersectionObserver so hidden/animating tabs never get stuck uninitialized)
  * - Hides unfilled slots via MutationObserver
- * - Supports policy-compliant in-viewport auto-refresh
  */
 const useAdSenseSlot = ({
   slot,
   clientId,
-  autoRefresh = false,
-  refreshIntervalSec = 60,
-  rootMargin = '0px',
   label = 'AdSlot',
 }) => {
-  const containerRef = useRef(null);
   const adRef = useRef(null);
-  const pushedRef = useRef(false);
-  const [isUnfilled, setIsUnfilled] = useState(false);
-  const [isAdBlocked, setIsAdBlocked] = useState(() => isAdScriptBlocked() || detectAdBlocker());
-  const [refreshKey, setRefreshKey] = useState(0);
+  const unit = React.useMemo(() => ({ slot, clientId }), [slot, clientId]);
+  const [unfilled, setUnfilled] = useState(() =>
+    document.querySelector('script[src*="adsbygoogle.js"][data-failed="true"]') ? unit : null
+  );
+  const isUnfilled = unfilled === unit;
+  const [isAdBlocked, setIsAdBlocked] = useState(() => detectAdBlocker());
 
   useEffect(() => {
-    setIsUnfilled(false);
-    pushedRef.current = false;
-  }, [slot, clientId, refreshKey]);
-
-  useEffect(() => {
-    const el = adRef.current;
+    const el = adRef.current?.ins;
     if (!el || isUnfilled || isAdBlocked) return;
 
     const checkStatus = () => {
       if (el.getAttribute('data-ad-status') === 'unfilled') {
-        setIsUnfilled(true);
+        setUnfilled(unit);
       }
     };
 
@@ -137,212 +124,167 @@ const useAdSenseSlot = ({
     const observer = new MutationObserver(checkStatus);
     observer.observe(el, { attributes: true, attributeFilter: ['data-ad-status'] });
     return () => observer.disconnect();
-  }, [slot, clientId, refreshKey, isUnfilled, isAdBlocked]);
+  }, [unit, isUnfilled, isAdBlocked]);
 
   useEffect(() => {
     if (!slot || !clientId || isUnfilled || isAdBlocked) return;
 
-    ensureAdSenseScript(clientId, () => setIsAdBlocked(true));
+    if (!adRef.current) return;
+    const { host, ins } = adRef.current;
+    const arena = host.closest('.auction-room-shell main');
+    const threshold = arena ? 1 : 0.5;
+    const observes = typeof IntersectionObserver !== 'undefined';
+    let visible = !observes;
+    let io, ro, frame, detachError;
+    let stopped = false;
+    const cleanup = () => {
+      stopped = true;
+      if (frame !== undefined) cancelAnimationFrame(frame);
+      io?.disconnect();
+      ro?.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
+      if (!observes) window.removeEventListener('scroll', tryPush, true);
+    };
 
     const tryPush = () => {
-      if (isAdScriptBlocked() || detectAdBlocker()) {
+      if (!visible || document.hidden || stopped || !host.isConnected) return;
+      const rect = host.getBoundingClientRect();
+      if (rect.width < 100 || rect.height <= 0 ||
+          Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0) < rect.height * threshold ||
+          window.getComputedStyle(host).visibility === 'hidden') return;
+      const bounds = arena?.getBoundingClientRect();
+      if (bounds && (rect.top < bounds.top || rect.bottom > bounds.bottom)) return;
+      if (detectAdBlocker()) {
         setIsAdBlocked(true);
         return;
       }
-      if (pushedRef.current) return;
-      const el = adRef.current;
-      if (!el) return;
-      if (el.getAttribute('data-adsbygoogle-status') || el.children.length > 0) {
-        pushedRef.current = true;
+      if (ins.getAttribute('data-adsbygoogle-status') || ins.children.length > 0) {
+        cleanup();
         return;
       }
-      if (el.offsetWidth < 100) return;
-      const rect = el.getBoundingClientRect();
-      if (rect.width < 100) return;
-      const computed = window.getComputedStyle(el);
-      if (computed.display === 'none' || computed.visibility === 'hidden') return;
-
+      // Choose once when visible, even if the device rotated before loading.
+      if (host.closest('[data-stat-banner]') && window.matchMedia('(min-width: 640px)').matches) {
+        ins.dataset.adSlot = AD_SLOTS.tablet;
+      }
+      const mobile = ins.dataset.adSlot === AD_SLOTS.mobile;
+      if ((bounds && bounds.bottom - rect.top < 250) ||
+          (mobile && window.matchMedia('(max-height: 680px)').matches)) {
+        ins.style.height = '50px';
+        delete ins.dataset.adFormat;
+        delete ins.dataset.fullWidthResponsive;
+      } else if (mobile) {
+        ins.dataset.adFormat = 'horizontal';
+      }
       try {
-        pushedRef.current = true;
+        detachError = ensureAdSenseScript(clientId, () => setUnfilled(unit));
+        if (!detachError) return cleanup();
+        host.appendChild(ins);
         (window.adsbygoogle = window.adsbygoogle || []).push({});
+        cleanup();
       } catch (err) {
-        pushedRef.current = false;
+        cleanup();
+        if (!ins.hasAttribute('data-adsbygoogle-status') && !ins.children.length) {
+          setUnfilled(unit);
+        }
         if (import.meta.env.DEV) {
           console.warn(`[${label}] AdSense push error:`, err);
         }
       }
     };
 
-    const t1 = setTimeout(tryPush, 120);
-    const t2 = setTimeout(tryPush, 600);
-
-    let io;
-    if (typeof IntersectionObserver !== 'undefined' && containerRef.current) {
-      io = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (entry.isIntersecting && entry.boundingClientRect.width > 0) {
-              tryPush();
-            }
-          }
-        },
-        { rootMargin }
-      );
-      io.observe(containerRef.current);
-    }
-
-    let ro;
-    if (typeof ResizeObserver !== 'undefined' && containerRef.current) {
-      ro = new ResizeObserver(() => tryPush());
-      ro.observe(containerRef.current);
-    }
-
-    return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-      if (io) io.disconnect();
-      if (ro) ro.disconnect();
+    const onVisibility = () => {
+      if (!io) return tryPush();
+      visible = false;
+      io.disconnect();
+      if (!document.hidden) io.observe(host);
     };
-  }, [slot, clientId, refreshKey, isUnfilled, isAdBlocked, rootMargin, label]);
+    document.addEventListener('visibilitychange', onVisibility);
+    if (observes) {
+      io = new IntersectionObserver(entries => {
+        const entry = entries[entries.length - 1];
+        visible = entry.isIntersecting && entry.intersectionRatio >= threshold;
+        tryPush();
+      }, { threshold });
+      io.observe(host);
+    } else {
+      window.addEventListener('scroll', tryPush, true);
+      frame = requestAnimationFrame(tryPush);
+    }
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(tryPush);
+      ro.observe(host);
+    }
+    return () => {
+      cleanup();
+      detachError?.();
+    };
+  }, [slot, clientId, unit, isUnfilled, isAdBlocked, label]);
 
-  useEffect(() => {
-    if (!autoRefresh || isAdBlocked) return;
-
-    const intervalMs = Math.max(30, refreshIntervalSec) * 1000;
-    const interval = setInterval(() => {
-      if (typeof document !== 'undefined' && document.hidden) return;
-      if (containerRef.current) {
-        const rect = containerRef.current.getBoundingClientRect();
-        const isInViewport = rect.top < window.innerHeight && rect.bottom > 0 && rect.width > 0;
-        if (!isInViewport) return;
-      }
-      setRefreshKey((k) => k + 1);
-    }, intervalMs);
-
-    return () => clearInterval(interval);
-  }, [autoRefresh, refreshIntervalSec, isAdBlocked]);
-
-  return { containerRef, adRef, isUnfilled, isAdBlocked, refreshKey };
+  return { adRef, isUnfilled, isAdBlocked };
 };
 
-export const SingleAdUnit = ({
-  slot,
-  clientId,
-  bare = false,
-  autoRefresh = false,
-  refreshIntervalSec = 60
-}) => {
-  const { containerRef, adRef, isUnfilled, isAdBlocked, refreshKey } = useAdSenseSlot({
-    slot,
-    clientId,
-    autoRefresh,
-    refreshIntervalSec,
-    label: 'AdSlot',
-  });
-
+export const LandingFeedAd = () => {
+  const slot = AD_SLOTS.landingFeed;
+  const clientId = import.meta.env.VITE_ADSENSE_CLIENT_ID || DEFAULT_CLIENT_ID;
+  const { adRef, isUnfilled, isAdBlocked } = useAdSenseSlot({ slot, clientId, label: 'LandingFeedAd' });
   if (!slot || !clientId || isUnfilled) return null;
-  if (isAdBlocked) {
-    return (
-      <div ref={containerRef} className="w-full">
-        <AdBlockedNotice compact={bare} />
-      </div>
-    );
-  }
+  if (isAdBlocked) return <div className="hidden sm:block"><AdBlockedNotice /></div>;
 
   return (
-    <div
-      ref={containerRef}
-      className={bare ? "w-full text-center overflow-hidden" : "w-full text-center overflow-hidden rounded-xl border border-white/5 bg-white/[0.015] p-2 min-h-[140px] flex items-center justify-center"}
-    >
-      <AdIns slot={slot} clientId={clientId} refreshKey={refreshKey} adRef={adRef} />
-    </div>
+    <>
+      {/* Divider between Signings and Sponsored Ad (Desktop/Laptop only) */}
+      <div className="hidden sm:block w-full h-px bg-white/10 my-2.5 sm:my-3" />
+
+      {/* Bottom Half: Sponsored Display Ad (Desktop/Laptop only) */}
+      <div className="hidden sm:flex flex-col flex-1 min-h-0 pt-0.5">
+        <div className="flex items-center justify-between mb-1.5 px-0.5">
+          <span className="text-[9px] font-pixel uppercase tracking-widest text-gray-500">
+            Advertisements
+          </span>
+        </div>
+        <div className="w-full text-center overflow-hidden rounded-xl border border-white/5 bg-white/[0.015] p-2 min-h-[140px] flex items-center justify-center">
+          <AdIns slot={slot} clientId={clientId} adRef={adRef} />
+        </div>
+      </div>
+    </>
   );
 };
 
 export const AuctionRoomAd = ({
-  slot = import.meta.env.VITE_ADSENSE_AUCTION_ROOM_SLOT || DEFAULT_AUCTION_ROOM_SLOT,
+  slot = AD_SLOTS.arena,
   className = '',
-  autoRefresh = false,
-  refreshIntervalSec = 60
 }) => {
   const clientId = import.meta.env.VITE_ADSENSE_CLIENT_ID || DEFAULT_CLIENT_ID;
 
-  if (!slot || !clientId) {
-    return null;
-  }
+  const { adRef, isUnfilled, isAdBlocked } = useAdSenseSlot({ slot, clientId });
+  if (!slot || !clientId || isUnfilled) return null;
 
   return (
     <div className={`w-full block text-center ${className}`}>
-      <SingleAdUnit
-        slot={slot}
-        clientId={clientId}
-        bare
-        autoRefresh={autoRefresh}
-        refreshIntervalSec={refreshIntervalSec}
-      />
-    </div>
-  );
-};
-
-export const AuctionMobileBannerAd = ({
-  slot = import.meta.env.VITE_ADSENSE_AUCTION_ROOM_MOBILE_SLOT || DEFAULT_AUCTION_ROOM_MOBILE_SLOT,
-  className = '',
-  autoRefresh = false,
-  refreshIntervalSec = 60
-}) => {
-  const clientId = import.meta.env.VITE_ADSENSE_CLIENT_ID || DEFAULT_CLIENT_ID;
-  const { containerRef, adRef, isUnfilled, isAdBlocked, refreshKey } = useAdSenseSlot({
-    slot,
-    clientId,
-    autoRefresh,
-    refreshIntervalSec,
-    label: 'AuctionMobileBannerAd',
-  });
-
-  if (!slot || !clientId || isUnfilled) return null;
-  if (isAdBlocked) {
-    return (
-      <div ref={containerRef} className={`w-full block sm:hidden ${className}`}>
-        <AdBlockedNotice compact />
-      </div>
-    );
-  }
-
-  return (
-    <div ref={containerRef} className={`w-full block sm:hidden overflow-hidden text-center ${className}`}>
-      <div className="w-full max-w-[360px] mx-auto min-h-[50px] block overflow-hidden">
-        <AdIns
-          slot={slot}
-          clientId={clientId}
-          refreshKey={refreshKey}
-          adRef={adRef}
-          style={{ display: 'block', width: '100%', minHeight: '50px' }}
-          format="horizontal"
-        />
-      </div>
+      {isAdBlocked ? <AdBlockedNotice compact /> : (
+        <div className="w-full text-center overflow-hidden">
+          <AdIns slot={slot} clientId={clientId} adRef={adRef} />
+        </div>
+      )}
     </div>
   );
 };
 
 export const AuctionSidebarActivityAd = ({
-  slot = import.meta.env.VITE_ADSENSE_SIDEBAR_ACTIVITY_SLOT || import.meta.env.VITE_ADSENSE_LANDING_SLOT_2 || DEFAULT_SIDEBAR_ACTIVITY_SLOT,
+  slot = AD_SLOTS.activitySidebar,
   className = '',
-  autoRefresh = false,
-  refreshIntervalSec = 60
 }) => {
   const clientId = import.meta.env.VITE_ADSENSE_CLIENT_ID || DEFAULT_CLIENT_ID;
-  const { containerRef, adRef, isUnfilled, isAdBlocked, refreshKey } = useAdSenseSlot({
+  const { adRef, isUnfilled, isAdBlocked } = useAdSenseSlot({
     slot,
     clientId,
-    autoRefresh,
-    refreshIntervalSec,
     label: 'AuctionSidebarActivityAd',
   });
 
   if (!slot || !clientId || isUnfilled) return null;
   if (isAdBlocked) {
     return (
-      <div ref={containerRef} className={`hidden md:flex w-full shrink-0 p-2 sm:p-2.5 ${className}`}>
+      <div className={`hidden md:flex w-full shrink-0 p-2 sm:p-2.5 ${className}`}>
         <AdBlockedNotice compact />
       </div>
     );
@@ -350,19 +292,17 @@ export const AuctionSidebarActivityAd = ({
 
   return (
     <div
-      ref={containerRef}
       className={`hidden md:flex w-full shrink-0 border-b border-white/10 bg-[#0c0d10]/95 backdrop-blur-md p-2 sm:p-2.5 overflow-hidden flex-col items-center ${className}`}
     >
       <div className="w-full flex items-center justify-between pb-1 mb-1 border-b border-white/5 px-0.5">
         <span className="text-[8px] font-black uppercase tracking-[0.2em] text-gray-500">
-          Sponsored Link
+          Advertisements
         </span>
       </div>
       <div className="w-full block min-h-[50px] overflow-hidden text-center">
         <AdIns
           slot={slot}
           clientId={clientId}
-          refreshKey={refreshKey}
           adRef={adRef}
           format="rectangle, horizontal"
         />
@@ -372,41 +312,36 @@ export const AuctionSidebarActivityAd = ({
 };
 
 export const AuctionTeamsInFeedAd = ({
-  slot = import.meta.env.VITE_ADSENSE_TEAMS_AD_SLOT || DEFAULT_TEAMS_AD_SLOT,
+  slot = AD_SLOTS.teams,
   className = '',
-  autoRefresh = false,
-  refreshIntervalSec = 60
 }) => {
   const clientId = import.meta.env.VITE_ADSENSE_CLIENT_ID || DEFAULT_CLIENT_ID;
-  const { containerRef, adRef, isUnfilled, isAdBlocked, refreshKey } = useAdSenseSlot({
+  const { adRef, isUnfilled, isAdBlocked } = useAdSenseSlot({
     slot,
     clientId,
-    autoRefresh,
-    refreshIntervalSec,
     label: 'AuctionTeamsInFeedAd',
   });
 
   if (!slot || !clientId || isUnfilled) return null;
   if (isAdBlocked) {
     return (
-      <div ref={containerRef} className={`my-2 ${className}`}>
+      <div className={`my-2 ${className}`}>
         <AdBlockedNotice compact />
       </div>
     );
   }
 
   return (
-    <div ref={containerRef} className={`my-2 p-2 rounded-xl border border-white/10 bg-[#0e1015]/90 overflow-hidden ${className}`}>
+    <div className={`my-2 p-2 rounded-xl border border-white/10 bg-[#0e1015]/90 overflow-hidden ${className}`}>
       <div className="flex items-center justify-between pb-1 mb-1 border-b border-white/5 px-1">
         <span className="text-[7.5px] font-black uppercase tracking-[0.25em] text-gray-500">
-          Sponsored
+          Advertisements
         </span>
       </div>
       <div className="w-full block min-h-[50px] overflow-hidden text-center">
         <AdIns
           slot={slot}
           clientId={clientId}
-          refreshKey={refreshKey}
           adRef={adRef}
           format="rectangle, horizontal"
         />
@@ -415,67 +350,29 @@ export const AuctionTeamsInFeedAd = ({
   );
 };
 
-export const LandingDisplayBannerAd = ({
-  slot = import.meta.env.VITE_ADSENSE_LANDING_SLOT_1 || DEFAULT_LANDING_SLOT_1,
-  className = '',
-  label = 'Sponsored'
-}) => {
-  const clientId = import.meta.env.VITE_ADSENSE_CLIENT_ID || DEFAULT_CLIENT_ID;
-  const { containerRef, adRef, isUnfilled, isAdBlocked } = useAdSenseSlot({
-    slot,
-    clientId,
-    rootMargin: '250px 0px',
-    label: 'LandingDisplayBannerAd',
-  });
-
-  if (!slot || !clientId || isUnfilled) return null;
-  if (isAdBlocked) {
-    return (
-      <section ref={containerRef} className={`relative z-10 w-full max-w-6xl mx-auto ${className}`} aria-label={label}>
-        <AdBlockedNotice />
-      </section>
-    );
-  }
-
-  return (
-    <section ref={containerRef} className={`relative z-10 w-full max-w-6xl mx-auto ${className}`} aria-label={label}>
-      <div className="mb-3 flex items-center justify-center gap-3">
-        <div className="h-px w-10 bg-white/10" />
-        <span className="text-[8px] font-black uppercase tracking-[0.35em] text-gray-500">{label}</span>
-        <div className="h-px w-10 bg-white/10" />
-      </div>
-
-      <div className="w-full text-center overflow-hidden rounded-2xl border border-white/5 bg-white/[0.015] p-2.5 sm:p-4 min-h-[140px] flex items-center justify-center">
-        <AdIns slot={slot} clientId={clientId} adRef={adRef} />
-      </div>
-    </section>
-  );
-};
-
 export const AuctionSummaryInFeedAd = ({
-  slot = import.meta.env.VITE_ADSENSE_LANDING_SLOT_2 || DEFAULT_LANDING_SLOT_2,
+  slot = AD_SLOTS.summaryTeam3,
   className = '',
-  label = 'Sponsored'
+  label = 'Advertisements'
 }) => {
   const clientId = import.meta.env.VITE_ADSENSE_CLIENT_ID || DEFAULT_CLIENT_ID;
-  const { containerRef, adRef, isUnfilled, isAdBlocked } = useAdSenseSlot({
+  const { adRef, isUnfilled, isAdBlocked } = useAdSenseSlot({
     slot,
     clientId,
-    rootMargin: '250px 0px',
     label: 'AuctionSummaryInFeedAd',
   });
 
   if (!slot || !clientId || isUnfilled) return null;
   if (isAdBlocked) {
     return (
-      <div ref={containerRef} className={`w-full max-w-5xl mx-auto my-3 sm:my-4 ${className}`}>
+      <div className={`w-full max-w-5xl mx-auto my-3 sm:my-4 ${className}`}>
         <AdBlockedNotice />
       </div>
     );
   }
 
   return (
-    <div ref={containerRef} className={`w-full max-w-5xl mx-auto my-3 sm:my-4 ${className}`}>
+    <div className={`w-full max-w-5xl mx-auto my-3 sm:my-4 ${className}`}>
       <div className="mb-2 flex items-center justify-center gap-2">
         <div className="h-px w-8 bg-white/10" />
         <span className="text-[7.5px] sm:text-[8px] font-black uppercase tracking-[0.3em] text-gray-500">{label}</span>
@@ -487,48 +384,3 @@ export const AuctionSummaryInFeedAd = ({
     </div>
   );
 };
-
-const AdSlot = ({
-  slot,
-  slot1 = import.meta.env.VITE_ADSENSE_LANDING_SLOT_1 || import.meta.env.VITE_ADSENSE_LANDING_FOOTER_SLOT || DEFAULT_LANDING_SLOT_1,
-  slot2 = import.meta.env.VITE_ADSENSE_LANDING_SLOT_2 || DEFAULT_LANDING_SLOT_2,
-  className = '',
-  label = 'Advertisement'
-}) => {
-  const clientId = import.meta.env.VITE_ADSENSE_CLIENT_ID || DEFAULT_CLIENT_ID;
-
-  const activeSlots = (
-    slot
-      ? [slot]
-      : [slot1, slot2]
-  ).filter((s) => Boolean(s && clientId));
-
-  if (activeSlots.length === 0) {
-    return null;
-  }
-
-  const gridClass =
-    activeSlots.length >= 3
-      ? 'grid-cols-1 md:grid-cols-3 max-w-6xl'
-      : activeSlots.length === 2
-      ? 'grid-cols-1 md:grid-cols-2 max-w-5xl'
-      : 'grid-cols-1 max-w-xl';
-
-  return (
-    <section className={`relative z-10 w-full mx-auto ${className}`} aria-label={label}>
-      <div className="mb-3 flex items-center justify-center gap-3">
-        <div className="h-px w-10 bg-white/10" />
-        <span className="text-[8px] font-black uppercase tracking-[0.35em] text-gray-500">{label}</span>
-        <div className="h-px w-10 bg-white/10" />
-      </div>
-
-      <div className={`grid ${gridClass} gap-4 mx-auto`}>
-        {activeSlots.map((adSlotId, index) => (
-          <SingleAdUnit key={`${adSlotId}-${index}`} slot={adSlotId} clientId={clientId} />
-        ))}
-      </div>
-    </section>
-  );
-};
-
-export default AdSlot;

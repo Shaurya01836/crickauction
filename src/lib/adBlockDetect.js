@@ -1,14 +1,4 @@
-let scriptBlocked = false;
 let cachedDetected = null;
-
-export function markAdScriptBlocked() {
-  scriptBlocked = true;
-  cachedDetected = true;
-}
-
-export function isAdScriptBlocked() {
-  return scriptBlocked;
-}
 
 /**
  * Returns true when an error looks like a DOM reconciliation crash or script
@@ -27,7 +17,6 @@ export function isAdBlockerError(error) {
  * cosmetic filter hiding/removing ad containers).
  */
 export function detectAdBlocker() {
-  if (scriptBlocked) return true;
   if (cachedDetected === true) return true;
   if (typeof document === 'undefined' || !document.body) return false;
 

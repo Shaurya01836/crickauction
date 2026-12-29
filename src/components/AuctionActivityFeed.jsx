@@ -4,11 +4,7 @@ import { HUNDRED_PLAYERS } from '../data/hundredPlayers';
 import { TEAMS, HUNDRED_TEAMS } from '../data/teams';
 import { formatPurse } from '../lib/auctionDisplay';
 import { motion, AnimatePresence } from 'framer-motion';
-import { SingleAdUnit } from './AdSlot';
-
-const DEFAULT_CLIENT_ID = 'ca-pub-2952599241278941';
-const DEFAULT_ACTIVITY_FEED_SLOT = '2911895830';
-
+import { LandingFeedAd } from './AdSlot';
 
 const getShortName = (name) => {
   const parts = name.split(' ');
@@ -61,12 +57,6 @@ export default function AuctionActivityFeed({ stats = null }) {
 
   const liveRooms = stats?.activeCount;
 
-  const clientId = import.meta.env.VITE_ADSENSE_CLIENT_ID || DEFAULT_CLIENT_ID;
-  const adSlot =
-    import.meta.env.VITE_ADSENSE_ACTIVITY_FEED_SLOT ||
-    import.meta.env.VITE_ADSENSE_SIDEBAR_ACTIVITY_SLOT ||
-    import.meta.env.VITE_ADSENSE_LANDING_SLOT_2 ||
-    DEFAULT_ACTIVITY_FEED_SLOT;
 
   // Initialize with 8 historical notifications to fill the height
   useEffect(() => {
@@ -173,18 +163,7 @@ export default function AuctionActivityFeed({ stats = null }) {
         </AnimatePresence>
       </div>
 
-      {/* Divider between Signings and Sponsored Ad (Desktop/Laptop only) */}
-      <div className="hidden sm:block w-full h-px bg-white/10 my-2.5 sm:my-3" />
-
-      {/* Bottom Half: Sponsored Display Ad (Desktop/Laptop only) */}
-      <div className="hidden sm:flex flex-col flex-1 min-h-0 pt-0.5">
-        <div className="flex items-center justify-between mb-1.5 px-0.5">
-          <span className="text-[9px] font-pixel uppercase tracking-widest text-gray-500">
-            Sponsored Link
-          </span>
-        </div>
-        <SingleAdUnit slot={adSlot} clientId={clientId} />
-      </div>
+      <LandingFeedAd />
     </>
   );
 }

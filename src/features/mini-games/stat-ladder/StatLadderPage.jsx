@@ -321,7 +321,7 @@ export default function StatLadderPage() {
       </button>
     } />
     <main className="relative mx-auto flex max-w-[1560px] items-start justify-center gap-5 px-3 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] md:pt-5">
-      {showAds && <DesktopAd />}
+      {showAds && <DesktopAd side="left" />}
       <div className="w-full min-w-0 max-w-2xl">
         {battle ? (!user || !validCode.test(battle) ? <LadderDialog>
           <BattleSetup title="Stat Ladder" ranking={false} onEnter={(code, create) => {
@@ -332,7 +332,7 @@ export default function StatLadderPage() {
         </BattleLobby>)
           : <SoloStatGame game={SoloStatLadder} sound={sound} onChallenge={() => setParams({ battle: 'play' })} />}
       </div>
-      {showAds && <DesktopAd />}
+      {showAds && <DesktopAd side="right" />}
     </main>
   </div>;
 }

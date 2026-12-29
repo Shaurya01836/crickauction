@@ -288,7 +288,7 @@ export default function StatAuctionPage() {
       </button>
     } />
     <main className="relative mx-auto flex max-w-[1560px] items-start justify-center gap-5 px-3 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] md:pt-5">
-      {showAds && <DesktopAd />}
+      {showAds && <DesktopAd side="left" />}
       <div className="w-full min-w-0 max-w-4xl">
         {battle ? (!user || !validCode.test(battle) ? <StatAuctionDialog>
           <BattleSetup title="Stat Auction" ranking={false} onEnter={(code, create) => {
@@ -299,7 +299,7 @@ export default function StatAuctionPage() {
         </BattleLobby>)
           : <SoloStatGame game={SoloStatAuction} sound={sound} showMobileAd={!showAds} onChallenge={() => setParams({ battle: 'play' })} />}
       </div>
-      {showAds && <DesktopAd />}
+      {showAds && <DesktopAd side="right" />}
     </main>
   </div>;
 }

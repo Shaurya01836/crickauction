@@ -42,10 +42,6 @@ function PlayerPortrait({ player, className }) {
 
 export default function AuctionStats() {
   useDocumentTitle();
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (_) {}
-  }, []);
   const [snapshot, setSnapshot] = useState(null);
   const [status, setStatus] = useState('loading');
   const [selectedMode, setSelectedMode] = useState('');

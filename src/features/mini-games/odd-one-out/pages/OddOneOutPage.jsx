@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, Clock, Download, Flame, RotateCcw, Trophy } from 'lucide-react';
 import PageBackground from '../../../../components/PageBackground.jsx';
-import { AuctionMobileBannerAd, AuctionRoomAd, DEFAULT_AUCTION_ROOM_SLOT, DEFAULT_SIDEBAR_ACTIVITY_SLOT } from '../../../../components/AdSlot.jsx';
+import { AD_SLOTS } from '../../../../lib/adSlots.js';
+import { AuctionRoomAd } from '../../../../components/AdSlot.jsx';
 import useDocumentTitle from '../../../../hooks/useDocumentTitle.js';
+import StatGameBottomAd from '../../shared/components/StatGameBottomAd.jsx';
 import MiniGameHeader from '../../shared/components/MiniGameHeader.jsx';
 import StreakGame from '../../shared/components/StreakGame.jsx';
 import PlayerAvatarImg from '../../shared/components/PlayerAvatarImg.jsx';
@@ -25,11 +27,6 @@ function Play({ game }) {
   const savedTimerRef = useRef(null);
 
   useEffect(() => () => clearTimeout(savedTimerRef.current), []);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch {}
-  }, []);
 
   const revealed = game.selectedId !== null || game.gameOver;
 
@@ -64,7 +61,7 @@ function Play({ game }) {
 
       <main className="relative z-10 mx-auto max-w-[1560px] px-3 py-3 sm:px-6 sm:py-7 xl:grid xl:grid-cols-[300px_minmax(0,1fr)_300px] xl:items-start xl:gap-6">
         <aside className="hidden xl:block sticky top-20 min-h-[280px] rounded-2xl border border-white/10 bg-[#0c0d10] p-2">
-          <AuctionRoomAd slot={import.meta.env.VITE_ADSENSE_SIDEBAR_ACTIVITY_SLOT || DEFAULT_SIDEBAR_ACTIVITY_SLOT} />
+          <AuctionRoomAd slot={AD_SLOTS.desktopLeft} />
         </aside>
 
         <div className="mx-auto w-full max-w-4xl min-w-0 space-y-2.5 sm:space-y-5">
@@ -104,7 +101,7 @@ function Play({ game }) {
                     <h1 className="font-pixel text-base uppercase tracking-tight text-white sm:text-xl">
                       Who Never Played For <span className="text-rose-400">{game.question.team}</span>?
                     </h1>
-                    <p className="mt-1 text-xs text-slate-400">3 played for {game.question.team}, 1 didn&apos;t — tap the odd one out</p>
+                    <p className="mt-1 text-xs text-slate-400 max-sm:[@media(max-height:680px)]:sr-only">3 played for {game.question.team}, 1 didn&apos;t — tap the odd one out</p>
                   </div>
                 </div>
 
@@ -151,7 +148,7 @@ function Play({ game }) {
                         type="button"
                         disabled={revealed || game.busy}
                         onClick={() => game.submitPick(p.id)}
-                        className={`flex w-full cursor-pointer touch-manipulation items-center gap-3 rounded-xl border p-3 text-left transition-all sm:p-4 disabled:cursor-default ${cardCls}`}
+                        className={`flex w-full cursor-pointer touch-manipulation items-center gap-3 rounded-xl border p-3 text-left transition-all max-sm:[@media(max-height:680px)]:py-1.5 sm:p-4 disabled:cursor-default ${cardCls}`}
                       >
                         <PlayerAvatarImg
                           player={p}
@@ -172,18 +169,13 @@ function Play({ game }) {
                 </div>
               </section>
 
-              <div className="pt-1 sm:hidden">
-                <AuctionMobileBannerAd />
-              </div>
-              <div className="hidden pt-2 sm:block xl:hidden">
-                <AuctionRoomAd slot={import.meta.env.VITE_ADSENSE_AUCTION_ROOM_SLOT || DEFAULT_AUCTION_ROOM_SLOT} />
-              </div>
+              <StatGameBottomAd className="pt-1 sm:pt-2 xl:hidden" />
             </>
           )}
         </div>
 
         <aside className="hidden xl:block sticky top-20 min-h-[280px] rounded-2xl border border-white/10 bg-[#0c0d10] p-2">
-          <AuctionRoomAd slot={import.meta.env.VITE_ADSENSE_SIDEBAR_ACTIVITY_SLOT || DEFAULT_SIDEBAR_ACTIVITY_SLOT} />
+          <AuctionRoomAd slot={AD_SLOTS.desktopRight} />
         </aside>
       </main>
     </div>

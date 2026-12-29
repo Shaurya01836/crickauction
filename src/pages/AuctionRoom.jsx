@@ -42,7 +42,7 @@ import PageBackground from '../components/PageBackground';
 import ConfirmDialog from '../components/ConfirmDialog';
 import AuctionCountdown from '../components/AuctionCountdown';
 import { warmAudioWhenIdle } from '../lib/warmAudioWhenIdle.js';
-import { AuctionRoomAd, AuctionTeamsInFeedAd, AuctionSidebarActivityAd, DEFAULT_AUCTION_ROOM_SLOT } from '../components/AdSlot';
+import { AuctionRoomAd, AuctionTeamsInFeedAd, AuctionSidebarActivityAd } from '../components/AdSlot';
 import useRoomServer from '../hooks/useRoomServer';
 import { SERVER_LOCAL, withServerParam } from '../lib/auctionServers';
 import { saveLastRoom, clearLastRoom } from '../lib/lastRoom';
@@ -2022,7 +2022,6 @@ const AuctionRoom = () => {
 
                      {/* Arena Ad Slot (bottom half of mobile 50/50 split) */}
                      <AuctionRoomAd
-                        slot={import.meta.env.VITE_ADSENSE_AUCTION_ROOM_SLOT || DEFAULT_AUCTION_ROOM_SLOT}
                         className="w-full mt-0 sm:mt-2 mb-2 sm:mb-6"
                      />
                   </div>

@@ -3,6 +3,10 @@ import { createRoot } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import StatAuction from '../src/features/mini-games/stat-auction/StatAuctionPage.jsx';
 import StatDuel from '../src/features/mini-games/stat-duel/StatDuelPage.jsx';
+import CricketGrid from '../src/features/mini-games/cricket-grid/pages/CricketGridPage.jsx';
+import CareerPath from '../src/features/mini-games/career-path/pages/CareerPathPage.jsx';
+import HigherOrLower from '../src/features/mini-games/higher-or-lower/pages/HigherOrLowerPage.jsx';
+import OddOneOut from '../src/features/mini-games/odd-one-out/pages/OddOneOutPage.jsx';
 import data from '../public/data/ipl-mini-games.json';
 import { act as applyCommand, createBattle, startMatch, view, expireRound } from '../battles/game.js';
 
@@ -31,6 +35,13 @@ window.clearInterval = fn => intervals.delete(fn);
 const tick = () => act(async () => { for (const fn of [...intervals]) fn(); });
 const click = selector => act(async () => find(selector).click());
 const adCount = () => document.querySelectorAll('main aside').length;
+// The browser fixture has no Tailwind stylesheet. Signal visibility after scrolling.
+const observers = new Map();
+window.IntersectionObserver = class {
+  constructor(callback) { this.callback = callback; }
+  observe(host) { this.host = host; observers.set(host, this.callback); }
+  disconnect() { observers.delete(this.host); }
+};
 
 async function run() {
   // Stand in for the external ad script so the offline page doesn't trigger ad-block detection.
@@ -51,7 +62,17 @@ async function run() {
       check(loads === before, '1v1 loaded solo data');
       check(find('[role=timer]').textContent.trim() === seconds+'s', 'clock skew');
       check(adCount() === (width === 1366 ? 2 : 1), 'playing ads');
-      if (width < 1280) check(find('main aside ins')?.dataset.adFormat === (width < 640 ? 'horizontal' : 'auto'), 'banner format');
+      for (const [host, notify] of observers) {
+        host.scrollIntoView({ block: 'center' });
+        notify([{ isIntersecting: true, intersectionRatio: 1 }]);
+      }
+      const slots = [...document.querySelectorAll('main aside ins')].map(ins => ins.dataset.adSlot);
+      if (width < 1280) {
+        check(slots.join() === (width < 640 ? '8939145929' : '2064746191'), 'bottom ad slot');
+        check(find('main aside ins')?.dataset.adFormat === (width < 640 ? 'horizontal' : 'auto'), 'banner format');
+      } else {
+        check(slots.join() === '3010374238,1697292566', 'desktop ad slots');
+      }
       const auction = game === 'stat-auction';
       const buttons = [...document.querySelectorAll('main button')];
       const choice = auction ? buttons.findIndex(b => !b.disabled) : room.draw[0].answer;
@@ -122,6 +143,23 @@ async function run() {
     if (seconds === 20) {
       for (let i = 0; i < rounds; i++) await click(buy);
       check(window.ribbons === count + 1, 'replay celebration');
+    }
+  }
+  window.testAuth = { user: null };
+  for (const Game of [CricketGrid, CareerPath, HigherOrLower, OddOneOut]) {
+    width = 390;
+    await act(async () => root.render(<MemoryRouter><Game /></MemoryRouter>));
+    if (find('dialog')) await click('dialog button:last-child');
+    const before = window.adsbygoogle.length;
+    for (width of [390, 768, 390]) {
+      await act(async () => window.dispatchEvent(new Event('resize')));
+      for (const [host, notify] of observers) {
+        if (!host.closest('[data-stat-banner]')) continue;
+        host.scrollIntoView({ block: 'center' });
+        notify([{ isIntersecting: true, intersectionRatio: 1 }]);
+      }
+      check(window.adsbygoogle.length === before + 1, Game.name + ' duplicate bottom banner');
+      check(find('[data-stat-banner] ins')?.dataset.adSlot === '8939145929', Game.name + ' changed loaded slot');
     }
   }
   await act(async () => root.unmount());

@@ -311,7 +311,7 @@ export default function StatDuelPage() {
       </button>
     } />
     <main className="relative mx-auto flex max-w-[1560px] items-start justify-center gap-5 px-3 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] md:pt-5">
-      {showAds && <DesktopAd />}
+      {showAds && <DesktopAd side="left" />}
       <div className="w-full min-w-0 max-w-2xl">
       {battle ? (!user || !validCode.test(battle) ? <DuelDialog>
         <BattleSetup title="Stat Duel" ranking={false} onEnter={(code, create) => {
@@ -322,7 +322,7 @@ export default function StatDuelPage() {
       </BattleLobby>)
         : <SoloStatGame game={SoloStatDuel} sound={sound} showMobileAd={!showAds} onChallenge={() => setParams({ battle: 'play' })} />}
       </div>
-      {showAds && <DesktopAd />}
+      {showAds && <DesktopAd side="right" />}
     </main>
   </div>;
 }

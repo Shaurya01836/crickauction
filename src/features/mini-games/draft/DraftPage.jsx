@@ -40,13 +40,13 @@ export default function DraftPage() {
       </button>
     } />
     <main className="relative mx-auto flex max-w-[1560px] items-start justify-center gap-5 px-2 pt-1 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-3 md:pt-4">
-      {showAds && <DesktopAd />}
+      {showAds && <DesktopAd side="left" />}
       <div className="w-full min-w-0 max-w-4xl">
         {battle ? <BattlePage key={title + battle} code={battle} ranking={ranking} title={title} sound={sound} />
           : ranking ? <SoloBlindRound key={title + round} sound={sound} title={title} restart={() => setRound(round + 1)} />
           : <Round key={title + round} ranking={false} sound={sound} title={title} restart={() => setRound(round + 1)} />}
       </div>
-      {showAds && <DesktopAd />}
+      {showAds && <DesktopAd side="right" />}
     </main>
   </div>;
 }

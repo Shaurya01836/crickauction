@@ -33,6 +33,7 @@ import SquadRating from '../components/SquadRating';
 import TradeModal from '../components/TradeModal';
 import PageLoader from '../components/PageLoader';
 import ArchivedAuctionNotice from '../components/ArchivedAuctionNotice';
+import { AD_SLOTS } from '../lib/adSlots.js';
 import { AuctionSummaryInFeedAd } from '../components/AdSlot';
 import useRoomServer from '../hooks/useRoomServer';
 import useDocumentTitle from '../hooks/useDocumentTitle';
@@ -100,14 +101,6 @@ const AuctionSummary = () => {
   const [summaryError, setSummaryError] = useState(null);
 
   const teamCardRefs = React.useRef({});
-
-  // Notify Google AdSense Auto-Ads (anchor ads, vignette triggers, in-page ads) for SPA summary view
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    try {
-      (window.adsbygoogle = window.adsbygoogle || []).push({});
-    } catch (_) {}
-  }, []);
 
   const autoPickXI = (teamId, squad) => {
     const sorted = [...squad].sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0));
@@ -1067,13 +1060,13 @@ const AuctionSummary = () => {
                   {/* Option B: In-Feed Display Ads after Team 3 (idx === 2) and Team 7 (idx === 6) */}
                   {idx === 2 && (
                     <AuctionSummaryInFeedAd
-                      slot={import.meta.env.VITE_ADSENSE_LANDING_SLOT_1 || '6078587405'}
+                      slot={AD_SLOTS.summaryTeam3}
                       key="infeed-ad-team-3"
                     />
                   )}
                   {idx === 6 && (
                     <AuctionSummaryInFeedAd
-                      slot={import.meta.env.VITE_ADSENSE_LANDING_SLOT_2 || '2911895830'}
+                      slot={AD_SLOTS.summaryTeam7}
                       key="infeed-ad-team-7"
                     />
                   )}

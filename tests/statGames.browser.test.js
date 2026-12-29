@@ -8,6 +8,8 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const browser = process.env.STAT_GAME_BROWSER;
+test('Manual ads wait for visible space and request once per slot', { skip: !browser },
+  () => runBrowser('tests/adVisibility.browser.jsx'));
 test('Mini-game league in a browser: ranked turns, tabs, friends and rivalries', { skip: !browser },
   () => runBrowser('tests/league.browser.jsx'));
 test('Stat games in a browser: deadlines, locked picks, ads and replay', { skip: !browser },

@@ -71,7 +71,6 @@ import Footer from "../components/Footer";
 import CommunitySection from "../components/community/CommunitySection";
 import CommunityBanner from "../components/community/CommunityBanner";
 import PanelSurface from "../components/PanelSurface";
-import { AuctionMobileBannerAd } from "../components/AdSlot";
 import useDocumentTitle from "../hooks/useDocumentTitle";
 import {
   computeTeamSpent,
