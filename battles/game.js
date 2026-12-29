@@ -3,7 +3,7 @@ import { rateXI } from '../src/features/mini-games/draft/rouletteRating.js';
 import { availablePlayers, drawFranchises, drawRanking, randomOpenRank, scoreRanking } from '../src/features/mini-games/draft/draft.js';
 import { drawStatDuel, publicQuestion, scoreOverUnder, STAT_DUEL_ROUNDS, STAT_DUEL_TIMER_MS } from '../src/features/mini-games/stat-duel/statDuel.js';
 import { budget, autoPick, drawStatAuctionBattle, STAT_AUCTION_TIMER_MS, publicStatAuctionRound } from '../src/features/mini-games/stat-auction/statAuction.js';
-import { drawStatLadder, publicStatLadderRound, STAT_LADDER_ROUNDS, STAT_LADDER_TIMER_MS } from '../src/features/mini-games/stat-ladder/statLadder.js';
+import { drawStatLadder, ladderTimeoutPoints, publicStatLadderRound, STAT_LADDER_ROUNDS, STAT_LADDER_TIMER_MS } from '../src/features/mini-games/stat-ladder/statLadder.js';
 import { getEligiblePlayersForStat, HOL_CATEGORY_BY_ID, STAT_KEYS } from '../src/features/mini-games/higher-or-lower/engine/statCategories.js';
 
 const isStatDuel = game => game === 'stat-duel';
@@ -90,7 +90,7 @@ function place(room, seat, choice, automatic, now = Date.now()) {
     const slot = automatic ? null : choice;
     if (!automatic && (!Number.isInteger(slot) || slot < 0 || slot >= r.cards.length)) return false;
     slots[room.round] = { slot, automatic };
-    room.roundScores[seat][room.round] = automatic ? 0 : (r.cards[slot].value || 0);
+    room.roundScores[seat][room.round] = automatic ? ladderTimeoutPoints(r.cards, room.ladderGoal) : (r.cards[slot].value || 0);
     room.locked[seat] = true;
     return true;
   }
@@ -159,7 +159,8 @@ export function view(room, seat, now) {
   if (isScoredBattle(game)) {
     if (phase === 'done') {
       const totals = room.roundScores.map(arr => arr.reduce((a, b) => a + b, 0));
-      const winner = totals[0] === totals[1] ? null : totals[0] > totals[1] ? 0 : 1;
+      const lowerWins = isStatLadder(game) && room.ladderGoal?.mode === 'under';
+      const winner = totals[0] === totals[1] ? null : (lowerWins ? totals[0] < totals[1] : totals[0] > totals[1]) ? 0 : 1;
       const key = isStatAuction(game) ? 'rounds' : isStatLadder(game) ? 'rungs' : 'questions';
       return { ...base, ...(isStatLadder(game) ? { goal: room.ladderGoal } : {}), [key]: draw, slots, roundScores: room.roundScores, totals, winner };
     }

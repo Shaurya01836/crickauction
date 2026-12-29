@@ -64,10 +64,13 @@ export function useRankedGame(id, players) {
           if (career && result.streak >= 3) triggerWinConfetti();
         } else if (result.correct === false) playWrongSound();
       }
-      setReveal(correct || !result.question ? {
+      const startedAt = optimisticReveal?.startedAt ?? performance.now();
+      const alreadyElapsed = !career && correct && optimisticReveal && (performance.now() - startedAt) >= REVEAL_MS[id];
+      setReveal(alreadyElapsed ? null : (correct || !result.question ? {
         question: current, correct, pick: answering ? body.pick : null,
-        startedAt: optimisticReveal?.startedAt ?? performance.now(),
-      } : null);
+        answerId: optimisticReveal?.answerId,
+        startedAt,
+      } : null));
       setRun(result);
     } catch (e) {
       if (!controller.signal.aborted) {
@@ -94,15 +97,25 @@ export function useRankedGame(id, players) {
 
   function answer(pick) {
     if (!run?.question || reveal || busy || error) return;
-    // Show instant feedback in Higher or Lower while the server stays authoritative.
+    // Show instant feedback in Higher or Lower and Odd One Out while the server stays authoritative.
     let optimistic = null;
-    if (id === 'higher-or-lower' && pick !== null) {
+    if (pick !== null && id === 'higher-or-lower') {
       const q = run.question;
       const left = byId.get(q.left);
       const right = byId.get(q.right);
       if (left && right) {
         const { correct } = evaluateComparison(left, right, q.statKey, pick);
         optimistic = { question: q, correct, pick, startedAt: performance.now() };
+        if (correct) playCorrectSound();
+        else playWrongSound();
+      }
+    } else if (pick !== null && odd) {
+      const q = run.question;
+      const chosen = byId.get(pick);
+      const oddPlayer = q.options.map(pid => byId.get(pid)).find(p => p && !p.teams?.includes(q.team));
+      if (chosen && oddPlayer) {
+        const correct = chosen.id === oddPlayer.id;
+        optimistic = { question: q, correct, pick, answerId: oddPlayer.id, startedAt: performance.now() };
         if (correct) playCorrectSound();
         else playWrongSound();
       }
@@ -153,7 +166,7 @@ export function useRankedGame(id, players) {
       nextRound: () => reveal?.correct ? setReveal(null) : restart(),
     } };
   }
-  const answerId = reveal?.correct ? reveal.pick : run.answer;
+  const answerId = reveal?.correct ? reveal.pick : (run.answer ?? reveal?.answerId);
   const wrong = (run.timedOut ? "Time's up! " : 'Wrong! ') +
     (odd ? byId.get(answerId)?.name + ' never played for ' + q.team + '.' : 'Game Over.');
   game.feedback = reveal && (reveal.correct ? { type: 'correct', text: 'Correct!' } : { type: 'wrong', text: wrong });

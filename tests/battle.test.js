@@ -341,7 +341,8 @@ test('stat-ladder hides card values while playing, accumulates totals across 5 p
   assert.equal(done0.phase, 'done');
   assert.equal(done0.totals[0], expectedA);
   assert.equal(done0.totals[1], expectedB);
-  assert.equal(done0.winner, expectedA > expectedB ? 0 : expectedA < expectedB ? 1 : null);
+  const lowerWins = r.ladderGoal.mode === 'under';
+  assert.equal(done0.winner, expectedA === expectedB ? null : (lowerWins ? expectedA < expectedB : expectedA > expectedB) ? 0 : 1);
   assert.equal(done0.rungs.length, 5);
 
   const prevMatch = r.match;
@@ -349,4 +350,25 @@ test('stat-ladder hides card values while playing, accumulates totals across 5 p
   assert.ok(act(r, 1, { type: 'rematch', match: r.match }, r.deadline - 100, true));
   assert.equal(r.phase, 'playing');
   assert.notEqual(r.match, prevMatch);
+});
+
+test('stat-ladder reverse goal penalizes timeouts with max value and lower total wins', () => {
+  const r = createBattle('stat-ladder', { uid: 'a', name: 'A' }, 0);
+  assert.ok(admitChallenger(r, { uid: 'b', name: 'B' }, false));
+  startMatch(r, 1000);
+  r.ladderGoal = { id: 'm_under', mode: 'under', label: 'Under 540 Matches', unit: 'matches', target: 540 };
+  let expectedA = 0, expectedB = 0;
+  for (let i = 0; i < 5; i++) {
+    const vals = r.draw[i].cards.map((c, idx) => ({ idx, v: c.value })).sort((a, b) => a.v - b.v);
+    expectedA += vals[0].v; // Seat 0 picks lowest every round.
+    expectedB += i === 0 ? vals[3].v : vals[0].v; // Seat 1 times out in round 0 -> worst (max) penalty.
+    assert.ok(act(r, 0, { type: 'pick', match: r.match, round: i, choice: vals[0].idx }, r.deadline - 1000));
+    if (i === 0) assert.ok(expireRound(r, r.deadline));
+    else assert.ok(act(r, 1, { type: 'pick', match: r.match, round: i, choice: vals[0].idx }, r.deadline - 1000));
+  }
+  const done = view(r, 0, r.deadline);
+  assert.equal(done.phase, 'done');
+  assert.equal(done.totals[0], expectedA);
+  assert.equal(done.totals[1], expectedB);
+  assert.equal(done.winner, expectedA === expectedB ? null : 0);
 });

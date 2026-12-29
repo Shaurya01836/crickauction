@@ -13,7 +13,7 @@ import { readStorageJson } from '../utils/storage.js';
 const GAMES = [
   {
     id: 'stat-ladder', title: 'Stat Ladder', preview: <StatLadderStage />, multi: true,
-    description: 'Chase one big IPL goal like 20,000 runs or 500 wickets across 5 picks.',
+    description: 'Chase one big IPL goal like 16,500 runs or 475 wickets across 5 picks.',
     bestLabel: 'Picks', best: () => 5,
   },
   {

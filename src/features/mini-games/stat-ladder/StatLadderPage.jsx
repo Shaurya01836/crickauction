@@ -16,6 +16,8 @@ import BattleSetup from '../draft/BattleSetup.jsx';
 import {
   drawStatLadder,
   formatLadderValue,
+  ladderGoalHit,
+  ladderTimeoutPoints,
   STAT_LADDER_ROUNDS,
   STAT_LADDER_TIMER_MS,
 } from './statLadder.js';
@@ -61,9 +63,9 @@ function LadderBoard({ goal, pickedNames, rung, round, total, seconds, timerPct,
       <div className="p-4 sm:p-5">
         <div className="mb-4 text-center">
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400">
-            Target · Pick {round + 1} of {total}
+            {goal.mode === 'under' ? 'Stay under' : 'Target'} · Pick {round + 1} of {total}
           </p>
-          <h2 className="mt-1 font-pixel text-3xl tracking-tight text-white sm:text-4xl">{goal.label}</h2>
+          <h2 className={`mt-1 font-pixel text-3xl tracking-tight sm:text-4xl ${goal.mode === 'under' ? 'text-amber-200' : 'text-white'}`}>{goal.label}</h2>
           <p className="mt-1 text-xs text-slate-400">{hintText}</p>
         </div>
 
@@ -119,7 +121,8 @@ function SoloStatLadder({ players, sound, onChallenge }) {
   const done = index >= rungs.length;
   const rung = rungs[index];
   const myTotal = picks.reduce((sum, p) => sum + p.points, 0);
-  const cleared = myTotal >= goal.target;
+  const under = goal.mode === 'under';
+  const cleared = ladderGoalHit(myTotal, goal);
 
   const { seconds, timeLeft, resetTimer } = useSoloCountdown(
     STAT_LADDER_TIMER_MS,
@@ -133,7 +136,7 @@ function SoloStatLadder({ players, sound, onChallenge }) {
     if (sound && choice != null) playClickSound();
     const timedOut = choice == null;
     const picked = timedOut ? null : rung.cards[choice];
-    const points = picked ? picked.value : 0;
+    const points = picked ? picked.value : ladderTimeoutPoints(rung.cards, goal);
     setPicks(prev => [...prev, { rung, picked, timedOut, points }]);
     resetTimer();
   }
@@ -153,7 +156,7 @@ function SoloStatLadder({ players, sound, onChallenge }) {
       <div className={card}>
         <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Stat Ladder · {goal.label}</p>
         <h2 role="status" className={`font-pixel text-2xl ${cleared ? 'text-emerald-200' : 'text-amber-200'}`}>
-          {cleared ? 'Goal cleared!' : `Short by ${formatLadderValue(goal.target - myTotal)}`}
+          {cleared ? 'Goal cleared!' : `${under ? 'Over' : 'Short'} by ${formatLadderValue(Math.abs(goal.target - myTotal))}`}
         </h2>
         <div className="my-4 border-y border-white/10 py-4">
           <div className="flex items-baseline justify-between gap-2">
@@ -232,7 +235,7 @@ function LadderResults({ room, sound, send }) {
     <div className="grid grid-cols-2 gap-2.5">
       {[seat, rival].map((s, idx) => {
         const won = winner === s;
-        const hitGoal = totals[s] >= goal.target;
+        const hitGoal = ladderGoalHit(totals[s], goal);
         return <div key={s} className={`rounded-2xl border bg-[#0c0d10] p-3.5 md:rounded-3xl ${won ? 'border-emerald-200/35' : 'border-white/10'}`}>
           <div className="flex items-center justify-between gap-2">
             <span className={`truncate text-xs font-semibold uppercase tracking-wider ${idx === 0 ? 'text-emerald-200' : 'text-amber-200'}`}>
