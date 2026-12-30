@@ -404,22 +404,24 @@ test('1v1 friend challenges enforce friendship, expire after 10 min and can be d
   await call('b', 'friends', { action: 'accept', code: a });
   const sent = await call('a', 'invite', inviteBody);
   assert.ok(sent.id);
-  const inbox = (await call('b', 'me', { action: 'friends' })).invites;
+  const inbox = await call('b', 'invites');
   assert.equal(inbox.length, 1);
+  assert.equal(inbox[0].id, sent.id);
   assert.equal(inbox[0].roomCode, 'AABBCCDDEE');
   assert.equal(inbox[0].game, 'stat-ladder');
+  assert.deepEqual(await call('newuser', 'invites'), []);
   await call('c', 'invite', { action: 'dismiss', id: sent.id });
-  assert.equal((await call('b', 'me', { action: 'friends' })).invites.length, 1);
+  assert.equal((await call('b', 'invites')).length, 1);
   await call('b', 'invite', { action: 'dismiss', id: sent.id });
-  assert.equal((await call('b', 'me', { action: 'friends' })).invites.length, 0);
+  assert.equal((await call('b', 'invites')).length, 0);
   await call('a', 'invite', inviteBody);
   const replaced = await call('a', 'invite', { ...inviteBody, roomCode: '1122334455' });
-  const deduped = (await call('b', 'me', { action: 'friends' })).invites;
+  const deduped = await call('b', 'invites');
   assert.equal(deduped.length, 1);
   assert.equal(deduped[0].id, replaced.id);
   assert.equal(deduped[0].roomCode, '1122334455');
   now += 10 * 60_000 + 1;
-  assert.equal((await call('b', 'me', { action: 'friends' })).invites.length, 0);
+  assert.equal((await call('b', 'invites')).length, 0);
 });
 
 test('Google profile photo syncs only trusted lh3.googleusercontent.com URLs', async t => {

@@ -129,14 +129,17 @@ export async function league(request, env, ctx, json, checkRateLimit) {
       await confirmExpiredBest(db, member.code, row, state);
       if (state && !state.finished && (!state.deadline || state.deadline > Date.now())) active[row.game] = row.turn;
     }
-    const { results: invites } = profile ? await db.prepare(`SELECT i.id, i.game, i.room_code AS roomCode, i.expires_at AS expiresAt,
-      m.name AS fromName, m.photo AS fromPhoto
-      FROM league_invites i JOIN league_members m ON m.code=i.sender
-      WHERE i.recipient=? AND i.expires_at>? ORDER BY i.expires_at DESC LIMIT 10`).bind(member.code, Date.now()).all() : { results: [] };
     return reply({ name: member.name, photo: member.photo || null, code: member.code, scores: Object.fromEntries(results.filter(r => r.best > 0).map(r => [r.game, r.best])),
       active,
-      friends: await friends(db, member.code),
-      ...(profile && { invites }) });
+      friends: await friends(db, member.code) });
+  }
+  if (read && route === 'invites') {
+    if (!member) return reply([]);
+    const { results } = await db.prepare(`SELECT i.id, i.game, i.room_code AS roomCode, i.expires_at AS expiresAt,
+      m.name AS fromName, m.photo AS fromPhoto
+      FROM league_invites i JOIN league_members m ON m.code=i.sender
+      WHERE i.recipient=? AND i.expires_at>? ORDER BY i.expires_at DESC LIMIT 10`).bind(member.code, Date.now()).all();
+    return reply(results);
   }
   if (read && member && route === 'rivalry') return rivalry(db, member, url.searchParams.get('code'), reply);
   if (read && member && route === 'play' && games.includes(game)) {

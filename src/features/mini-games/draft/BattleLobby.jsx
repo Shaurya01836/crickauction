@@ -52,6 +52,8 @@ export default function BattleLobby({game, code, uid, create, title, dialog = Fr
   const [sending, setSending] = useState('');
   const [sent, setSent] = useState({});
   const playedMatch = useRef(null);
+  const pickingRef = useRef(false);
+  pickingRef.current = pickingFriends;
   function claimResult() {
     if (playedMatch.current === room.match) return false;
     playedMatch.current = room.match;
@@ -75,6 +77,11 @@ export default function BattleLobby({game, code, uid, create, title, dialog = Fr
     if (!room || room.phase === 'done') return;
     if (!window.history.state?.inBattle) window.history.pushState({ inBattle: true }, '');
     const handlePopState = () => {
+      if (pickingRef.current) {
+        setPickingFriends(false);
+        window.history.pushState({ inBattle: true }, '');
+        return;
+      }
       if (window.confirm('Leave this 1v1 challenge? You can rejoin from Mini Games.')) return;
       window.history.pushState({ inBattle: true }, '');
     };
@@ -107,6 +114,7 @@ export default function BattleLobby({game, code, uid, create, title, dialog = Fr
     try {
       await leagueRequest('invite', { action: 'send', code: friendCode, game, roomCode: code });
       setSent(s => ({ ...s, [friendCode]: true }));
+      setPickingFriends(false);
     } catch (e) {
       setFriendsErr(e.message || 'Could not send challenge.');
     } finally {
@@ -165,7 +173,7 @@ export default function BattleLobby({game, code, uid, create, title, dialog = Fr
         ) : null}
       </div>
 
-      <p className="mt-auto shrink-0 text-center text-[11px] text-slate-400">Invites stay active for 10 min on their Friends page.</p>
+      <p className="mt-auto shrink-0 text-center text-[11px] text-slate-400">Invites stay active for 10 min on Mini Games &amp; Friends.</p>
     </div></Dialog>;
   }
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Copy, Swords, Trophy } from 'lucide-react';
+import { Copy, Trophy } from 'lucide-react';
 import PageBackground from '../../../../components/PageBackground.jsx';
 import useDocumentTitle from '../../../../hooks/useDocumentTitle.js';
 import { useAuth } from '../../../../contexts/AuthContext.jsx';
@@ -14,13 +14,6 @@ const streakGames = [
   ['higher-or-lower', 'Higher or Lower'],
   ['career-path', 'Career Path'],
 ];
-const battleTitles = {
-  'stat-ladder': 'Stat Ladder',
-  'stat-auction': 'Stat Auction',
-  'stat-duel': 'Stat Duel',
-  'franchise-roulette': 'Franchise Roulette',
-  'blind-ranking': 'Blind Ranking',
-};
 const button = 'inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-xl bg-white/5 px-3.5 text-sm font-semibold hover:bg-white/10 disabled:opacity-50';
 const primary = 'inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-300 px-5 text-sm font-bold text-black hover:bg-emerald-200 disabled:opacity-50';
 const input = 'min-w-0 flex-1 rounded-xl border border-white/15 bg-black/40 px-3 py-2 text-base focus:border-emerald-300';
@@ -124,43 +117,12 @@ function FriendsContent({ uid }) {
     );
   }
 
-  const invites = me?.invites || [];
   const profile = me || cached;
 
   return <>
     {error && <p role="alert" className="rounded-xl border border-amber-300/30 bg-amber-300/10 px-3.5 py-2.5 text-sm text-amber-200">
       {error} <button className="ml-2 cursor-pointer font-semibold underline" onClick={reload}>Retry</button>
     </p>}
-    {invites.length > 0 && (
-      <section className="rounded-3xl border border-emerald-200/30 bg-emerald-200/[.06] p-4 sm:p-5 space-y-3">
-        <h2 className="flex items-center gap-2 text-sm font-bold text-emerald-200">
-          <Swords size={16} /> Incoming 1v1 challenges
-        </h2>
-        {invites.map(inv => (
-          <div key={inv.id} className="flex flex-wrap items-center gap-3 rounded-2xl border border-white/10 bg-[#0c0d10] p-3">
-            <LeagueAvatar name={inv.fromName} photo={inv.fromPhoto} />
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-bold text-white">{inv.fromName}</p>
-              <p className="text-xs text-slate-400">{battleTitles[inv.game] || inv.game} · 1v1</p>
-            </div>
-            <Link
-              to={`/mini-games/${inv.game}?battle=${inv.roomCode}`}
-              className="inline-flex min-h-10 items-center rounded-xl bg-emerald-300 px-4 text-sm font-bold text-black hover:bg-emerald-200"
-            >
-              Join
-            </Link>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => submit('invite', { action: 'dismiss', id: inv.id })}
-              className="min-h-10 cursor-pointer px-2 text-xs text-slate-400 hover:text-white"
-            >
-              Dismiss
-            </button>
-          </div>
-        ))}
-      </section>
-    )}
     <section className={panel}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
