@@ -178,9 +178,13 @@ const useAdSenseSlot = ({
       const main = mobile && host.closest('main');
       const padding = main ? parseFloat(getComputedStyle(main).paddingBottom) : 0;
       const arenaSpace = bounds ? bounds.bottom - rect.top : Infinity;
-      if ((bounds && arenaSpace < 250) || (mobile && space - padding < 270)) {
+      const arenaMobile = Boolean(bounds) && !window.matchMedia('(min-width: 768px)').matches;
+      if (arenaMobile && arenaSpace < 50) return;
+      if (arenaMobile || (bounds && arenaSpace < 250) || (mobile && space - padding < 270)) {
         const room = bounds ? arenaSpace : space;
-        ins.style.height = room >= 110 ? '100px' : '50px';
+        const height = arenaMobile && room >= 260 ? '250px' : room >= 110 ? '100px' : '50px';
+        ins.style.height = height;
+        host.style.minHeight = height;
         delete ins.dataset.adFormat;
         delete ins.dataset.fullWidthResponsive;
       }
@@ -266,14 +270,16 @@ export const AuctionRoomAd = ({
   className = '',
 }) => {
   const clientId = import.meta.env.VITE_ADSENSE_CLIENT_ID || DEFAULT_CLIENT_ID;
-
   const { adRef, isUnfilled, isAdBlocked } = useAdSenseSlot({ slot, clientId });
   if (!slot || !clientId || isUnfilled) return null;
 
   return (
     <div className={`w-full block text-center ${className}`}>
       {isAdBlocked ? <AdBlockedNotice compact /> : (
-        <div className="w-full text-center overflow-hidden">
+        <div className="w-full text-center overflow-hidden min-h-[50px]">
+          <span className="mb-1 block text-[9px] uppercase tracking-widest text-slate-500 md:hidden">
+            Advertisement
+          </span>
           <AdIns slot={slot} clientId={clientId} adRef={adRef} />
         </div>
       )}

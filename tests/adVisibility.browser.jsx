@@ -9,7 +9,7 @@ const check = (ok, message) => { if (!ok) throw Error(message); };
 
 async function run() {
   document.head.append(Object.assign(document.createElement('script'), { type: 'application/json', src: 'adsbygoogle.js' }));
-  document.head.append(Object.assign(document.createElement('style'), { textContent: 'main, section { width: 300px } main {height: 140px} main div, section div {min-height:50px}' }));
+  document.head.append(Object.assign(document.createElement('style'), { textContent: 'main, section { width: 300px } main {height: 140px} main div, section div {min-height:50px} main span { display: none }' }));
   window.adsbygoogle = [];
   const slots = [];
   window.IntersectionObserver = class {

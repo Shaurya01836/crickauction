@@ -34,7 +34,7 @@ function Play({ game }) {
           <AuctionRoomAd slot={AD_SLOTS.desktopLeft} />
         </aside>
 
-        <div className="mx-auto w-full max-w-4xl min-w-0 space-y-2.5 sm:space-y-5">
+        <div className="mx-auto w-full max-w-4xl min-w-0 space-y-2 sm:space-y-5">
           {game.question && (
             <>
               <div className="flex flex-wrap items-center justify-between gap-2 px-1">
@@ -65,7 +65,7 @@ function Play({ game }) {
                 </button>
               </div>
 
-              <section className="relative overflow-hidden rounded-[1.5rem] border border-white/10 bg-[#0c0d10] p-3 shadow-2xl sm:rounded-[2.2rem] sm:p-6 space-y-3 sm:space-y-4">
+              <section className="relative overflow-hidden rounded-[1.5rem] border border-white/10 bg-[#0c0d10] p-2.5 shadow-2xl sm:rounded-[2.2rem] sm:p-6 space-y-2 sm:space-y-4">
                 {!game.gameOver && game.question && (
                   <div aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-white/10">
                     <div
@@ -83,7 +83,7 @@ function Play({ game }) {
                     <h1 className="font-pixel text-base uppercase tracking-tight text-white sm:text-xl">
                       Who Never Played For <span className="text-rose-400">{game.question.team}</span>?
                     </h1>
-                    <p className="mt-1 text-xs text-slate-400">
+                    <p className={`mt-1 text-xs text-slate-400 ${game.gameOver ? '' : 'max-sm:sr-only'}`}>
                       {game.gameOver
                         ? (game.saving ? 'Saving best…'
                           : game.saveFailed ? "Couldn't save — tap Restart to retry"
@@ -102,7 +102,7 @@ function Play({ game }) {
                   )}
                 </div>
 
-                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3.5">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3.5">
                   {game.question.options.map((p) => {
                     const isOdd = p.id === game.question.oddPlayerId;
                     const isPicked = p.id === game.selectedId;
@@ -119,18 +119,18 @@ function Play({ game }) {
                         type="button"
                         disabled={revealed || game.busy}
                         onClick={() => game.submitPick(p.id)}
-                        className={`flex w-full cursor-pointer touch-manipulation items-center gap-3 rounded-xl border p-3 text-left transition-all max-sm:[@media(max-height:780px)]:py-1.5 sm:p-4 disabled:cursor-default ${cardCls}`}
+                        className={`flex w-full cursor-pointer touch-manipulation items-center gap-2.5 rounded-xl border p-2 text-left transition-all sm:gap-3 sm:p-4 disabled:cursor-default ${cardCls}`}
                       >
                         <PlayerAvatarImg
                           player={p}
-                          className="h-12 w-12 shrink-0 rounded-xl border border-white/10 bg-black/50 object-cover object-top sm:h-16 sm:w-16"
+                          className="h-11 w-11 shrink-0 rounded-xl border border-white/10 bg-black/50 object-cover object-top sm:h-16 sm:w-16"
                         />
                         <div className="min-w-0 flex-1">
                           <div className="font-pixel text-[8px] uppercase tracking-wider text-slate-400 sm:text-[9px]">
                             {p.role}{p.country ? ` · ${p.country}` : ''}
                           </div>
-                          <div className="mt-0.5 truncate text-sm font-black text-white sm:text-base">{p.name}</div>
-                          <div className="mt-0.5 text-[11px] text-slate-400">
+                          <div className="truncate text-sm font-black leading-tight text-white sm:mt-0.5 sm:text-base">{p.name}</div>
+                          <div className="text-[11px] leading-tight text-slate-400 sm:mt-0.5">
                             {revealed ? (p.teams || []).join(' · ') : `${p.m} IPL matches`}
                           </div>
                         </div>

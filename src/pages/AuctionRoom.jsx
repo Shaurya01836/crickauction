@@ -2020,9 +2020,9 @@ const AuctionRoom = () => {
                         )}
                      </AnimatePresence>
 
-                     {/* Arena Ad Slot (bottom half of mobile 50/50 split) */}
+                     {/* Arena Ad Slot (separated from Place Bid / Pass on mobile) */}
                      <AuctionRoomAd
-                        className="w-full mt-0 sm:mt-2 mb-2 sm:mb-6"
+                        className="w-full mt-6 md:mt-2 mb-2 md:mb-6"
                      />
                   </div>
                </main>
