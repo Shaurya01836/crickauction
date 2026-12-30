@@ -20,7 +20,7 @@ const pacers = new Set([
   'Chris Jordan', 'Navdeep Saini', 'Kartik Tyagi', 'Wayne Parnell', 'Matheesha Pathirana',
   'Andrew Tye', 'Vijaykumar Vyshak', 'Anshul Kamboj', 'Basil Thampi', 'Jasprit Bumrah',
   'Arshdeep Singh', 'Lasith Malinga', 'Umesh Yadav', 'Zaheer Khan', 'Prasidh Krishna',
-  'Mukesh Kumar', 'Harshit Rana', 'Umran Malik', 'Mark Wood', 'Akash Deep',
+  'Mukesh Kumar', 'Harshit Rana', 'Umran Malik', 'Mark Wood', 'Akash Deep', 'Arshad Khan',
 ]);
 
 // Cricsheet IPL innings, most frequent band: 1–3, 4–5 or 6+. Ties favor the earlier band.

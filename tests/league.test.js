@@ -5,7 +5,10 @@ import { readFileSync } from 'node:fs';
 import { generateKeyPairSync, sign } from 'node:crypto';
 import worker from '../cloudflare/worker.js';
 import dataset from '../public/data/ipl-mini-games.json' with { type: 'json' };
-import { getCareerPathPool } from '../src/features/mini-games/career-path/engine/careerPathEngine.js';
+import { getCareerPathPool, pickCareerPathTarget } from '../src/features/mini-games/career-path/engine/careerPathEngine.js';
+import { createNextQuestion, evaluateComparison } from '../src/features/mini-games/higher-or-lower/engine/comparisonEngine.js';
+import { createOddOneOutQuestion } from '../src/features/mini-games/odd-one-out/engine/oddOneOutEngine.js';
+import { createSeededRng } from '../src/features/mini-games/shared/utils/seededRandom.js';
 
 const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
 function token(sub, name, picture) {
@@ -117,7 +120,7 @@ test('automatic play uses the verified display name and keeps one account, code,
   now += 1000;
   const next = await request(path, { action: 'answer', turn: one.turn, pick, reveal: true });
   assert.equal(next.question.statKey, 'f6');
-  assert.equal(next.question.deadline - now, 10900);
+  assert.equal(next.question.deadline - now, 10700);
   assert.equal((await request(path, { ...open, replace: next.turn })).turn, next.turn);
   await request('me', { action: 'sync' }, 'New Captain');
   const updated = await request('me');
@@ -445,4 +448,49 @@ test('reopening a zero-streak run starts a fresh turn instead of resuming an old
   assert.ok(reopened.question);
   assert.notEqual(reopened.turn, first.turn);
   assert.equal(reopened.question.deadline, now + 10000);
+});
+
+test('hybrid replay verifies seeded streaks, ignores client scores, blocks duplicates and expiration', async t => {
+  let now = Date.now();
+  t.mock.method(Date, 'now', () => now);
+  const { call } = setup(t);
+
+  // Higher or Lower valid replay + forged score ignored + duplicate rejected.
+  const holSess = await call('r1', 'play?game=higher-or-lower', { action: 'session', category: 'r' });
+  const holRng = createSeededRng(holSess.seed);
+  const answers = [];
+  let prev = null;
+  let recent = [];
+  for (let i = 0; i < 3; i++) {
+    const q = createNextQuestion(dataset.players, prev, 'r', recent, holRng);
+    answers.push(evaluateComparison(q.left, q.right, q.statKey, 'higher').correct ? 'higher' : 'lower');
+    recent = i === 0 ? [q.left.id, q.right.id] : [...recent.slice(-14), q.right.id];
+    prev = q.right;
+  }
+  const wrongQ = createNextQuestion(dataset.players, prev, 'r', recent, holRng);
+  answers.push(evaluateComparison(wrongQ.left, wrongQ.right, wrongQ.statKey, 'higher').correct ? 'lower' : 'higher');
+  const saved = await call('r1', 'play?game=higher-or-lower', { action: 'replay', sessionId: holSess.sessionId, answers, score: 999 });
+  assert.deepEqual(saved, { best: 3, verifiedStreak: 3, saved: true });
+  await call('r1', 'play?game=higher-or-lower', { action: 'replay', sessionId: holSess.sessionId, answers }, 409);
+  assert.equal((await call(null, 'top?game=higher-or-lower'))[0].best, 3);
+
+  // Odd One Out valid replay.
+  const oooSess = await call('r1', 'play?game=odd-one-out', { action: 'session' });
+  const oooRng = createSeededRng(oooSess.seed);
+  const q0 = createOddOneOutQuestion(dataset.players, [], oooRng);
+  const q1 = createOddOneOutQuestion(dataset.players, [q0.oddPlayerId], oooRng);
+  const oooRes = await call('r1', 'play?game=odd-one-out', { action: 'replay', sessionId: oooSess.sessionId, answers: [q0.oddPlayerId, q1.oddPlayerId] });
+  assert.equal(oooRes.verifiedStreak, 2);
+
+  // Career Path valid replay + invalid guess rejected.
+  const cpSess = await call('r1', 'play?game=career-path', { action: 'session' });
+  const cpPool = getCareerPathPool(dataset.players);
+  const t0 = pickCareerPathTarget(cpPool, [], `${cpSess.seed}:0`);
+  const cpRes = await call('r1', 'play?game=career-path', { action: 'replay', sessionId: cpSess.sessionId, answers: [[t0.id]] });
+  assert.equal(cpRes.verifiedStreak, 1);
+
+  // Expired session rejected.
+  const expSess = await call('r1', 'play?game=higher-or-lower', { action: 'session', category: 'r' });
+  now += 31 * 60_000;
+  await call('r1', 'play?game=higher-or-lower', { action: 'replay', sessionId: expSess.sessionId, answers: ['higher'] }, 409);
 });

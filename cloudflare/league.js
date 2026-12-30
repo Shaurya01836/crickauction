@@ -84,7 +84,8 @@ export async function league(request, env, ctx, json, checkRateLimit) {
   let input;
   if (request.method === 'POST') {
     const size = Number(request.headers.get('content-length'));
-    if (!(size > 0 && size <= 1024)) return fail('Invalid request size.', 413);
+    const maxSize = route === 'play' ? 16384 : 1024;
+    if (!(size > 0 && size <= maxSize)) return fail('Invalid request size.', 413);
     try { input = await request.json(); } catch { return fail('Invalid request.'); }
     if (!input || typeof input !== 'object') return fail('Invalid request.');
   }
@@ -101,7 +102,7 @@ export async function league(request, env, ctx, json, checkRateLimit) {
   if (!limit.allowed) return json({ error: 'Too many league requests. Please try again shortly.', retryAfter: limit.retryAfter },
     429, { 'Retry-After': String(limit.retryAfter), 'Cache-Control': 'no-store' });
   let member = await db.prepare('SELECT code,name,uid,photo FROM league_members WHERE uid=?').bind(uid).first();
-  const opening = route === 'play' && games.includes(game) && input?.action === 'open';
+  const opening = route === 'play' && games.includes(game) && (input?.action === 'open' || input?.action === 'session');
   const profile = route === 'me' && input?.action === 'friends';
   const rename = route === 'me' && input?.action === 'sync';
   if (opening || profile || rename) {
@@ -152,7 +153,7 @@ export async function league(request, env, ctx, json, checkRateLimit) {
   if (!member) return fail('Create a ranked profile first.', 403);
   const { code } = member;
   const { action, code: other } = input;
-  if (route === 'play' && games.includes(game) && (opening || action === 'start' || (action === 'answer' && typeof input.turn === 'string'))) {
+  if (route === 'play' && games.includes(game) && (opening || action === 'start' || (action === 'answer' && typeof input.turn === 'string') || (action === 'replay' && typeof input.sessionId === 'string'))) {
     return play(db, code, game, input, reply, receivedAt);
   }
   if (route === 'invite') {

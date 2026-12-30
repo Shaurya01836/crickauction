@@ -19,12 +19,22 @@ export function getPlayerStatValue(player, statKey) {
   return Number(val);
 }
 
+const EXCLUDED_LEGACY = new Set([
+  'Pawan Negi', 'Mithun Manhas', 'Murali Kartik', 'Shadab Jakati',
+  'Abhishek Nayar', 'David Hussey', 'Venugopal Rao', 'Brad Hodge',
+  'Siddharth Trivedi', 'Subramaniam Badrinath', 'Rajat Bhatia', 'Manoj Tiwary',
+]);
+
+export const isPopularPlayer = (p) =>
+  !EXCLUDED_LEGACY.has(p.name) && (p.m || 0) >= ((p.yrs?.[1] || 0) >= 2023 ? 15 : 50);
+
 export function getEligiblePlayersForStat(players, statKey) {
   return players.filter((p) => {
+    if (!isPopularPlayer(p)) return false;
     const val = getPlayerStatValue(p, statKey);
     if (val === null) return false;
-    if (statKey === 'r' || statKey === 'f6' || statKey === 'f4' || statKey === 'hs') return (p.m || 0) >= 15 && val > 0;
-    if (statKey === 'w') return (p.m || 0) >= 15 && val > 0;
+    if (statKey === 'r' || statKey === 'f6' || statKey === 'f4' || statKey === 'hs') return val > 0;
+    if (statKey === 'w') return val > 0;
     if (statKey === 'c100') return (p.m || 0) >= 40;
     if (statKey === 'm') return val >= 10;
     return true;

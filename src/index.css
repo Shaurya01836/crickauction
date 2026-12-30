@@ -368,3 +368,8 @@ button, .no-select {
 .animate-mg-shake {
   animation: mg-shake 0.38s ease-in-out;
 }
+
+@keyframes mg-timer-shrink {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}

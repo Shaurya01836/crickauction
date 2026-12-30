@@ -1,11 +1,12 @@
 import { createSeededRng } from '../../shared/utils/seededRandom.js';
 import { roleHint } from '../../shared/utils/roleHint.js';
+import { isPopularPlayer } from '../../higher-or-lower/engine/statCategories.js';
 
 export const CAREER_PATH_MAX_TRIES = 3;
 
 export function getCareerPathPool(players) {
   return players.filter(
-    (p) => Array.isArray(p.teams) && p.teams.length >= 2 && (p.m || 0) >= 25 && Boolean(p.country)
+    (p) => isPopularPlayer(p) && (p.m || 0) >= 25 && Array.isArray(p.teams) && p.teams.length >= 2 && Boolean(p.country)
   );
 }
 

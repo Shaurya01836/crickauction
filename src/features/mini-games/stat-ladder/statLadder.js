@@ -1,3 +1,5 @@
+import { isPopularPlayer } from '../higher-or-lower/engine/statCategories.js';
+
 export const STAT_LADDER_ROUNDS = 5;
 export const STAT_LADDER_TIMER_MS = 15_000;
 
@@ -36,14 +38,15 @@ const stripCard = (p, stat) => ({
 });
 
 export function drawStatLadder(players, { rounds = STAT_LADDER_ROUNDS, rng = Math.random, previousGoalId = null } = {}) {
-  const candidates = LADDER_GOALS.filter(g => players.filter(g.pool).length >= rounds * 4);
+  const popular = players.filter(isPopularPlayer);
+  const candidates = LADDER_GOALS.filter(g => popular.filter(g.pool).length >= rounds * 4);
   const nonRepeat = candidates.filter(g => g.id !== previousGoalId);
   const poolGoals = nonRepeat.length ? nonRepeat : candidates;
   const chosenGoal = poolGoals[Math.floor(rng() * poolGoals.length)];
 
   // Sort by the goal stat and draw 4 players from each distinct tier so every choice is close.
   const statKey = chosenGoal.stat || chosenGoal.id;
-  const sorted = players.filter(chosenGoal.pool).sort((a, b) => (a[statKey] || 0) - (b[statKey] || 0));
+  const sorted = popular.filter(chosenGoal.pool).sort((a, b) => (a[statKey] || 0) - (b[statKey] || 0));
   const seg = Math.floor(sorted.length / rounds);
   const tierOrder = shuffle(Array.from({ length: rounds }, (_, i) => i), rng);
   const rungs = tierOrder.map((t, i) => {

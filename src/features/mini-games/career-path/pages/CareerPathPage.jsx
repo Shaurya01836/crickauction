@@ -65,7 +65,14 @@ function Play({ game }) {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h1 className="font-pixel text-sm uppercase tracking-tight text-white sm:text-xl">Career Path</h1>
-                    <p className="mt-0.5 text-[11px] text-slate-400 sm:mt-1 sm:text-xs">Name the cricketer from their IPL journey</p>
+                    <p className="mt-0.5 text-[11px] text-slate-400 sm:mt-1 sm:text-xs">
+                      {game.gameOver
+                        ? (game.saving ? 'Saving best…'
+                          : game.saveFailed ? "Couldn't save — tap Restart to retry"
+                          : game.isNewBest ? 'New best!'
+                          : 'Name the cricketer from their IPL journey')
+                        : 'Name the cricketer from their IPL journey'}
+                    </p>
                   </div>
                   {!game.isFinished ? (
                     <button

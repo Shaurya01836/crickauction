@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import { Check, Clock, Download, Flame, RotateCcw, Trophy } from 'lucide-react';
+import { useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { Clock, Flame, RotateCcw, Trophy } from 'lucide-react';
 import PageBackground from '../../../../components/PageBackground.jsx';
 import { AD_SLOTS } from '../../../../lib/adSlots.js';
 import { AuctionRoomAd } from '../../../../components/AdSlot.jsx';
@@ -10,7 +11,6 @@ import StreakGame from '../../shared/components/StreakGame.jsx';
 import { HOL_CATEGORIES, HOL_CATEGORY_BY_ID, getPlayerStatValue } from '../engine/statCategories.js';
 import { useHigherOrLower } from '../hooks/useHigherOrLower.js';
 import ComparisonPlayerCard from '../components/ComparisonPlayerCard.jsx';
-import { downloadMiniGameScoreCard } from '../../shared/utils/shareScoreCard.js';
 
 export default function HigherOrLowerPage() {
   useDocumentTitle();
@@ -24,12 +24,6 @@ function Practice({ players }) {
 }
 
 function Play({ game }) {
-
-  const [saved, setSaved] = useState(false);
-  const savedTimerRef = useRef(null);
-
-  useEffect(() => () => clearTimeout(savedTimerRef.current), []);
-
   useEffect(() => {
     if (game.busy) return;
     const onKeyDown = (e) => {
@@ -62,30 +56,6 @@ function Play({ game }) {
   const statMeta = game.question ? HOL_CATEGORY_BY_ID.get(game.question.statKey) : null;
   const leftVal = game.question ? getPlayerStatValue(game.question.left, game.question.statKey) : null;
   const rightVal = game.question ? getPlayerStatValue(game.question.right, game.question.statKey) : null;
-
-  const handleDownloadCard = async () => {
-    const categoryLabel = HOL_CATEGORY_BY_ID.get(game.category)?.label || 'Mixed Mode';
-    await downloadMiniGameScoreCard(
-      {
-        gameTitle: 'Higher or Lower',
-        categoryLabel,
-        scoreLabel: 'Score',
-        scoreValue: game.streak,
-        statusLabel: game.timeLeft <= 0 ? "Time's Up" : 'Game Over',
-        matchup: game.question && statMeta ? {
-          left: game.question.left,
-          right: game.question.right,
-          statLabel: statMeta.label,
-          leftValue: leftVal !== null ? statMeta.format(leftVal) : '—',
-          rightValue: rightVal !== null ? statMeta.format(rightVal) : '—',
-        } : null,
-      },
-      `crickauction-higher-lower-streak-${game.streak}.png`
-    );
-    setSaved(true);
-    clearTimeout(savedTimerRef.current);
-    savedTimerRef.current = setTimeout(() => setSaved(false), 2000);
-  };
 
   return (
     <div className="relative min-h-screen bg-transparent text-white">
@@ -128,12 +98,41 @@ function Play({ game }) {
               </button>
             </div>
 
-            <section className="rounded-[1.5rem] border border-white/10 bg-[#0c0d10] p-3 shadow-2xl sm:rounded-[2.2rem] sm:p-6 space-y-2.5 sm:space-y-4">
-              <div>
-                <h1 className="font-pixel text-base uppercase tracking-tight text-white sm:text-xl">
-                  Higher or Lower
-                </h1>
-                <p className="mt-1 text-xs text-slate-400">Unlimited IPL Stat Streak</p>
+            <section className="relative overflow-hidden rounded-[1.5rem] border border-white/10 bg-[#0c0d10] p-3 shadow-2xl sm:rounded-[2.2rem] sm:p-6 space-y-2.5 sm:space-y-4">
+              {!game.gameOver && game.question && (
+                <div aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-white/10">
+                  <div
+                    key={`${game.category}-${game.question.left?.id}-${game.question.right?.id}-${game.question.statKey}`}
+                    className={`h-full origin-left ${game.timeLeft <= 3 ? 'bg-red-400' : 'bg-emerald-300'}`}
+                    style={{
+                      animation: 'mg-timer-shrink 10s linear forwards',
+                      animationPlayState: game.revealed ? 'paused' : 'running',
+                    }}
+                  />
+                </div>
+              )}
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <h1 className="font-pixel text-base uppercase tracking-tight text-white sm:text-xl">
+                    Higher or Lower
+                  </h1>
+                  <p className="mt-1 text-xs text-slate-400">
+                    {game.gameOver
+                      ? (game.saving ? 'Saving best…'
+                        : game.saveFailed ? "Couldn't save — tap Restart to retry"
+                        : game.isNewBest ? 'New best!'
+                        : game.timeLeft <= 0 ? "Time's up!" : 'Game over')
+                      : 'Unlimited IPL Stat Streak'}
+                  </p>
+                </div>
+                {game.gameOver && game.leaderboardUrl && (
+                  <Link
+                    to={game.leaderboardUrl}
+                    className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-amber-300/30 bg-amber-300/10 px-2.5 py-1.5 font-pixel text-[9px] uppercase tracking-wider text-amber-200 hover:bg-amber-300/20"
+                  >
+                    <Trophy size={11} /> Ranks
+                  </Link>
+                )}
               </div>
 
               <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
@@ -153,32 +152,6 @@ function Play({ game }) {
                   </button>
                 ))}
               </div>
-
-              {game.feedback && (
-                <div
-                  role="status"
-                  className={`flex flex-wrap items-center justify-between gap-2 sm:gap-3 rounded-xl border px-3 py-2 text-xs font-semibold ${
-                    game.feedback.type === 'correct'
-                      ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200'
-                      : 'border-red-500/30 bg-red-500/10 text-red-200'
-                  }`}
-                >
-                  <span>{game.feedback.text}</span>
-                  {game.gameOver && (
-                    <button
-                      type="button"
-                      onClick={handleDownloadCard}
-                      className={`inline-flex shrink-0 cursor-pointer touch-manipulation items-center gap-1.5 rounded-lg border px-3 py-1.5 font-pixel text-[9px] uppercase tracking-wider transition-colors ${
-                        saved
-                          ? 'border-emerald-400/50 bg-emerald-500/20 text-emerald-200'
-                          : 'border-white/20 bg-white/10 text-white hover:bg-white/20'
-                      }`}
-                    >
-                      {saved ? <Check size={12} /> : <Download size={12} />} {saved ? 'Saved!' : 'Download'}
-                    </button>
-                  )}
-                </div>
-              )}
 
               {game.question && statMeta && (
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">

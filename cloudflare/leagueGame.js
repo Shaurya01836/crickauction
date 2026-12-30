@@ -1,6 +1,7 @@
 import dataset from '../public/data/ipl-mini-games.json' with { type: 'json' };
 import { HOL_CATEGORY_BY_ID } from '../src/features/mini-games/higher-or-lower/engine/statCategories.js';
 import { REVEAL_MS } from '../src/features/mini-games/shared/utils/advanceTimer.js';
+import { createSeededRng } from '../src/features/mini-games/shared/utils/seededRandom.js';
 import { createOddOneOutQuestion } from '../src/features/mini-games/odd-one-out/engine/oddOneOutEngine.js';
 import { createNextQuestion, evaluateComparison } from '../src/features/mini-games/higher-or-lower/engine/comparisonEngine.js';
 import { buildCareerClues, CAREER_PATH_MAX_TRIES, getCareerPathPool, pickCareerPathTarget } from '../src/features/mini-games/career-path/engine/careerPathEngine.js';
@@ -66,8 +67,85 @@ export async function recoverRun(db, code, game, reply, receivedAt) {
   return reply(snapshot(state, row.turn, row.streak, row.best, receivedAt));
 }
 
+const SESSION_TTL_MS = 30 * 60_000;
+const MAX_REPLAY_LEN = 500;
+
+function replayStreak(game, seed, category, answers) {
+  if (!Array.isArray(answers) || answers.length > MAX_REPLAY_LEN) return null;
+  let score = 0;
+  if (game === 'career-path') {
+    let recent = [];
+    for (let i = 0; i < answers.length; i++) {
+      const guesses = answers[i];
+      if (!Array.isArray(guesses) || !guesses.length || guesses.length > CAREER_PATH_MAX_TRIES) return null;
+      const target = pickCareerPathTarget(career, recent, `${seed}:${i}`);
+      if (!target) return null;
+      const seen = new Set();
+      let hit = false;
+      for (const gid of guesses) {
+        if (typeof gid !== 'string' || seen.has(gid) || !career.some(p => p.id === gid)) return null;
+        seen.add(gid);
+        if (gid === target.id) { hit = true; break; }
+      }
+      if (!hit) break;
+      score++;
+      recent = [...recent.slice(-15), target.id];
+    }
+    return score;
+  }
+  const rng = createSeededRng(seed);
+  let recent = [];
+  let prev = null;
+  for (let i = 0; i < answers.length; i++) {
+    const pick = answers[i];
+    if (game === 'odd-one-out') {
+      const q = createOddOneOutQuestion(players, recent, rng);
+      if (!q || !q.options.some(o => o.id === pick)) return null;
+      if (pick !== q.oddPlayerId) break;
+      score++;
+      recent = [...recent.slice(-14), q.oddPlayerId];
+    } else {
+      const q = createNextQuestion(players, prev, category, recent, rng);
+      if (!q || (pick !== 'higher' && pick !== 'lower')) return null;
+      if (!evaluateComparison(q.left, q.right, q.statKey, pick).correct) break;
+      score++;
+      recent = i === 0 ? [q.left.id, q.right.id] : [...recent.slice(-14), q.right.id];
+      prev = q.right;
+    }
+  }
+  return score;
+}
+
 export async function play(db, code, game, input, reply, receivedAt) {
   const turn = crypto.randomUUID();
+  if (input.action === 'session') {
+    const category = input.category ?? 'mixed';
+    if (!HOL_CATEGORY_BY_ID.has(category)) return reply({ error: 'Unknown category.' }, 400);
+    const issuedAt = Date.now();
+    const expiresAt = issuedAt + SESSION_TTL_MS;
+    const seed = crypto.randomUUID();
+    const state = { mode: 'replay', seed, category, issuedAt, expiresAt, used: false, runId: turn };
+    const saved = await db.prepare(`INSERT INTO league_runs(code,game,turn,state,streak) VALUES (?,?,?,?,0)
+      ON CONFLICT(code,game) DO UPDATE SET turn=excluded.turn,state=excluded.state,streak=0
+      RETURNING best`).bind(code, game, turn, JSON.stringify(state)).first();
+    return reply({ sessionId: turn, seed, category, best: saved?.best ?? 0, expiresAt, now: issuedAt });
+  }
+  if (input.action === 'replay') {
+    const row = await db.prepare('SELECT state,best FROM league_runs WHERE code=? AND game=? AND turn=?')
+      .bind(code, game, input.sessionId).first();
+    if (!row?.state) return reply({ error: 'Session expired or already submitted.' }, 409);
+    const state = JSON.parse(row.state);
+    if (state.mode !== 'replay' || state.used) return reply({ error: 'Session already submitted.' }, 409);
+    if (receivedAt > state.expiresAt) return reply({ error: 'Session expired. Start a new run.' }, 409);
+    const verified = replayStreak(game, state.seed, state.category, input.answers);
+    if (verified === null) return reply({ error: 'Invalid replay data.' }, 400);
+    const consumed = { ...state, used: true, finished: { verified } };
+    const saved = await db.prepare(`UPDATE league_runs SET turn=?, state=?, streak=?, best=max(best, ?)
+      WHERE code=? AND game=? AND turn=? RETURNING best`)
+      .bind(turn, JSON.stringify(consumed), verified, verified, code, game, input.sessionId).first();
+    if (!saved) return reply({ error: 'Session already submitted.' }, 409);
+    return reply({ best: saved.best, verifiedStreak: verified, saved: verified > row.best });
+  }
   if (input.action === 'start' || input.action === 'open') {
     const category = input.category ?? 'mixed';
     if (!HOL_CATEGORY_BY_ID.has(category)) return reply({ error: 'Unknown category.' }, 400);

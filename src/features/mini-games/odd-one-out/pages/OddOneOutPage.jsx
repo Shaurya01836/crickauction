@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { Check, Clock, Download, Flame, RotateCcw, Trophy } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Clock, Flame, RotateCcw, Trophy } from 'lucide-react';
 import PageBackground from '../../../../components/PageBackground.jsx';
 import { AD_SLOTS } from '../../../../lib/adSlots.js';
 import { AuctionRoomAd } from '../../../../components/AdSlot.jsx';
@@ -8,7 +8,6 @@ import StatGameBottomAd from '../../shared/components/StatGameBottomAd.jsx';
 import MiniGameHeader from '../../shared/components/MiniGameHeader.jsx';
 import StreakGame from '../../shared/components/StreakGame.jsx';
 import PlayerAvatarImg from '../../shared/components/PlayerAvatarImg.jsx';
-import { downloadMiniGameScoreCard } from '../../shared/utils/shareScoreCard.js';
 import { useOddOneOut } from '../hooks/useOddOneOut.js';
 
 export default function OddOneOutPage() {
@@ -23,36 +22,7 @@ function Practice({ players }) {
 }
 
 function Play({ game }) {
-  const [saved, setSaved] = useState(false);
-  const savedTimerRef = useRef(null);
-
-  useEffect(() => () => clearTimeout(savedTimerRef.current), []);
-
   const revealed = game.selectedId !== null || game.gameOver;
-
-  const handleDownloadCard = async () => {
-    await downloadMiniGameScoreCard(
-      {
-        gameTitle: 'Odd One Out',
-        categoryLabel: game.question ? `Never Played For ${game.question.team}` : '',
-        scoreLabel: 'Score',
-        scoreValue: game.streak,
-        statusLabel: game.timeLeft <= 0 ? "Time's Up" : 'Game Over',
-        oddOneOut: game.question
-          ? {
-              team: game.question.team,
-              options: game.question.options,
-              oddPlayerId: game.question.oddPlayerId,
-              selectedId: game.selectedId,
-            }
-          : null,
-      },
-      `crickauction-odd-one-out-streak-${game.streak}.png`
-    );
-    setSaved(true);
-    clearTimeout(savedTimerRef.current);
-    savedTimerRef.current = setTimeout(() => setSaved(false), 2000);
-  };
 
   return (
     <div className="relative min-h-screen bg-transparent text-white">
@@ -95,41 +65,42 @@ function Play({ game }) {
                 </button>
               </div>
 
-              <section className="rounded-[1.5rem] border border-white/10 bg-[#0c0d10] p-3 shadow-2xl sm:rounded-[2.2rem] sm:p-6 space-y-3 sm:space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
+              <section className="relative overflow-hidden rounded-[1.5rem] border border-white/10 bg-[#0c0d10] p-3 shadow-2xl sm:rounded-[2.2rem] sm:p-6 space-y-3 sm:space-y-4">
+                {!game.gameOver && game.question && (
+                  <div aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-white/10">
+                    <div
+                      key={`${game.question.team}-${game.question.options.map(p => p.id).join('-')}`}
+                      className={`h-full origin-left ${game.timeLeft <= 3 ? 'bg-red-400' : 'bg-emerald-300'}`}
+                      style={{
+                        animation: 'mg-timer-shrink 10s linear forwards',
+                        animationPlayState: revealed ? 'paused' : 'running',
+                      }}
+                    />
+                  </div>
+                )}
+                <div className="flex items-center justify-between gap-2">
+                  <div className="min-w-0">
                     <h1 className="font-pixel text-base uppercase tracking-tight text-white sm:text-xl">
                       Who Never Played For <span className="text-rose-400">{game.question.team}</span>?
                     </h1>
-                    <p className="mt-1 text-xs text-slate-400 max-sm:[@media(max-height:780px)]:sr-only">3 played for {game.question.team}, 1 didn&apos;t — tap the odd one out</p>
+                    <p className="mt-1 text-xs text-slate-400">
+                      {game.gameOver
+                        ? (game.saving ? 'Saving best…'
+                          : game.saveFailed ? "Couldn't save — tap Restart to retry"
+                          : game.isNewBest ? 'New best!'
+                          : game.timeLeft <= 0 ? "Time's up!" : 'Game over')
+                        : `3 played for ${game.question.team}, 1 didn't`}
+                    </p>
                   </div>
+                  {game.gameOver && game.leaderboardUrl && (
+                    <Link
+                      to={game.leaderboardUrl}
+                      className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-amber-300/30 bg-amber-300/10 px-2.5 py-1.5 font-pixel text-[9px] uppercase tracking-wider text-amber-200 hover:bg-amber-300/20"
+                    >
+                      <Trophy size={11} /> Ranks
+                    </Link>
+                  )}
                 </div>
-
-                {game.feedback && (
-                  <div
-                    role="status"
-                    className={`flex flex-wrap items-center justify-between gap-2 sm:gap-3 rounded-xl border px-3 py-2 text-xs font-semibold ${
-                      game.feedback.type === 'correct'
-                        ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200'
-                        : 'border-red-500/30 bg-red-500/10 text-red-200'
-                    }`}
-                  >
-                    <span>{game.feedback.text}</span>
-                    {game.gameOver && (
-                      <button
-                        type="button"
-                        onClick={handleDownloadCard}
-                        className={`inline-flex shrink-0 cursor-pointer touch-manipulation items-center gap-1.5 rounded-lg border px-3 py-1.5 font-pixel text-[9px] uppercase tracking-wider transition-colors ${
-                          saved
-                            ? 'border-emerald-400/50 bg-emerald-500/20 text-emerald-200'
-                            : 'border-white/20 bg-white/10 text-white hover:bg-white/20'
-                        }`}
-                      >
-                        {saved ? <Check size={12} /> : <Download size={12} />} {saved ? 'Saved!' : 'Download'}
-                      </button>
-                    )}
-                  </div>
-                )}
 
                 <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3.5">
                   {game.question.options.map((p) => {

@@ -44,13 +44,23 @@ export async function leagueRequest(path, body, signal) {
     throw new Error('Could not load your ranked profile. Please refresh.');
   }
   if (path.startsWith('play?')) {
-    if (!result?.turn) throw new Error('Unable to confirm your turn. Check the saved run.');
-    if (result.question?.deadline) {
-      // Reserve travel time for both the question and the answer, excluding server work.
-      const received = performance.now();
-      // After an early timeout check, wait the full remaining interval before checking again.
-      const travel = body?.pick === null ? 0 : Math.max(0, received - sent - (result.now - result.receivedAt));
-      result.end = received + result.question.deadline - result.now - travel;
+    if (body?.action === 'session') {
+      if (typeof result?.sessionId !== 'string' || typeof result?.seed !== 'string') {
+        throw new Error('Could not start your game session. Please try again.');
+      }
+    } else if (body?.action === 'replay') {
+      if (!Number.isSafeInteger(result?.best) || !Number.isSafeInteger(result?.verifiedStreak)) {
+        throw new Error('Could not verify your score. Please try again.');
+      }
+    } else {
+      if (!result?.turn) throw new Error('Unable to confirm your turn. Check the saved run.');
+      if (result.question?.deadline) {
+        // Reserve travel time for both the question and the answer, excluding server work.
+        const received = performance.now();
+        // After an early timeout check, wait the full remaining interval before checking again.
+        const travel = body?.pick === null ? 0 : Math.max(0, received - sent - (result.now - result.receivedAt));
+        result.end = received + result.question.deadline - result.now - travel;
+      }
     }
   }
   return result;
