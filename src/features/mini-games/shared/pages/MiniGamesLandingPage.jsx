@@ -82,11 +82,23 @@ export default function MiniGamesLandingPage() {
 
   useEffect(() => {
     if (!signedInUid) return;
-    const controller = new AbortController();
-    leagueRequest('invites', null, controller.signal)
-      .then(list => { if (!controller.signal.aborted && Array.isArray(list)) setInvites(list); })
-      .catch(() => { /* silent — never block mini-games hub */ });
-    return () => controller.abort();
+    let controller;
+    let lastChecked = 0;
+    const loadInvites = () => {
+      if (document.visibilityState !== 'visible' || Date.now() - lastChecked < 30_000) return;
+      lastChecked = Date.now();
+      controller?.abort();
+      controller = new AbortController();
+      leagueRequest('invites', null, controller.signal)
+        .then(list => { if (!controller.signal.aborted && Array.isArray(list)) setInvites(list); })
+        .catch(() => { /* silent — never block mini-games hub */ });
+    };
+    loadInvites();
+    document.addEventListener('visibilitychange', loadInvites);
+    return () => {
+      document.removeEventListener('visibilitychange', loadInvites);
+      controller?.abort();
+    };
   }, [signedInUid]);
 
   async function dismissInvite(id) {
@@ -98,35 +110,35 @@ export default function MiniGamesLandingPage() {
     <div className="relative min-h-screen text-white">
       <PageBackground showArt={false} />
       <MiniGameHeader />
-      <main className="relative z-10 mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-12 lg:py-16">
-        {invites.length > 0 && (
-          <div
-            role="status"
-            aria-live="polite"
-            className="fixed inset-x-3 top-3 z-50 mx-auto max-w-md space-y-2 sm:left-auto sm:right-4 sm:top-4 sm:mx-0 sm:w-96"
-          >
-            {invites.map(inv => (
-              <div key={inv.id} className="flex items-center gap-3 rounded-2xl border border-emerald-300/40 bg-[#0c0d10]/95 px-3.5 py-2.5 text-sm shadow-2xl shadow-black/60 backdrop-blur-md">
-                <LeagueAvatar name={inv.fromName} photo={inv.fromPhoto} />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-semibold text-white">{inv.fromName} challenged you</p>
-                  <p className="text-xs text-emerald-200">{gameTitles[inv.game] || inv.game} · 1v1</p>
-                </div>
-                <Link to={`/mini-games/${inv.game}?battle=${inv.roomCode}`} onClick={() => dismissInvite(inv.id)} className="shrink-0 rounded-lg bg-emerald-200 px-3 py-1.5 text-xs font-bold text-black hover:bg-emerald-100">
-                  Join
-                </Link>
-                <button
-                  type="button"
-                  aria-label="Dismiss challenge"
-                  onClick={() => dismissInvite(inv.id)}
-                  className="shrink-0 rounded-lg p-1 text-slate-300 hover:bg-white/10 hover:text-white cursor-pointer"
-                >
-                  <X size={16} />
-                </button>
+      {invites.length > 0 && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed inset-x-3 top-3 z-[100] mx-auto max-w-md space-y-2 sm:left-auto sm:right-4 sm:top-4 sm:mx-0 sm:w-96"
+        >
+          {invites.map(inv => (
+            <div key={inv.id} className="flex items-center gap-3 rounded-2xl border border-emerald-300/40 bg-[#0c0d10]/95 px-3.5 py-2.5 text-sm shadow-2xl shadow-black/60 backdrop-blur-md">
+              <LeagueAvatar name={inv.fromName} photo={inv.fromPhoto} />
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-semibold text-white">{inv.fromName} challenged you</p>
+                <p className="text-xs text-emerald-200">{gameTitles[inv.game] || inv.game} · 1v1</p>
               </div>
-            ))}
-          </div>
-        )}
+              <Link to={`/mini-games/${inv.game}?battle=${inv.roomCode}`} onClick={() => dismissInvite(inv.id)} className="shrink-0 rounded-lg bg-emerald-200 px-3 py-1.5 text-xs font-bold text-black hover:bg-emerald-100">
+                Join
+              </Link>
+              <button
+                type="button"
+                aria-label="Dismiss challenge"
+                onClick={() => dismissInvite(inv.id)}
+                className="shrink-0 rounded-lg p-1 text-slate-300 hover:bg-white/10 hover:text-white cursor-pointer"
+              >
+                <X size={16} />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+      <main className="relative z-10 mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-12 lg:py-16">
         {lastBattle && (
           <div className="mb-5 flex items-center gap-3 rounded-2xl border border-emerald-200/30 bg-emerald-200/10 px-4 py-3 text-sm">
             <Swords size={18} className="shrink-0 text-emerald-200" aria-hidden="true" />
