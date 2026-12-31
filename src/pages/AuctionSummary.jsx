@@ -1057,17 +1057,11 @@ const AuctionSummary = () => {
                     </div>
                   </div>
 
-                  {/* Option B: In-Feed Display Ads after Team 3 (idx === 2) and Team 7 (idx === 6) */}
+                  {/* In-feed display ad after Team 3 (idx === 2) */}
                   {idx === 2 && (
                     <AuctionSummaryInFeedAd
                       slot={AD_SLOTS.summaryTeam3}
                       key="infeed-ad-team-3"
-                    />
-                  )}
-                  {idx === 6 && (
-                    <AuctionSummaryInFeedAd
-                      slot={AD_SLOTS.summaryTeam7}
-                      key="infeed-ad-team-7"
                     />
                   )}
                 </React.Fragment>

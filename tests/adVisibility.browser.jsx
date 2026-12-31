@@ -85,7 +85,7 @@ async function run() {
   root.render(<>
     <AuctionSidebarActivityAd />
     <AuctionTeamsInFeedAd />
-    <AuctionSummaryInFeedAd slot={AD_SLOTS.summaryTeam7} />
+    <AuctionSummaryInFeedAd slot={AD_SLOTS.summaryTeam3} />
     <LandingFeedAd />
   </>);
   await wait(100);
@@ -94,7 +94,7 @@ async function run() {
     slot.show(1);
   }
   const ids = [...document.querySelectorAll('ins')].map(el => el.dataset.adSlot);
-  check(ids.join() === '4526423858,1476385035,7038083301,2911895830', 'shared placement IDs');
+  check(ids.join() === '4526423858,1476385035,6078587405,2911895830', 'shared placement IDs');
   check(document.querySelectorAll('script[src*="adsbygoogle.js"]').length === 1, 'duplicate script');
   wide = false;
   for (const [remaining, height] of [[109, '50px'], [110, '100px'], [269, '100px'], [270, '']]) {

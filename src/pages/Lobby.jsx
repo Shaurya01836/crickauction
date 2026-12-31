@@ -29,7 +29,6 @@ import { lobbyRetentions } from '../data/retentions';
 import { countAuctionTeams, MIN_TEAMS_TO_START } from '../lib/auctionRules';
 import { formatCrores, formatPurse, toFiniteNumber } from '../lib/auctionDisplay';
 import TextChat from '../components/TextChat';
-import Footer from '../components/Footer';
 import PageLoader from '../components/PageLoader';
 import ArchivedAuctionNotice from '../components/ArchivedAuctionNotice';
 import PageBackground from '../components/PageBackground';
@@ -1301,7 +1300,6 @@ const Lobby = () => {
         )}
       </AnimatePresence>
 
-      <Footer />
     </div>
   );
 };
