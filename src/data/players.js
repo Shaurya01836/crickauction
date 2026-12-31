@@ -9,7 +9,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 2,
     "set": "Marquee Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/02/Jasprit_Bumrah_in_PMO_New_Delhi.jpg/500px-Jasprit_Bumrah_in_PMO_New_Delhi.jpg",
+    "image": "/players/p_621.webp",
     "stats": {
       "matches": 158,
       "wickets": 187,
@@ -36,7 +36,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 2,
     "set": "Marquee Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/Suryakumar_Yadav_in_PMO_New_Delhi.jpg/500px-Suryakumar_Yadav_in_PMO_New_Delhi.jpg",
+    "image": "/players/p_622.webp",
     "stats": {
       "matches": 179,
       "runs": 4581,
@@ -62,7 +62,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 2,
     "set": "Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/3/36/Prime_Minister_Of_Bharat_Shri_Narendra_Damodardas_Modi_with_Arshdeep_Singh_Family_%28Cropped%29.jpg",
+    "image": "/players/p_101.webp",
     "stats": {
       "matches": 97,
       "wickets": 111,
@@ -88,7 +88,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 2,
     "set": "Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/a/ad/Axar_Patel_in_PMO_New_Delhi.jpg",
+    "image": "/players/p_102.webp",
     "stats": {
       "matches": 177,
       "wickets": 139,
@@ -114,7 +114,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 2,
     "set": "Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Bhuvneshwar_kumar_With_Rashid_Zirak_%28Bhuvneshwar_Kumar_cropped%29.jpg/951px-Bhuvneshwar_kumar_With_Rashid_Zirak_%28Bhuvneshwar_Kumar_cropped%29.jpg",
+    "image": "/players/p_103.webp",
     "stats": {
       "matches": 206,
       "wickets": 226,
@@ -140,7 +140,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 2,
     "set": "Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/f/fc/Hardik_Pandya_in_PMO_New_Delhi.jpg",
+    "image": "/players/p_104.webp",
     "stats": {
       "matches": 162,
       "runs": 2955,
@@ -166,7 +166,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 2,
     "set": "Marquee Set 1",
-    "image": getPlayerAvatar("Heinrich Klaasen", "SA"),
+    "image": "/players/p_105.webp",
     "stats": {
       "matches": 64,
       "runs": 2104,
@@ -192,7 +192,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 2,
     "set": "Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/d/d7/Ishan_Kishan.jpg",
+    "image": "/players/p_106.webp",
     "stats": {
       "matches": 134,
       "runs": 3600,
@@ -218,7 +218,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 2,
     "set": "Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/d/de/Jofra_Archer_%283%29.jpg",
+    "image": "/players/p_107.webp",
     "stats": {
       "matches": 68,
       "wickets": 84,
@@ -245,7 +245,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 2,
     "set": "Marquee Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/0/01/Jos_Buttler_in_2023.jpg",
+    "image": "/players/p_108.webp",
     "stats": {
       "matches": 138,
       "runs": 4646,
@@ -271,7 +271,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 2,
     "set": "Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/d/d9/2018_Josh_Hazlewood_%28cropped%29.jpg",
+    "image": "/players/p_109.webp",
     "stats": {
       "matches": 52,
       "wickets": 72,
@@ -297,7 +297,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 2,
     "set": "Marquee Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/0/08/Rabada.jpg",
+    "image": "/players/p_110.webp",
     "stats": {
       "matches": 101,
       "wickets": 148,
@@ -324,7 +324,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 2,
     "set": "Marquee Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/6/69/KL_Rahul_at_Femina_Miss_India_2018_Grand_Finale_%28cropped%29.jpg",
+    "image": "/players/p_111.webp",
     "stats": {
       "matches": 160,
       "runs": 5815,
@@ -350,7 +350,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 2,
     "set": "Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/9/91/Kuldeep_Yadav_in_PMO_New_Delhi.jpg",
+    "image": "/players/p_112.webp",
     "stats": {
       "matches": 111,
       "wickets": 112,
@@ -402,7 +402,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 2,
     "set": "Set 2",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/7/73/Mitchell_Marsh.jpg",
+    "image": "/players/cs_3d8feaf8.webp",
     "stats": {
       "matches": 68,
       "runs": 1855,
@@ -429,7 +429,7 @@ export const IPL_PLAYERS = [
     "basePrice": 2,
     "set": "Set 1",
     "excludeFromMini": true,
-    "image": "https://upload.wikimedia.org/wikipedia/commons/3/38/Mitchell_Starc_2023.jpg",
+    "image": "/players/p_117.webp",
     "stats": {
       "matches": 58,
       "wickets": 76,
@@ -452,7 +452,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 2,
     "set": "Marquee Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/0/01/Mohammed_Shami_Arjuna_Award_%28cropped%29.jpg",
+    "image": "/players/p_118.webp",
     "stats": {
       "matches": 132,
       "wickets": 145,
@@ -478,7 +478,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 2,
     "set": "Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/d/da/Prime_Minister_Of_Bharat_Shri_Narendra_Damodardas_Modi_with_Mohammad_Siraj_%28cropped%29.jpg",
+    "image": "/players/p_119.webp",
     "stats": {
       "matches": 125,
       "wickets": 128,
@@ -504,7 +504,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 2,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/d/d5/MS_Dhoni_%28Prabhav_%2723_-_RiGI_2023%29.jpg",
+    "image": "/players/p_120.webp",
     "stats": {
       "matches": 277,
       "runs": 5439,
@@ -526,7 +526,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 2,
     "set": "Marquee Set 1",
-    "image": getPlayerAvatar("Nicholas Pooran", "WI"),
+    "image": "/players/p_121.webp",
     "stats": {
       "matches": 104,
       "runs": 2527,
@@ -552,7 +552,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 2,
     "set": "Set 1",
-    "image": getPlayerAvatar("Noor Ahmad", "AFG"),
+    "image": "/players/p_122.webp",
     "stats": {
       "matches": 51,
       "wickets": 61,
@@ -578,7 +578,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 2,
     "set": "Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/6/69/Pat_Cummins_fielding_Ashes_2021_%28cropped%29.jpg",
+    "image": "/players/p_123.webp",
     "stats": {
       "matches": 80,
       "wickets": 87,
@@ -604,7 +604,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 2,
     "set": "Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/4/4b/2_02_Phil_Salt.jpg",
+    "image": "/players/p_124.webp",
     "stats": {
       "matches": 40,
       "runs": 1258,
@@ -630,7 +630,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 2,
     "set": "Marquee Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/7/71/Rashid_Khan.jpg",
+    "image": "/players/p_125.webp",
     "stats": {
       "matches": 153,
       "wickets": 179,
@@ -656,7 +656,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 2,
     "set": "Marquee Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/2/2c/PM_Shri_Narendra_Modi_with_Ravindra_Jadeja_%28Cropped%29.jpg",
+    "image": "/players/p_126.webp",
     "stats": {
       "matches": 267,
       "wickets": 180,
@@ -682,7 +682,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 2,
     "set": "Set 1",
-    "image": getPlayerAvatar("Rinku Singh", "IND"),
+    "image": "/players/cs_0a509d6b.webp",
     "stats": {
       "matches": 73,
       "runs": 1394,
@@ -708,7 +708,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 2,
     "set": "Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/7/77/Rishabh_Pant.jpg",
+    "image": "/players/p_128.webp",
     "stats": {
       "matches": 139,
       "runs": 3865,
@@ -734,7 +734,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 2,
     "set": "Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/1/1e/Prime_Minister_Of_Bharat_Shri_Narendra_Damodardas_Modi_with_Shri_Rohit_Gurunath_Sharma_%28Cropped%29.jpg",
+    "image": "/players/p_129.webp",
     "stats": {
       "matches": 281,
       "runs": 7329,
@@ -760,7 +760,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 2,
     "set": "Marquee Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/2/27/Ruturaj_Gaikwad.jpeg",
+    "image": "/players/p_130.webp",
     "stats": {
       "matches": 85,
       "runs": 2839,
@@ -786,7 +786,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 2,
     "set": "Marquee Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/7/70/Sanju_Samson_in_PMO_New_Delhi.jpg",
+    "image": "/players/p_132.webp",
     "stats": {
       "matches": 190,
       "runs": 5181,
@@ -812,7 +812,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 2,
     "set": "Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/6/63/Shivam_Dube_in_PMO_New_Delhi.jpg",
+    "image": "/players/p_134.webp",
     "stats": {
       "matches": 92,
       "runs": 2129,
@@ -839,7 +839,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 2,
     "set": "Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/a/ae/Shreyas_Iyer_snapped_at_the_airport_%28Cropped%29.jpg",
+    "image": "/players/p_135.webp",
     "stats": {
       "matches": 147,
       "runs": 4229,
@@ -865,7 +865,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 2,
     "set": "Marquee Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/3/34/Shubman_Gill_2023_%28cropped%29.jpg",
+    "image": "/players/p_136.webp",
     "stats": {
       "matches": 134,
       "runs": 4598,
@@ -891,7 +891,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 2,
     "set": "Marquee Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/e/ee/Sunil_Narine.jpg",
+    "image": "/players/p_137.webp",
     "stats": {
       "matches": 201,
       "wickets": 207,
@@ -917,7 +917,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 2,
     "set": "Set 1",
-    "image": getPlayerAvatar("Tim David", "AUS"),
+    "image": "/players/p_138.webp",
     "stats": {
       "matches": 66,
       "runs": 1151,
@@ -944,7 +944,7 @@ export const IPL_PLAYERS = [
     "basePrice": 2,
     "set": "Set 1",
     "excludeFromMini": true,
-    "image": "https://upload.wikimedia.org/wikipedia/commons/0/05/Travis_Head_bowling_at_Perth_Stadium%2C_First_Test_Australia_versus_West_Indies%2C_2_December_2022_03_%28cropped%29.jpg",
+    "image": "/players/p_139.webp",
     "stats": {
       "matches": 53,
       "runs": 1556,
@@ -966,7 +966,7 @@ export const IPL_PLAYERS = [
     "country": "NZ",
     "basePrice": 2,
     "set": "Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/2/23/2018.02.03.22.23.14-AUSvNZL_T20_AUS_innings%2C_SCG_%2839533156665%29.jpg",
+    "image": "/players/p_140.webp",
     "stats": {
       "matches": 124,
       "wickets": 145,
@@ -988,7 +988,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 2,
     "set": "Set 1",
-    "image": getPlayerAvatar("Varun Chakaravarthy", "IND"),
+    "image": "/players/cs_5b7ab5a9.webp",
     "stats": {
       "matches": 95,
       "wickets": 111,
@@ -1014,7 +1014,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 2,
     "set": "Marquee Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/9/9b/Virat_Kohli_in_PMO_New_Delhi.jpg",
+    "image": "/players/p_142.webp",
     "stats": {
       "matches": 282,
       "runs": 9336,
@@ -1040,7 +1040,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 2,
     "set": "Marquee Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/7/71/Yashasvi_Jaiswal_in_PMO_New_Delhi.jpg",
+    "image": "/players/p_144.webp",
     "stats": {
       "matches": 82,
       "runs": 2593,
@@ -1066,7 +1066,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 2,
     "set": "Marquee Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/d/df/Yuzvendra_Chahal_in_PMO_New_Delhi.jpg",
+    "image": "/players/p_145.webp",
     "stats": {
       "matches": 189,
       "wickets": 233,
@@ -1092,7 +1092,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 2,
     "set": "Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/c/ca/Aiden_Markram_%28cropped%29.jpg",
+    "image": "/players/p_100.webp",
     "stats": {
       "matches": 69,
       "runs": 1671,
@@ -1119,7 +1119,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 2,
     "set": "Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/1/1d/Lockie_Ferguson.jpg",
+    "image": "/players/p_113.webp",
     "stats": {
       "matches": 52,
       "wickets": 52,
@@ -1141,7 +1141,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 2,
     "set": "Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/2/2b/2018.01.21.15.22.25-Stoinis_%2839081521620%29.jpg",
+    "image": "/players/p_115.webp",
     "stats": {
       "matches": 123,
       "runs": 2242,
@@ -1167,7 +1167,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 2,
     "set": "Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/1/1b/The_Prime_Minister_welcomes_the_World_Cup_winning_cricketers_%2852764650104%29_-_Sam_Curran_%28cropped%29.jpg",
+    "image": "/players/p_131.webp",
     "stats": {
       "matches": 64,
       "wickets": 59,
@@ -1193,7 +1193,7 @@ export const IPL_PLAYERS = [
     "country": "WI",
     "basePrice": 2,
     "set": "Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/8/8a/Shimron_Hetmyer.jpg",
+    "image": "/players/p_133.webp",
     "stats": {
       "matches": 94,
       "runs": 1560,
@@ -1215,7 +1215,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 2,
     "set": "Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/4/4d/4_20_Will_Jacks.jpg",
+    "image": "/players/p_143.webp",
     "stats": {
       "matches": 28,
       "runs": 602,
@@ -1241,7 +1241,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 2,
     "set": "Set 2",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/b/b4/Cameron_Green_fielding_Boxing_Day_2022_%28cropped%29.jpg",
+    "image": "/players/cs_eaa76d3c.webp",
     "stats": {
       "matches": 43,
       "runs": 1029,
@@ -1268,7 +1268,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 2,
     "set": "Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f6/David_Miller_2025_interview_%28cropped%29.png/500px-David_Miller_2025_interview_%28cropped%29.png",
+    "image": "/players/p_272.webp",
     "stats": {
       "matches": 152,
       "runs": 3288,
@@ -1317,7 +1317,7 @@ export const IPL_PLAYERS = [
     "country": "SL",
     "basePrice": 2,
     "set": "Set 2",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/2/2c/Waniya.jpg",
+    "image": "/players/cs_a97c8ec2.webp",
     "stats": {
       "matches": 37,
       "wickets": 46,
@@ -1339,7 +1339,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 1,
     "set": "Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/6/67/QUINTON_DE_KOCK_%2815681398316%29.jpg",
+    "image": "/players/p_289.webp",
     "stats": {
       "matches": 118,
       "runs": 3441,
@@ -1365,7 +1365,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1,
     "set": "Set 1",
-    "image": getPlayerAvatar("Abhishek Sharma", "IND"),
+    "image": "/players/p_146.webp",
     "stats": {
       "matches": 92,
       "runs": 2379,
@@ -1391,7 +1391,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1,
     "set": "Set 1",
-    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Dhruv_Jurel.jpg/330px-Dhruv_Jurel.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "image": "/players/p_150.webp",
     "stats": {
       "matches": 57,
       "runs": 1195,
@@ -1417,7 +1417,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1,
     "set": "Set 1",
-    "image": getPlayerAvatar("Rajat Patidar", "IND"),
+    "image": "/players/p_158.webp",
     "stats": {
       "matches": 57,
       "runs": 1612,
@@ -1443,7 +1443,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1,
     "set": "Set 1",
-    "image": getPlayerAvatar("Riyan Parag", "IND"),
+    "image": "/players/p_159.webp",
     "stats": {
       "matches": 97,
       "runs": 1875,
@@ -1495,7 +1495,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1,
     "set": "Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/Tilak_Varma_in_March_2026.png/500px-Tilak_Varma_in_March_2026.png",
+    "image": "/players/p_166.webp",
     "stats": {
       "matches": 68,
       "runs": 1858,
@@ -1568,7 +1568,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 2,
     "set": "Set 1",
-    "image": getPlayerAvatar("Ravi Bishnoi", "IND"),
+    "image": "/players/p_304.webp",
     "stats": {
       "matches": 86,
       "wickets": 83,
@@ -1594,7 +1594,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 0.75,
     "set": "Set 2",
-    "image": getPlayerAvatar("Dewald Brevis", "SA"),
+    "image": "/players/p_172.webp",
     "stats": {
       "matches": 27,
       "runs": 606,
@@ -1620,7 +1620,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 1",
-    "image": getPlayerAvatar("Ashutosh Sharma", "IND"),
+    "image": "/players/p_216.webp",
     "stats": {
       "matches": 32,
       "runs": 564,
@@ -1646,7 +1646,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 1",
-    "image": getPlayerAvatar("Shashank Singh", "IND"),
+    "image": "/players/p_254.webp",
     "stats": {
       "matches": 54,
       "runs": 905,
@@ -1672,7 +1672,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/6/68/Vaibhav_Suryavanshi_meets_PM_Modi.jpg",
+    "image": "/players/p_264.webp",
     "stats": {
       "matches": 23,
       "runs": 1028,
@@ -1698,7 +1698,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.5,
     "set": "Set 1",
-    "image": getPlayerAvatar("Jitesh Sharma", "IND"),
+    "image": "/players/cs_800d2d97.webp",
     "stats": {
       "matches": 71,
       "runs": 1107,
@@ -1724,7 +1724,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.5,
     "set": "Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/1/1e/Nitish_Kumar_Reddy_BGT_2024_%28cropped%29_2.jpg",
+    "image": "/players/p_196.webp",
     "stats": {
       "matches": 42,
       "runs": 787,
@@ -1776,7 +1776,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 2,
     "set": "Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/c/c3/Venkatesh_Iyer.png",
+    "image": "/players/p_281.webp",
     "stats": {
       "matches": 68,
       "runs": 1677,
@@ -1828,7 +1828,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 2,
     "set": "Set 2",
-    "image": getPlayerAvatar("Avesh Khan", "IND"),
+    "image": "/players/p_147.webp",
     "stats": {
       "matches": 82,
       "wickets": 93,
@@ -1876,7 +1876,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 2,
     "set": "Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/7/7b/Deepak_Chahar.jpg",
+    "image": "/players/p_149.webp",
     "stats": {
       "matches": 103,
       "wickets": 96,
@@ -1949,7 +1949,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1,
     "set": "Set 2",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/f/f8/2_29_Khaleel_mugshot.jpg",
+    "image": "/players/p_153.webp",
     "stats": {
       "matches": 76,
       "wickets": 91,
@@ -1975,7 +1975,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1,
     "set": "Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/b/b3/Krunal_Pandya_and_Hardik_Pandya_%28cropped%29_%28cropped%29.jpg",
+    "image": "/players/p_154.webp",
     "stats": {
       "matches": 158,
       "wickets": 107,
@@ -2051,7 +2051,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1,
     "set": "Set 1",
-    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Prasidh_Krishna.jpg/330px-Prasidh_Krishna.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "image": "/players/cs_85e0cf10.webp",
     "stats": {
       "matches": 78,
       "wickets": 90,
@@ -2155,7 +2155,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1,
     "set": "Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/6/65/T_Natarajan.jpg",
+    "image": "/players/m2025_38.webp",
     "stats": {
       "matches": 74,
       "wickets": 73,
@@ -2181,7 +2181,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1,
     "set": "Set 2",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/2/23/Washington_Sundar.jpg",
+    "image": "/players/p_168.webp",
     "stats": {
       "matches": 83,
       "wickets": 40,
@@ -2370,7 +2370,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.75,
     "set": "Set 1",
-    "image": getPlayerAvatar("Rahul Tewatia", "IND"),
+    "image": "/players/p_185.webp",
     "stats": {
       "matches": 124,
       "runs": 1302,
@@ -2396,7 +2396,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 0.75,
     "set": "Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/9/9b/2_40_Ryan_Rickleton.jpg",
+    "image": "/players/p_186.webp",
     "stats": {
       "matches": 26,
       "runs": 836,
@@ -2470,7 +2470,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.5,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/9/96/Ajinkya_Rahane_2016_%28cropped%29.jpg",
+    "image": "/players/p_188.webp",
     "stats": {
       "matches": 212,
       "runs": 5367,
@@ -2492,7 +2492,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.5,
     "set": "Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/8/8e/Devdutt_Paddikal_%28cropped%29.jpg",
+    "image": "/players/p_189.webp",
     "stats": {
       "matches": 90,
       "runs": 2270,
@@ -2646,7 +2646,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 2",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Sameer_rizvi_With_Rashid_Zirak.jpg/6000px-Sameer_rizvi_With_Rashid_Zirak.jpg",
+    "image": "/players/p_253.webp",
     "stats": {
       "matches": 25,
       "runs": 424,
@@ -2672,7 +2672,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.75,
     "set": "Set 2",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/a/a8/Prithvi_shaw.png",
+    "image": "/players/p_275.webp",
     "stats": {
       "matches": 79,
       "runs": 1892,
@@ -2723,7 +2723,7 @@ export const IPL_PLAYERS = [
     "country": "NZ",
     "basePrice": 2,
     "set": "Set 2",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/Rachin_Ravindra.jpg/500px-Rachin_Ravindra.jpg",
+    "image": "/players/p_280.webp",
     "stats": {
       "matches": 18,
       "runs": 413,
@@ -2745,7 +2745,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1,
     "set": "Set 2",
-    "image": getPlayerAvatar("Shardul Thakur", "IND"),
+    "image": "/players/p_163.webp",
     "stats": {
       "matches": 114,
       "wickets": 119,
@@ -2771,7 +2771,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1,
     "set": "Set 2",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/Akash_Deep_photo.jpg/500px-Akash_Deep_photo.jpg",
+    "image": "/players/p_291.webp",
     "stats": {
       "matches": 14,
       "wickets": 10,
@@ -2845,7 +2845,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 1",
-    "image": getPlayerAvatar("Prabhsimran Singh", "IND"),
+    "image": "/players/cs_9418198b.webp",
     "stats": {
       "matches": 66,
       "runs": 1865,
@@ -2871,7 +2871,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.5,
     "set": "Set 2",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/b/bb/Manish_Pandey_%283%29.jpg",
+    "image": "/players/p_195.webp",
     "stats": {
       "matches": 180,
       "runs": 4012,
@@ -2897,7 +2897,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.5,
     "set": "Set 2",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/4_15_Sai_Kishore.jpg/500px-4_15_Sai_Kishore.jpg",
+    "image": "/players/p_197.webp",
     "stats": {
       "matches": 28,
       "wickets": 33,
@@ -2923,7 +2923,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1,
     "set": "Set 2",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/e/e0/Tushar_Deshpande.jpg",
+    "image": "/players/p_201.webp",
     "stats": {
       "matches": 53,
       "wickets": 55,
@@ -2945,7 +2945,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.75,
     "set": "Set 2",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/9/93/Umran_Malik_in_GGM.jpg",
+    "image": "/players/p_202.webp",
     "stats": {
       "matches": 26,
       "wickets": 29,
@@ -2967,7 +2967,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 2",
-    "image": getPlayerAvatar("Abishek Porel", "IND"),
+    "image": "/players/p_206.webp",
     "stats": {
       "matches": 36,
       "runs": 769,
@@ -3092,7 +3092,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 2,
     "set": "Set 2",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/e/ee/1_01_Jacob_Duffy.jpg",
+    "image": "/players/p_295.webp",
     "stats": {
       "matches": 6,
       "wickets": 9,
@@ -3166,7 +3166,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 2",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/a/ae/Suyash_Sharma.png",
+    "image": "/players/p_259.webp",
     "stats": {
       "matches": 39,
       "wickets": 27,
@@ -3240,7 +3240,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 2,
     "set": "Set 2",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/Matt_Henry_2018.jpg/500px-Matt_Henry_2018.jpg",
+    "image": "/players/p_297.webp",
     "stats": {
       "matches": 9,
       "wickets": 4,
@@ -3284,7 +3284,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 0.75,
     "set": "Set 2",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/a/ad/1_24_Brydon_Carse.jpg",
+    "image": "/players/p_170.webp",
     "stats": {
       "matches": 0,
       "wickets": 0,
@@ -3358,7 +3358,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 0.75,
     "set": "Set 2",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/b/ba/Jamie_Overton.jpg",
+    "image": "/players/p_175.webp",
     "stats": {
       "matches": 13,
       "wickets": 14,
@@ -3384,7 +3384,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1,
     "set": "Set 2",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/7/7f/2_09_Jaydev_Unadkat_1.jpg",
+    "image": "/players/p_176.webp",
     "stats": {
       "matches": 116,
       "wickets": 114,
@@ -3548,7 +3548,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.5,
     "set": "Set 2",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/0/06/Ishant_Sharma_4.jpg",
+    "image": "/players/p_191.webp",
     "stats": {
       "matches": 117,
       "wickets": 96,
@@ -3596,7 +3596,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.75,
     "set": "Set 2",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/d/d8/Karun_nair_With_Rashid_Zirak.jpg",
+    "image": "/players/p_194.webp",
     "stats": {
       "matches": 86,
       "runs": 1712,
@@ -3618,7 +3618,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 2",
-    "image": getPlayerAvatar("Abdul Samad", "IND"),
+    "image": "/players/p_204.webp",
     "stats": {
       "matches": 71,
       "runs": 857,
@@ -3744,7 +3744,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 2",
-    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Anshul_Kamboj.jpg/330px-Anshul_Kamboj.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "image": "/players/p_211.webp",
     "stats": {
       "matches": 25,
       "wickets": 31,
@@ -3822,7 +3822,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/0/05/Sachin_Tendulkar_family_%28cropped%29.jpg",
+    "image": "/players/p_214.webp",
     "stats": {
       "matches": 6,
       "wickets": 4,
@@ -4023,7 +4023,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Himmat_Singh_statue.jpg/3096px-Himmat_Singh_statue.jpg",
+    "image": "",
     "stats": {
       "matches": 9,
       "runs": 92,
@@ -4401,7 +4401,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/d/d0/RasikhSalam.jpg",
+    "image": "/players/cs_b8527c3d.webp",
     "stats": {
       "matches": 25,
       "wickets": 29,
@@ -4449,7 +4449,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/1/12/Rajasthan_Royals_player_Shreyas_Gopal_in_a_post-match_presentation_during_2019_Indian_Premier_League.png",
+    "image": "/players/p_255.webp",
     "stats": {
       "matches": 52,
       "wickets": 52,
@@ -4501,7 +4501,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Suryansh_Shedge.jpg/500px-Suryansh_Shedge.jpg",
+    "image": "/players/p_258.webp",
     "stats": {
       "matches": 12,
       "runs": 165,
@@ -4704,7 +4704,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 2,
     "set": "Set 3",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/f/fd/3_31_Another_four_%28Ben_Duckett_cropped%29.jpg",
+    "image": "/players/p_284.webp",
     "stats": {
       "matches": 0,
       "runs": 0,
@@ -4726,7 +4726,7 @@ export const IPL_PLAYERS = [
     "country": "SA",
     "basePrice": 2,
     "set": "Set 2",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/RSA_vs_AUS_Day_2_-_Gerald_Coetzee.jpg/500px-RSA_vs_AUS_Day_2_-_Gerald_Coetzee.jpg",
+    "image": "/players/p_294.webp",
     "stats": {
       "matches": 14,
       "wickets": 15,
@@ -4791,7 +4791,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/d/d4/Anmolpreet_Singh_2.jpg",
+    "image": "/players/p_308.webp",
     "stats": {
       "matches": 9,
       "runs": 139,
@@ -4898,7 +4898,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Sanvir_Singh.jpg",
+    "image": "/players/p_317.webp",
     "stats": {
       "matches": 6,
       "runs": 25,
@@ -4946,7 +4946,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 2",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Vijay_Shankar_4.jpg",
+    "image": "/players/p_320.webp",
     "stats": {
       "matches": 78,
       "runs": 1233,
@@ -5061,7 +5061,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/The_Wanderers_2.jpg/500px-The_Wanderers_2.jpg",
+    "image": "/players/p_328.webp",
     "stats": {
       "matches": 6,
       "wickets": 6,
@@ -5179,7 +5179,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.5,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/2/28/Karn_Sharma_2015.jpg",
+    "image": "/players/cs_119678fd.webp",
     "stats": {
       "matches": 0,
       "wickets": 0,
@@ -5311,7 +5311,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 1,
     "set": "Set 3",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/20261111_Dwarshuis.jpg/500px-20261111_Dwarshuis.jpg",
+    "image": "/players/p_349.webp",
     "stats": {
       "matches": 1,
       "wickets": 1,
@@ -5384,7 +5384,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 2,
     "set": "Set 2",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/d/de/Jason_Holder.jpg",
+    "image": "/players/p_353.webp",
     "stats": {
       "matches": 57,
       "wickets": 70,
@@ -5477,7 +5477,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 2,
     "set": "Set 1",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/9/95/Josh_Inglis_The_Test_clip.png",
+    "image": "/players/p_360.webp",
     "stats": {
       "matches": 17,
       "runs": 544,
@@ -5597,7 +5597,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 2,
     "set": "Set 2",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/d/d9/Kyle_Jamieson_2015_%28cropped%29.jpg",
+    "image": "/players/p_369.webp",
     "stats": {
       "matches": 15,
       "wickets": 16,
@@ -5623,7 +5623,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 2,
     "set": "Set 2",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/2/2b/Lungi_Ngidi_2022.jpg",
+    "image": "/players/cs_f834dcfc.webp",
     "stats": {
       "matches": 28,
       "wickets": 42,
@@ -5649,7 +5649,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 2,
     "set": "Set 2",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/a/a3/Mustafizur_Rahman_%284%29_%28cropped%29.jpg",
+    "image": "/players/p_371.webp",
     "stats": {
       "matches": 60,
       "wickets": 65,
@@ -5671,7 +5671,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1,
     "set": "Set 2",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/9/9e/Umesh_Yadav.jpg",
+    "image": "/players/cs_cc1e8c68.webp",
     "stats": {
       "matches": 148,
       "wickets": 144,
@@ -5803,7 +5803,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://upload.wikimedia.org/wikipedia/en/thumb/4/41/Flag_of_India.svg/960px-Flag_of_India.svg.png",
+    "image": "",
     "stats": {
       "matches": 0,
       "wickets": 0,
@@ -6094,7 +6094,7 @@ export const IPL_PLAYERS = [
     "country": "ENG",
     "basePrice": 1.5,
     "set": "Set 3",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/4/43/3_57_Rehan_Ahmed.jpg",
+    "image": "/players/p_903.webp",
     "stats": {
       "matches": 0,
       "wickets": 0,
@@ -6264,7 +6264,7 @@ export const IPL_PLAYERS = [
     "country": "RSA",
     "basePrice": 1.5,
     "set": "Set 3",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/New_face_6-_Keshav_Maharaj.jpg/500px-New_face_6-_Keshav_Maharaj.jpg",
+    "image": "/players/p_912.webp",
     "stats": {
       "matches": 2,
       "wickets": 2,
@@ -6286,7 +6286,7 @@ export const IPL_PLAYERS = [
     "country": "AUS",
     "basePrice": 0.75,
     "set": "Set 3",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/RSA_vs_AUS_Day_1-33_Cooper_Connoly%28cropped%29.jpg/500px-RSA_vs_AUS_Day_1-33_Cooper_Connoly%28cropped%29.jpg",
+    "image": "/players/p_913.webp",
     "stats": {
       "matches": 14,
       "runs": 491,
@@ -6403,7 +6403,7 @@ export const IPL_PLAYERS = [
     "country": "ENG",
     "basePrice": 1,
     "set": "Set 3",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/3/30/Richard_Gleeson.jpg",
+    "image": "/players/p_918.webp",
     "stats": {
       "matches": 3,
       "wickets": 2,
@@ -6471,7 +6471,7 @@ export const IPL_PLAYERS = [
     "country": "AUS",
     "basePrice": 0.75,
     "set": "Set 3",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/Jack_Edwards_01_20251017.jpg/500px-Jack_Edwards_01_20251017.jpg",
+    "image": "/players/p_921.webp",
     "stats": {
       "matches": 0,
       "wickets": 0,
@@ -6497,7 +6497,7 @@ export const IPL_PLAYERS = [
     "country": "RSA",
     "basePrice": 2,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/AB_de_Villiers_2.jpg/500px-AB_de_Villiers_2.jpg",
+    "image": "/players/p_1001.webp",
     "stats": {
       "matches": 184,
       "runs": 5162,
@@ -6519,7 +6519,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 2,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Two_views_of_Chris_Gayle_%2848020785077%29.jpg/500px-Two_views_of_Chris_Gayle_%2848020785077%29.jpg",
+    "image": "/players/p_1002.webp",
     "stats": {
       "matches": 142,
       "runs": 4965,
@@ -6541,7 +6541,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 2,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Lasith_Malinga_tossing_a_cricket_ball_at_practice.jpg/500px-Lasith_Malinga_tossing_a_cricket_ball_at_practice.jpg",
+    "image": "/players/p_1003.webp",
     "stats": {
       "matches": 122,
       "wickets": 170,
@@ -6563,7 +6563,7 @@ export const IPL_PLAYERS = [
     "country": "RSA",
     "basePrice": 2,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cf/Imran_Tahir.jpg/500px-Imran_Tahir.jpg",
+    "image": "/players/p_1004.webp",
     "stats": {
       "matches": 59,
       "wickets": 82,
@@ -6585,7 +6585,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 2,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Shri_Harbhajan_Singh_2015.jpg/500px-Shri_Harbhajan_Singh_2015.jpg",
+    "image": "/players/p_1005.webp",
     "stats": {
       "matches": 163,
       "wickets": 150,
@@ -6607,7 +6607,7 @@ export const IPL_PLAYERS = [
     "country": "RSA",
     "basePrice": 2,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/6/6c/Dale_Steyn_YM.jpg",
+    "image": "/players/p_1006.webp",
     "stats": {
       "matches": 95,
       "wickets": 97,
@@ -6630,7 +6630,7 @@ export const IPL_PLAYERS = [
     "basePrice": 2,
     "set": "Legends",
     "includeInMini": true,
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/DAVID_WARNER_%2811704782453%29.jpg/500px-DAVID_WARNER_%2811704782453%29.jpg",
+    "image": "/players/p_1007.webp",
     "stats": {
       "matches": 184,
       "runs": 6565,
@@ -6652,7 +6652,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 2,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/7/73/Amit_Mishra.jpg",
+    "image": "/players/p_1008.webp",
     "stats": {
       "matches": 162,
       "wickets": 174,
@@ -6674,7 +6674,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 2,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Virender_Sehwag_at_the_NDTV_Marks_for_Sports_event_13.jpg/500px-Virender_Sehwag_at_the_NDTV_Marks_for_Sports_event_13.jpg",
+    "image": "/players/p_1009.webp",
     "stats": {
       "matches": 104,
       "runs": 2728,
@@ -6696,7 +6696,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 2,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/c/c6/Photograph_of_Muttiah_Muralitharan.jpg",
+    "image": "/players/p_1010.webp",
     "stats": {
       "matches": 66,
       "wickets": 63,
@@ -6718,7 +6718,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 2,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/da/The_Minister_of_State_for_Youth_Affairs_and_Sports_%28Independent_Charge%29%2C_Shri_Sarbananda_Sonowal_conferring_the_Arjuna_Award_on_cricketer_Ravichandran_Ashwin%2C_in_New_Delhi_on_July_31%2C_2015_cropped.jpg/500px-thumbnail.jpg",
+    "image": "/players/p_1011.webp",
     "stats": {
       "matches": 212,
       "runs": 800,
@@ -6740,7 +6740,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 2,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/Shakib_Al_Hasan_%284%29_%28cropped%29.jpg/500px-Shakib_Al_Hasan_%284%29_%28cropped%29.jpg",
+    "image": "/players/p_1012.webp",
     "stats": {
       "matches": 71,
       "runs": 793,
@@ -6762,7 +6762,7 @@ export const IPL_PLAYERS = [
     "country": "AUS",
     "basePrice": 2,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/SHANE_WATSON_%2811705862116%29.jpg/500px-SHANE_WATSON_%2811705862116%29.jpg",
+    "image": "/players/p_1013.webp",
     "stats": {
       "matches": 145,
       "runs": 3874,
@@ -6784,7 +6784,7 @@ export const IPL_PLAYERS = [
     "country": "ENG",
     "basePrice": 2,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d1/2018.01.06.17.47.32-Moeen_Ali_%2838876905344%29_%28cropped%29.jpg/500px-2018.01.06.17.47.32-Moeen_Ali_%2838876905344%29_%28cropped%29.jpg",
+    "image": "/players/cs_bb351c23.webp",
     "stats": {
       "matches": 67,
       "runs": 1162,
@@ -6806,7 +6806,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 2,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/d/de/Anil_Kumble_%281%29.jpg",
+    "image": "/players/p_1015.webp",
     "stats": {
       "matches": 42,
       "wickets": 45,
@@ -6828,7 +6828,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 2,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/9/9f/Andre_Russell_%281%29.jpg",
+    "image": "/players/p_1016.webp",
     "stats": {
       "matches": 127,
       "runs": 2484,
@@ -6850,7 +6850,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 2,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/3/3f/Ashish_Nehra_%286160488612%29_%28cropped%29.jpg",
+    "image": "/players/p_1017.webp",
     "stats": {
       "matches": 88,
       "wickets": 106,
@@ -6894,7 +6894,7 @@ export const IPL_PLAYERS = [
     "country": "AUS",
     "basePrice": 2,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Matthew_Hayden_Image.jpg/500px-Matthew_Hayden_Image.jpg",
+    "image": "/players/p_1019.webp",
     "stats": {
       "matches": 32,
       "runs": 1107,
@@ -6916,7 +6916,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 2,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Suresh_Raina_grace_the_%27Salaam_Sachin%27_conclave.jpg/500px-Suresh_Raina_grace_the_%27Salaam_Sachin%27_conclave.jpg",
+    "image": "/players/p_1020.webp",
     "stats": {
       "matches": 205,
       "runs": 5528,
@@ -6938,7 +6938,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 2,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/Kieron_Pollard.jpg/500px-Kieron_Pollard.jpg",
+    "image": "/players/p_1021.webp",
     "stats": {
       "matches": 189,
       "runs": 3412,
@@ -6960,7 +6960,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 2,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/PragyanOjha_.jpg/500px-PragyanOjha_.jpg",
+    "image": "/players/p_1022.webp",
     "stats": {
       "matches": 92,
       "wickets": 89,
@@ -7026,7 +7026,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 2,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/da/Piyush_Chawla_2019.jpg/500px-Piyush_Chawla_2019.jpg",
+    "image": "/players/p_1025.webp",
     "stats": {
       "matches": 192,
       "wickets": 192,
@@ -7048,7 +7048,7 @@ export const IPL_PLAYERS = [
     "country": "AUS",
     "basePrice": 2,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1f/Adam_Gilchrist_of_Australia_%28cropped%29.jpg/500px-Adam_Gilchrist_of_Australia_%28cropped%29.jpg",
+    "image": "/players/p_1026.webp",
     "stats": {
       "matches": 80,
       "runs": 2069,
@@ -7070,7 +7070,7 @@ export const IPL_PLAYERS = [
     "country": "AUS",
     "basePrice": 2,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/4/41/Doug_Bollinger.jpg",
+    "image": "/players/p_1027.webp",
     "stats": {
       "matches": 27,
       "wickets": 37,
@@ -7092,7 +7092,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 2,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/Yusuf_Pathan.jpg/500px-Yusuf_Pathan.jpg",
+    "image": "/players/p_1028.webp",
     "stats": {
       "matches": 174,
       "runs": 3204,
@@ -7114,7 +7114,7 @@ export const IPL_PLAYERS = [
     "country": "RSA",
     "basePrice": 2,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Faf_du_Plessis_2019_Boxing_Day.jpg/500px-Faf_du_Plessis_2019_Boxing_Day.jpg",
+    "image": "/players/p_1029.webp",
     "stats": {
       "matches": 145,
       "runs": 4571,
@@ -7136,7 +7136,7 @@ export const IPL_PLAYERS = [
     "country": "RSA",
     "basePrice": 2,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/08/JP_DUMINY_%2815681049126%29.jpg/500px-JP_DUMINY_%2815681049126%29.jpg",
+    "image": "/players/p_1030.webp",
     "stats": {
       "matches": 35,
       "runs": 420,
@@ -7158,7 +7158,7 @@ export const IPL_PLAYERS = [
     "country": "AUS",
     "basePrice": 2,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Shaun_Marsh.jpg/500px-Shaun_Marsh.jpg",
+    "image": "/players/p_1031.webp",
     "stats": {
       "matches": 71,
       "runs": 2477,
@@ -7180,7 +7180,7 @@ export const IPL_PLAYERS = [
     "country": "AUS",
     "basePrice": 2,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/18/Michael_Hussey_2022.jpg/500px-Michael_Hussey_2022.jpg",
+    "image": "/players/p_1032.webp",
     "stats": {
       "matches": 59,
       "runs": 1977,
@@ -7202,7 +7202,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 2,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/8/81/Yuvraj_Singh_appointed_as_Ulysse_Nardin_watch_brand_ambassador.jpeg",
+    "image": "/players/p_1033.webp",
     "stats": {
       "matches": 132,
       "runs": 2750,
@@ -7224,7 +7224,7 @@ export const IPL_PLAYERS = [
     "country": "AUS",
     "basePrice": 2,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/Andrew_symonds_%28cropped%29.jpg/500px-Andrew_symonds_%28cropped%29.jpg",
+    "image": "/players/p_1034.webp",
     "stats": {
       "matches": 35,
       "runs": 420,
@@ -7246,7 +7246,7 @@ export const IPL_PLAYERS = [
     "country": "ENG",
     "basePrice": 2,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/86/Kevin_Pietersen_2014.jpg/500px-Kevin_Pietersen_2014.jpg",
+    "image": "/players/p_1035.webp",
     "stats": {
       "matches": 35,
       "runs": 750,
@@ -7268,7 +7268,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 1.5,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Bravo_at_IIFA_2017_Green_Carpet.jpg/500px-Bravo_at_IIFA_2017_Green_Carpet.jpg",
+    "image": "/players/p_1036.webp",
     "stats": {
       "matches": 161,
       "runs": 1560,
@@ -7290,7 +7290,7 @@ export const IPL_PLAYERS = [
     "country": "AUS",
     "basePrice": 1.5,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/Glen_Maxwell_2026_%28cropped%29.jpg/500px-Glen_Maxwell_2026_%28cropped%29.jpg",
+    "image": "/players/p_1037.webp",
     "stats": {
       "matches": 134,
       "runs": 2771,
@@ -7312,7 +7312,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1.5,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/2/27/Zaheer_Khan_at_the_CPAA_show_2018_%28cropped%29.jpg",
+    "image": "/players/cs_91a4a398.webp",
     "stats": {
       "matches": 100,
       "wickets": 102,
@@ -7334,7 +7334,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1.5,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/00/Munaf_Patel_2.jpg/500px-Munaf_Patel_2.jpg",
+    "image": "/players/p_1039.webp",
     "stats": {
       "matches": 63,
       "wickets": 74,
@@ -7356,7 +7356,7 @@ export const IPL_PLAYERS = [
     "country": "AUS",
     "basePrice": 1.5,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/ff/Shane_Warne_February_2015.jpg/500px-Shane_Warne_February_2015.jpg",
+    "image": "/players/p_1040.webp",
     "stats": {
       "matches": 55,
       "wickets": 57,
@@ -7379,7 +7379,7 @@ export const IPL_PLAYERS = [
     "basePrice": 1.5,
     "set": "Legends",
     "includeInMini": true,
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/2_05_Bairstow_out.jpg/500px-2_05_Bairstow_out.jpg",
+    "image": "/players/p_1041.webp",
     "stats": {
       "matches": 50,
       "runs": 1589,
@@ -7401,7 +7401,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 1.5,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Brendon_McCullum_ONZM_%28cropped%29.jpg",
+    "image": "/players/p_1042.webp",
     "stats": {
       "matches": 109,
       "runs": 2880,
@@ -7423,7 +7423,7 @@ export const IPL_PLAYERS = [
     "country": "AUS",
     "basePrice": 1.5,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/MITCHELL_JOHNSON_%2811705174114%29_%28cropped%29.jpg/500px-MITCHELL_JOHNSON_%2811705174114%29_%28cropped%29.jpg",
+    "image": "/players/p_1043.webp",
     "stats": {
       "matches": 54,
       "wickets": 61,
@@ -7445,7 +7445,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 1.5,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Daniel_Vettori_ONZM_%28cropped%29.jpg/500px-Daniel_Vettori_ONZM_%28cropped%29.jpg",
+    "image": "/players/p_1044.webp",
     "stats": {
       "matches": 34,
       "wickets": 28,
@@ -7467,7 +7467,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1.5,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/The_cricket_legend_Sachin_Tendulkar_at_the_Oval_Maidan_in_Mumbai_During_the_Duke_and_Duchess_of_Cambridge_Visit%2826271019082%29.jpg/500px-The_cricket_legend_Sachin_Tendulkar_at_the_Oval_Maidan_in_Mumbai_During_the_Duke_and_Duchess_of_Cambridge_Visit%2826271019082%29.jpg",
+    "image": "/players/p_1045.webp",
     "stats": {
       "matches": 78,
       "runs": 2334,
@@ -7489,7 +7489,7 @@ export const IPL_PLAYERS = [
     "country": "RSA",
     "basePrice": 1.5,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9f/Morne_Morkel_as_Pakistan_bowling_coach_in_2023_%28cropped%29.jpg/500px-Morne_Morkel_as_Pakistan_bowling_coach_in_2023_%28cropped%29.jpg",
+    "image": "/players/cs_5bb5a915.webp",
     "stats": {
       "matches": 70,
       "wickets": 77,
@@ -7511,7 +7511,7 @@ export const IPL_PLAYERS = [
     "country": "AUS",
     "basePrice": 1.5,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/a/af/2018.02.03.20.38.56-AUSvNZL_T20_NZL_innings%2C_SCG-0001_%2838618205890%29_%28Tye_cropped%29.jpg",
+    "image": "/players/p_1048.webp",
     "stats": {
       "matches": 30,
       "wickets": 32,
@@ -7533,7 +7533,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 1.5,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/1/16/Sanath_jayasuriya_portrait.jpg",
+    "image": "/players/p_1049.webp",
     "stats": {
       "matches": 30,
       "runs": 768,
@@ -7555,7 +7555,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1.5,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Dinesh.Karthik.jpg/500px-Dinesh.Karthik.jpg",
+    "image": "/players/p_1050.webp",
     "stats": {
       "matches": 257,
       "runs": 4842,
@@ -7577,7 +7577,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1.5,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/Arvind_S_Sreenath.jpg/500px-Arvind_S_Sreenath.jpg",
+    "image": "/players/p_1051.webp",
     "stats": {
       "matches": 38,
       "wickets": 45,
@@ -7599,7 +7599,7 @@ export const IPL_PLAYERS = [
     "country": "AUS",
     "basePrice": 1.5,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Ryan_Harris_2014_%28cropped%29.jpg/500px-Ryan_Harris_2014_%28cropped%29.jpg",
+    "image": "/players/p_1052.webp",
     "stats": {
       "matches": 37,
       "wickets": 44,
@@ -7621,7 +7621,7 @@ export const IPL_PLAYERS = [
     "country": "RSA",
     "basePrice": 1.5,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Johan_Botha.jpg/500px-Johan_Botha.jpg",
+    "image": "/players/p_1053.webp",
     "stats": {
       "matches": 35,
       "runs": 420,
@@ -7665,7 +7665,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1.5,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/Robin_Uthappa_1.jpg/500px-Robin_Uthappa_1.jpg",
+    "image": "/players/p_1055.webp",
     "stats": {
       "matches": 205,
       "runs": 4952,
@@ -7687,7 +7687,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1.5,
     "set": "Legends",
-    "image": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2220%22%20fill%3D%22%230c0d10%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2242%22%20fill%3D%22%23151821%22%20stroke%3D%22rgba(255%2C255%2C255%2C0.12)%22%20stroke-width%3D%222%22%2F%3E%3Ctext%20x%3D%2250%22%20y%3D%2258%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2C'Segoe%20UI'%2CRoboto%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2234%22%20fill%3D%22%23ffffff%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22middle%22%3EMS%3C%2Ftext%3E%3C%2Fsvg%3E",
+    "image": "/players/cs_759ac88f.webp",
     "stats": {
       "matches": 112,
       "wickets": 132,
@@ -7709,7 +7709,7 @@ export const IPL_PLAYERS = [
     "country": "RSA",
     "basePrice": 1.5,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Jacques_Kallis_6.jpg/500px-Jacques_Kallis_6.jpg",
+    "image": "/players/p_1057.webp",
     "stats": {
       "matches": 98,
       "runs": 2427,
@@ -7731,7 +7731,7 @@ export const IPL_PLAYERS = [
     "country": "AUS",
     "basePrice": 1.5,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/Moises_Henriques_with_the_Sydney_Sixers.jpg/500px-Moises_Henriques_with_the_Sydney_Sixers.jpg",
+    "image": "/players/p_1058.webp",
     "stats": {
       "matches": 35,
       "runs": 420,
@@ -7753,7 +7753,7 @@ export const IPL_PLAYERS = [
     "country": "AUS",
     "basePrice": 1.5,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/e/ef/Brisbane_Heat_vs_Melbourne_Stars_T20_7_%28cropped%29.jpg",
+    "image": "/players/p_1059.webp",
     "stats": {
       "matches": 42,
       "runs": 1329,
@@ -7775,7 +7775,7 @@ export const IPL_PLAYERS = [
     "country": "AUS",
     "basePrice": 1.5,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/BradleyHogg_%28cropped%29.jpg/500px-BradleyHogg_%28cropped%29.jpg",
+    "image": "/players/p_1060.webp",
     "stats": {
       "matches": 21,
       "wickets": 23,
@@ -7797,7 +7797,7 @@ export const IPL_PLAYERS = [
     "country": "RSA",
     "basePrice": 1.5,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/Albie_Morkel_2.jpg/500px-Albie_Morkel_2.jpg",
+    "image": "/players/cs_c3d35165.webp",
     "stats": {
       "matches": 91,
       "runs": 974,
@@ -7819,7 +7819,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1.5,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Shubek_Gill_%28right%29_with_L_Balaji_%28left%29.jpg/500px-Shubek_Gill_%28right%29_with_L_Balaji_%28left%29.jpg",
+    "image": "/players/p_1062.webp",
     "stats": {
       "matches": 73,
       "wickets": 76,
@@ -7841,7 +7841,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 1.5,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bd/Kumar_Sangakkara_bat_in_hand.JPG/500px-Kumar_Sangakkara_bat_in_hand.JPG",
+    "image": "/players/p_1063.webp",
     "stats": {
       "matches": 71,
       "runs": 1687,
@@ -7885,7 +7885,7 @@ export const IPL_PLAYERS = [
     "country": "ENG",
     "basePrice": 1.5,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/9/99/Ravi_Bopara.jpg",
+    "image": "/players/p_1065.webp",
     "stats": {
       "matches": 35,
       "runs": 420,
@@ -7929,7 +7929,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1.5,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/SHIKHAR_DHAWAN_%2816005494418%29.jpg/500px-SHIKHAR_DHAWAN_%2816005494418%29.jpg",
+    "image": "/players/p_1067.webp",
     "stats": {
       "matches": 222,
       "runs": 6769,
@@ -7951,7 +7951,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1.5,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/0/00/Gautam_Gambhir_%28IPL_2014%29.jpg",
+    "image": "/players/p_1068.webp",
     "stats": {
       "matches": 154,
       "runs": 4217,
@@ -7973,7 +7973,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 1.5,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f7/Mahela_Jayawardene_3.JPG/500px-Mahela_Jayawardene_3.JPG",
+    "image": "/players/cs_d18f9182.webp",
     "stats": {
       "matches": 80,
       "runs": 1802,
@@ -7995,7 +7995,7 @@ export const IPL_PLAYERS = [
     "country": "RSA",
     "basePrice": 1.5,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/WAYNE_PARNELL_%2815520474620%29.jpg/500px-WAYNE_PARNELL_%2815520474620%29.jpg",
+    "image": "/players/p_1070.webp",
     "stats": {
       "matches": 30,
       "wickets": 32,
@@ -8017,7 +8017,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 1.5,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Lendl_Simmons.jpg/500px-Lendl_Simmons.jpg",
+    "image": "/players/p_1071.webp",
     "stats": {
       "matches": 35,
       "runs": 750,
@@ -8039,7 +8039,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1.5,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/5/51/Ambati_Rayudu.jpg",
+    "image": "/players/p_1072.webp",
     "stats": {
       "matches": 204,
       "runs": 4348,
@@ -8061,7 +8061,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1.5,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/7/7f/Irfan_Pathan72.jpg",
+    "image": "/players/p_1073.webp",
     "stats": {
       "matches": 103,
       "runs": 1139,
@@ -8083,7 +8083,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1.5,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Subramaniam_Badrinath.JPG/500px-Subramaniam_Badrinath.JPG",
+    "image": "/players/p_1074.webp",
     "stats": {
       "matches": 95,
       "runs": 1441,
@@ -8105,7 +8105,7 @@ export const IPL_PLAYERS = [
     "country": "AUS",
     "basePrice": 1.5,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/JAMES_FAULKNER_%2811704434875%29_%28cropped%29.jpg/500px-JAMES_FAULKNER_%2811704434875%29_%28cropped%29.jpg",
+    "image": "/players/p_1075.webp",
     "stats": {
       "matches": 60,
       "runs": 527,
@@ -8127,7 +8127,7 @@ export const IPL_PLAYERS = [
     "country": "AFG",
     "basePrice": 1.5,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/4/49/Mohammad_Nabi-Australia.jpg",
+    "image": "/players/p_1076.webp",
     "stats": {
       "matches": 24,
       "runs": 215,
@@ -8149,7 +8149,7 @@ export const IPL_PLAYERS = [
     "country": "AUS",
     "basePrice": 1.5,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/AARON_FINCH_%286299558883%29.jpg/500px-AARON_FINCH_%286299558883%29.jpg",
+    "image": "/players/p_1077.webp",
     "stats": {
       "matches": 35,
       "runs": 750,
@@ -8171,7 +8171,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 1.5,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f0/DWAYNE_SMITH.jpg/500px-DWAYNE_SMITH.jpg",
+    "image": "/players/p_1078.webp",
     "stats": {
       "matches": 35,
       "runs": 750,
@@ -8193,7 +8193,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1.5,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f7/M_Ashwin.jpg/500px-M_Ashwin.jpg",
+    "image": "/players/p_1079.webp",
     "stats": {
       "matches": 30,
       "wickets": 32,
@@ -8215,7 +8215,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Stuart_Binny_%282019%29.jpg/500px-Stuart_Binny_%282019%29.jpg",
+    "image": "/players/p_1080.webp",
     "stats": {
       "matches": 95,
       "runs": 880,
@@ -8259,7 +8259,7 @@ export const IPL_PLAYERS = [
     "country": "AUS",
     "basePrice": 1,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/David_Hussey_2.jpg/500px-David_Hussey_2.jpg",
+    "image": "/players/p_1082.webp",
     "stats": {
       "matches": 35,
       "runs": 750,
@@ -8347,7 +8347,7 @@ export const IPL_PLAYERS = [
     "country": "ENG",
     "basePrice": 1,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fe/Chris_Woakes_2022.jpg/500px-Chris_Woakes_2022.jpg",
+    "image": "/players/p_1086.webp",
     "stats": {
       "matches": 30,
       "wickets": 32,
@@ -8369,7 +8369,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/1/17/Rahul_Dravid_in_2024.jpg",
+    "image": "/players/p_1087.webp",
     "stats": {
       "matches": 89,
       "runs": 2174,
@@ -8391,7 +8391,7 @@ export const IPL_PLAYERS = [
     "country": "AUS",
     "basePrice": 1,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/Cameron_White.jpg/500px-Cameron_White.jpg",
+    "image": "/players/p_1088.webp",
     "stats": {
       "matches": 35,
       "runs": 750,
@@ -8435,7 +8435,7 @@ export const IPL_PLAYERS = [
     "country": "ENG",
     "basePrice": 1,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/Jason_Roy_with_the_Sydney_Sixers.jpg/500px-Jason_Roy_with_the_Sydney_Sixers.jpg",
+    "image": "/players/p_1092.webp",
     "stats": {
       "matches": 35,
       "runs": 750,
@@ -8457,7 +8457,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9f/Murali_Vijay_1_%28cropped%29.jpg/500px-Murali_Vijay_1_%28cropped%29.jpg",
+    "image": "/players/p_1093.webp",
     "stats": {
       "matches": 35,
       "runs": 750,
@@ -8479,7 +8479,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/3/37/Vinay_Kumar_%28cricketer%29.jpg",
+    "image": "/players/cs_41eb4a4f.webp",
     "stats": {
       "matches": 105,
       "wickets": 105,
@@ -8501,7 +8501,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 1,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Ross_Taylor_CNZM_%28cropped%29.jpg/500px-Ross_Taylor_CNZM_%28cropped%29.jpg",
+    "image": "/players/cs_b61a3e1a.webp",
     "stats": {
       "matches": 55,
       "runs": 1017,
@@ -8523,7 +8523,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 1,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Tillakaratne_Dilshan_portrait.jpg/500px-Tillakaratne_Dilshan_portrait.jpg",
+    "image": "/players/p_1096.webp",
     "stats": {
       "matches": 35,
       "runs": 750,
@@ -8567,7 +8567,7 @@ export const IPL_PLAYERS = [
     "country": "RSA",
     "basePrice": 1,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Markboucher.jpg/500px-Markboucher.jpg",
+    "image": "/players/p_1098.webp",
     "stats": {
       "matches": 35,
       "runs": 750,
@@ -8589,7 +8589,7 @@ export const IPL_PLAYERS = [
     "country": "RSA",
     "basePrice": 1,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Graeme_Smith_on_Record_SA20_Auction%2C_Young_Talent_Investment_%26_Women%E2%80%99s_Cricket_Plans%2C_2025_%28cropped%29.png",
+    "image": "/players/p_1099.webp",
     "stats": {
       "matches": 35,
       "runs": 750,
@@ -8611,7 +8611,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 1,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/DARREN_SAMMY.jpg/500px-DARREN_SAMMY.jpg",
+    "image": "/players/p_1100.webp",
     "stats": {
       "matches": 35,
       "runs": 420,
@@ -8633,7 +8633,7 @@ export const IPL_PLAYERS = [
     "country": "AUS",
     "basePrice": 1,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Brisbane_Heat_vs_Melbourne_Stars_T20_15.jpg/500px-Brisbane_Heat_vs_Melbourne_Stars_T20_15.jpg",
+    "image": "/players/p_1101.webp",
     "stats": {
       "matches": 35,
       "runs": 420,
@@ -8655,7 +8655,7 @@ export const IPL_PLAYERS = [
     "country": "AUS",
     "basePrice": 1,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cf/Shaun_Tait.jpg/500px-Shaun_Tait.jpg",
+    "image": "/players/p_1102.webp",
     "stats": {
       "matches": 21,
       "wickets": 28,
@@ -8677,7 +8677,7 @@ export const IPL_PLAYERS = [
     "country": "AUS",
     "basePrice": 1,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Daniel_Christian.jpg/500px-Daniel_Christian.jpg",
+    "image": "/players/p_1103.webp",
     "stats": {
       "matches": 49,
       "runs": 460,
@@ -8721,7 +8721,7 @@ export const IPL_PLAYERS = [
     "country": "RSA",
     "basePrice": 1,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/RILEE_ROSSOUW_%2815706681502%29.jpg/500px-RILEE_ROSSOUW_%2815706681502%29.jpg",
+    "image": "/players/p_1105.webp",
     "stats": {
       "matches": 35,
       "runs": 750,
@@ -8743,7 +8743,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/32/Wriddhiman_Saha.jpg/500px-Wriddhiman_Saha.jpg",
+    "image": "/players/p_1106.webp",
     "stats": {
       "matches": 170,
       "runs": 2934,
@@ -8809,7 +8809,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 1,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Ryan_ten_doeschate.jpg/500px-Ryan_ten_doeschate.jpg",
+    "image": "/players/p_1109.webp",
     "stats": {
       "matches": 35,
       "runs": 750,
@@ -8877,7 +8877,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Parthiv_Patel.jpg/500px-Parthiv_Patel.jpg",
+    "image": "/players/p_1112.webp",
     "stats": {
       "matches": 139,
       "runs": 2848,
@@ -8899,7 +8899,7 @@ export const IPL_PLAYERS = [
     "country": "ENG",
     "basePrice": 1,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/Eoin_Morgan_2.jpg/500px-Eoin_Morgan_2.jpg",
+    "image": "/players/p_1113.webp",
     "stats": {
       "matches": 83,
       "runs": 1405,
@@ -8921,7 +8921,7 @@ export const IPL_PLAYERS = [
     "country": "RSA",
     "basePrice": 1,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Herschelle_Gibbs_2025_interview_%28cropped%29.png/500px-Herschelle_Gibbs_2025_interview_%28cropped%29.png",
+    "image": "/players/p_1114.webp",
     "stats": {
       "matches": 35,
       "runs": 750,
@@ -8965,7 +8965,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 1,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/2018.02.03.20.52.20-AUSvNZL_T20_NZL_innings%2C_SCG_%2838618201470%29_%28de_Grandhomme_cropped%29.jpg/500px-2018.02.03.20.52.20-AUSvNZL_T20_NZL_innings%2C_SCG_%2838618201470%29_%28de_Grandhomme_cropped%29.jpg",
+    "image": "/players/p_1116.webp",
     "stats": {
       "matches": 35,
       "runs": 420,
@@ -8987,7 +8987,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/61/2_38_Agarwal_mugshot.jpg/500px-2_38_Agarwal_mugshot.jpg",
+    "image": "/players/p_1117.webp",
     "stats": {
       "matches": 127,
       "runs": 2661,
@@ -9031,7 +9031,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/MananVohra_Magic_book_of_record.jpg/500px-MananVohra_Magic_book_of_record.jpg",
+    "image": "/players/p_1119.webp",
     "stats": {
       "matches": 56,
       "runs": 1083,
@@ -9053,7 +9053,7 @@ export const IPL_PLAYERS = [
     "country": "AUS",
     "basePrice": 1,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1c/GEORGE_BAILEY_%2811704709453%29.jpg/500px-GEORGE_BAILEY_%2811704709453%29.jpg",
+    "image": "/players/p_1120.webp",
     "stats": {
       "matches": 35,
       "runs": 750,
@@ -9075,7 +9075,7 @@ export const IPL_PLAYERS = [
     "country": "AUS",
     "basePrice": 1,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/9/9f/Brett_lee_closeup2.jpg",
+    "image": "/players/p_1121.webp",
     "stats": {
       "matches": 38,
       "wickets": 25,
@@ -9097,7 +9097,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Praveen_Kumar.jpg/500px-Praveen_Kumar.jpg",
+    "image": "/players/p_1122.webp",
     "stats": {
       "matches": 119,
       "wickets": 90,
@@ -9119,7 +9119,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Sourav_Ganguly_%28late_2010s%29.jpg/500px-Sourav_Ganguly_%28late_2010s%29.jpg",
+    "image": "/players/p_1123.webp",
     "stats": {
       "matches": 59,
       "runs": 1349,
@@ -9141,7 +9141,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/08/Sreesanth_1.jpg/500px-Sreesanth_1.jpg",
+    "image": "/players/p_1124.webp",
     "stats": {
       "matches": 44,
       "wickets": 40,
@@ -9185,7 +9185,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Mandeep_Singh_2019.jpg/500px-Mandeep_Singh_2019.jpg",
+    "image": "/players/p_1126.webp",
     "stats": {
       "matches": 111,
       "runs": 1706,
@@ -9207,7 +9207,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 1,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Tim_Southee_ONZM_%28cropped%29.jpg/500px-Tim_Southee_ONZM_%28cropped%29.jpg",
+    "image": "/players/p_1127.webp",
     "stats": {
       "matches": 54,
       "wickets": 47,
@@ -9229,7 +9229,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/7/74/AjitAgarkar.jpg",
+    "image": "/players/p_1128.webp",
     "stats": {
       "matches": 35,
       "runs": 420,
@@ -9252,7 +9252,7 @@ export const IPL_PLAYERS = [
     "basePrice": 1,
     "set": "Legends",
     "includeInMini": true,
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/29/Sam_Billings_Kent_V_Surrey_2015_at_Kia_Oval_Cricket_Ground_%2827190750944%29.jpg/500px-Sam_Billings_Kent_V_Surrey_2015_at_Kia_Oval_Cricket_Ground_%2827190750944%29.jpg",
+    "image": "/players/p_1129.webp",
     "stats": {
       "matches": 35,
       "runs": 750,
@@ -9274,7 +9274,7 @@ export const IPL_PLAYERS = [
     "country": "AUS",
     "basePrice": 1,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Matthew_Wade.jpg/500px-Matthew_Wade.jpg",
+    "image": "/players/p_1130.webp",
     "stats": {
       "matches": 35,
       "runs": 750,
@@ -9296,7 +9296,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/NAMAN_OJHA_%2816192960225%29.jpg/500px-NAMAN_OJHA_%2816192960225%29.jpg",
+    "image": "/players/p_1131.webp",
     "stats": {
       "matches": 113,
       "runs": 1554,
@@ -9318,7 +9318,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/Murali_kartik_bowling.jpg/500px-Murali_kartik_bowling.jpg",
+    "image": "/players/p_1132.webp",
     "stats": {
       "matches": 30,
       "wickets": 32,
@@ -9340,7 +9340,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/61/Cheteshwar_Pujara.jpg/500px-Cheteshwar_Pujara.jpg",
+    "image": "/players/p_1133.webp",
     "stats": {
       "matches": 30,
       "runs": 390,
@@ -9406,7 +9406,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Mpsgoni.jpg/500px-Mpsgoni.jpg",
+    "image": "/players/p_1137.webp",
     "stats": {
       "matches": 44,
       "wickets": 37,
@@ -9428,7 +9428,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Varun_Aaron.jpg/500px-Varun_Aaron.jpg",
+    "image": "/players/p_1138.webp",
     "stats": {
       "matches": 52,
       "wickets": 44,
@@ -9472,7 +9472,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/VVS_Laxman99.jpg/500px-VVS_Laxman99.jpg",
+    "image": "/players/p_1140.webp",
     "stats": {
       "matches": 20,
       "runs": 282,
@@ -9494,7 +9494,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/India_Vs_New_zealand_One_day_International%2C_10_December_2010_%286160465490%29.jpg/500px-India_Vs_New_zealand_One_day_International%2C_10_December_2010_%286160465490%29.jpg",
+    "image": "/players/p_1141.webp",
     "stats": {
       "matches": 93,
       "runs": 1495,
@@ -9516,7 +9516,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Waseem_Jaffer.jpg/500px-Waseem_Jaffer.jpg",
+    "image": "/players/p_1142.webp",
     "stats": {
       "matches": 8,
       "runs": 130,
@@ -9538,7 +9538,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.5,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Swapnil_asnodkar_With_Rashid_Zirak_%28cropped%29.jpg",
+    "image": "/players/p_1143.webp",
     "stats": {
       "matches": 20,
       "runs": 423,
@@ -9581,7 +9581,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.5,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/7/77/Mithun_manhas.jpg",
+    "image": "/players/p_1145.webp",
     "stats": {
       "matches": 55,
       "runs": 514,
@@ -9708,7 +9708,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.5,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/PR_20231223_195458.jpg/500px-PR_20231223_195458.jpg",
+    "image": "/players/p_1151.webp",
     "stats": {
       "matches": 11,
       "runs": 17,
@@ -9856,7 +9856,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.5,
     "set": "Legends",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/Shadab_Jakati_in_2016_%2801%29.jpg/500px-Shadab_Jakati_in_2016_%2801%29.jpg",
+    "image": "/players/p_1158.webp",
     "stats": {
       "matches": 59,
       "wickets": 47,
@@ -9962,7 +9962,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 0.75,
     "set": "Set 3",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/2_16_Luke_Wood_sequence_%28cropped%29.jpg/330px-2_16_Luke_Wood_sequence_%28cropped%29.jpg",
+    "image": "/players/p_1163.webp",
     "rating": 58,
     "stats": {
       "matches": 28,
@@ -10173,7 +10173,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 3",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Auqib_Nabi_bowling_in_a_Ranji_Trophy_2024-25_match_against_Meghalaya_in_Shillong.jpg/330px-Auqib_Nabi_bowling_in_a_Ranji_Trophy_2024-25_match_against_Meghalaya_in_Shillong.jpg",
+    "image": "/players/p_1173.webp",
     "rating": 67,
     "stats": {
       "matches": 14,
@@ -10450,7 +10450,7 @@ export const IPL_PLAYERS = [
     "country": "AFG",
     "basePrice": 1.5,
     "set": "Set 3",
-    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Fazalhaq_Farooqi.jpg/500px-Fazalhaq_Farooqi.jpg",
+    "image": "/players/p_1184.webp",
     "rating": 58,
     "stats": {
       "matches": 12,
@@ -10472,7 +10472,7 @@ export const IPL_PLAYERS = [
     "country": "AFG",
     "basePrice": 1.5,
     "set": "Set 2",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/e/e1/Mujeeb_Ur_Rahman_celebrating.jpg",
+    "image": "/players/p_1185.webp",
     "rating": 60,
     "stats": {
       "matches": 20,
@@ -10515,7 +10515,7 @@ export const IPL_PLAYERS = [
     "country": "AUS",
     "basePrice": 2,
     "set": "Set 2",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/c/c1/260328_D3_Jake_Fraser-McGurk_01.jpg",
+    "image": "/players/p_1187.webp",
     "rating": 64,
     "stats": {
       "matches": 15,
@@ -10537,7 +10537,7 @@ export const IPL_PLAYERS = [
     "country": "AUS",
     "basePrice": 1.5,
     "set": "Set 3",
-    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/1_07_Jhye.jpg/500px-1_07_Jhye.jpg",
+    "image": "/players/p_1188.webp",
     "rating": 58,
     "stats": {
       "matches": 4,
@@ -10580,7 +10580,7 @@ export const IPL_PLAYERS = [
     "country": "ENG",
     "basePrice": 2,
     "set": "Set 2",
-    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/3_14_Captain_Ben_%28cropped%29_%28cropped%29.jpg/500px-3_14_Captain_Ben_%28cropped%29_%28cropped%29.jpg",
+    "image": "/players/p_1190.webp",
     "rating": 62,
     "stats": {
       "matches": 45,
@@ -10602,7 +10602,7 @@ export const IPL_PLAYERS = [
     "country": "ENG",
     "basePrice": 2,
     "set": "Set 3",
-    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/3_34_Sonny_Baker_mugshot.jpg/500px-3_34_Sonny_Baker_mugshot.jpg",
+    "image": "/players/p_1191.webp",
     "rating": 55,
     "stats": {
       "matches": 12,
@@ -10624,7 +10624,7 @@ export const IPL_PLAYERS = [
     "country": "ENG",
     "basePrice": 1.5,
     "set": "Set 3",
-    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Tom_Curran_cricketer.jpg/500px-Tom_Curran_cricketer.jpg",
+    "image": "/players/p_1192.webp",
     "rating": 58,
     "stats": {
       "matches": 13,
@@ -10646,7 +10646,7 @@ export const IPL_PLAYERS = [
     "country": "NZ",
     "basePrice": 1,
     "set": "Set 3",
-    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/2_10_Ben_Sears_%28cropped%29.jpg/500px-2_10_Ben_Sears_%28cropped%29.jpg",
+    "image": "/players/p_1193.webp",
     "rating": 55,
     "stats": {
       "matches": 22,
@@ -10668,7 +10668,7 @@ export const IPL_PLAYERS = [
     "country": "NZ",
     "basePrice": 0.75,
     "set": "Set 3",
-    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Bevon_Jacobs.jpg/500px-Bevon_Jacobs.jpg",
+    "image": "/players/p_1194.webp",
     "rating": 58,
     "stats": {
       "matches": 18,
@@ -10711,7 +10711,7 @@ export const IPL_PLAYERS = [
     "country": "NZ",
     "basePrice": 1.5,
     "set": "Set 3",
-    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/2_14_Will_O%27Rourke_mugshot.jpg/500px-2_14_Will_O%27Rourke_mugshot.jpg",
+    "image": "/players/p_1196.webp",
     "rating": 55,
     "stats": {
       "matches": 14,
@@ -10733,7 +10733,7 @@ export const IPL_PLAYERS = [
     "country": "WI",
     "basePrice": 1.5,
     "set": "Set 3",
-    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Shai_Hope.jpg/500px-Shai_Hope.jpg",
+    "image": "/players/p_1197.webp",
     "rating": 56,
     "stats": {
       "matches": 9,

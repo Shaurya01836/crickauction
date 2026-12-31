@@ -5,6 +5,61 @@ import Footer from '../components/Footer';
 import PageBackground from '../components/PageBackground';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 
+const WIKIMEDIA_CREDITS = [
+  ['Umesh Yadav', 'Dee03', 'CC BY-SA 3.0', 'Umesh_Yadav.jpg'],
+  ['Vinay Kumar', 'Kolkata Knight Riders - Official', 'CC BY 3.0', 'Vinay_Kumar_(cricketer).jpg'],
+  ['Zaheer Khan', 'Bollywood Hungama', 'CC BY 3.0', 'Zaheer_Khan_at_the_CPAA_show_2018_(cropped).jpg'],
+  ['Albie Morkel', 'YellowMonkey/Blnguyen', 'CC BY-SA 4.0', 'Albie_Morkel_2.jpg'],
+  ['Karn Sharma', 'NAPARAZZI', 'CC BY-SA 2.0', 'Karn_Sharma_2015.jpg'],
+  ['Mahela Jayawardene', 'Amal316', 'CC BY-SA 4.0', 'Mahela_Jayawardene_3.JPG'],
+  ['Prasidh Krishna', 'JaumeBG', 'CC BY-SA 4.0', 'Prasidh_Krishna.jpg'],
+  ['T. Natarajan', 'Dee03', 'CC BY-SA 4.0', 'T_Natarajan.jpg'],
+  ['Moeen Ali', 'www.davidmolloyphotography.com', 'CC BY 2.0', '2018.01.06.17.47.32-Moeen_Ali_(38876905344)_(cropped).jpg'],
+  ['Morne Morkel', 'Nazly Ahmed', 'CC BY-SA 4.0', 'Morne_Morkel_as_Pakistan_bowling_coach_in_2023_(cropped).jpg'],
+  ['Mitchell Marsh', 'www.davidmolloyphotography.com', 'CC BY 2.0', 'Mitchell_Marsh.jpg'],
+  ['Ross Taylor', 'New Zealand Government', 'CC BY 4.0', 'Ross_Taylor_CNZM_(cropped).jpg'],
+  ['Marco Jansen', 'EGilham', 'CC BY-SA 4.0', 'RSA_vs_AUS_Day_2_-_Marco_Jansen.jpg'],
+  ['Cameron Green', 'EGilham', 'CC BY-SA 4.0', 'RSA_vs_AUS_Day_4-Cameron_Green-1.jpg'],
+  ['Wanindu Hasaranga', '04 ATM 04', 'CC BY-SA 4.0', 'Waniya.jpg'],
+  ['Lungi Ngidi', 'Storm machine', 'CC BY-SA 4.0', 'Lungi_Ngidi_2022.jpg'],
+  ['Rasikh Salam', 'Wani Moomin', 'CC BY-SA 4.0', 'IG_20231222_080959.jpg'],
+  ['Adam Zampa', 'Storm machine', 'CC BY-SA 4.0', 'Adam_Zampa_2023.jpg'],
+  ['Sachin Baby', 'Adityadnair15', 'CC BY-SA 4.0', 'Sachin_baby.jpg'],
+  ['Brad Hodge', 'NAPARAZZI', 'CC BY-SA 2.0', 'Brad_Hodge_2008.jpg'],
+  ['Aditya Tare', 'Dee03', 'CC BY-SA 4.0', 'Aditya_Tare.jpg'],
+  ['Azhar Mahmood', 'Kolkata Knight Riders - Official', 'CC BY 3.0', 'Azhar_Mahmood.jpg'],
+  ['Unmukt Chand', 'Dee03', 'CC BY-SA 3.0', 'Unmukt_Chand.jpg'],
+  ['Daniel Sams', 'Neb', 'CC BY-SA 4.0', 'Daniel_Sams_Batting.jpg'],
+  ['Kyle Mayers', 'Calistemon', 'CC BY-SA 4.0', 'Kyle_Mayers_batting_at_Perth_Stadium,_First_Test_Australia_versus_West_Indies,_2_December_2022_08.jpg'],
+  ['Harry Brook', 'Dave Morton', 'Public domain', 'Harry_Brook_County_cricket_cropped.jpg'],
+  ['Suyash Prabhudessai', 'Saaksha TV', 'CC BY 3.0', 'Suyash_Prabhudessai.jpg'],
+  ['Sohail Tanvir', 'Sophmaroc', 'CC BY-SA 4.0', 'Sohail_Tanvir_with_a_native_eagle_in_the_UAE.jpg'],
+  ['Shahid Afridi', 'Shehbaz Sharif', 'CC BY 2.0', 'Shahid_Afridi_in_2017_(3x4_cropped).jpg'],
+  ['Sikandar Raza', 'Storm machine', 'CC BY-SA 4.0', 'Sikandar_Raza_2022.jpg'],
+  ['Sandeep Lamichhane', 'Deshsanchar', 'CC BY 3.0', 'Sandeep_Lamichhane_in_2018.png'],
+  ['Misbah-ul-Haq', 'BBC Urdu', 'CC BY 3.0', 'Misbah-ul-Haq.png'],
+  ['Mohammad Hafeez', 'Pakistan Cricket', 'CC BY 3.0', 'Mohammad_Hafeez_in_2017.png'],
+  ['Salman Butt', 'AapNewsPK', 'CC BY 3.0', 'Salman_Butt_(2019)_1.jpg'],
+  ["D'Arcy Short", 'www.davidmolloyphotography.com', 'CC BY 2.0', '2018.02.03.20.04.13-AUSvNZL_T20_NZL_innings,_SCG_(25557959457).jpg'],
+  ['Shoaib Malik', 'Pakistan Cricket Board on Youtube', 'CC BY 3.0', 'Shoaib_Malik_answering_RAPID_FIRE_questions_(PCB)_01.jpg'],
+  ['Kamran Akmal', 'NAPARAZZI', 'CC BY-SA 2.0', 'Kamran_Akmal_(2010).jpg'],
+  ['Umar Gul', 'Khizer22', 'CC BY-SA 4.0', 'Khizer_Ahmed_and_Umar_Gul_(cropped).jpg'],
+  ['Ashton Turner', 'NAPARAZZI', 'CC BY-SA 2.0', 'ASHTON_TURNER_(15520068750).jpg'],
+  ['Reece Topley', 'Kyle Andrews', 'CC BY-SA 4.0', 'Reece_Topley_(cropped).png'],
+  ['Josh Philippe', 'QWisps', 'CC BY-SA 4.0', '20261203_Philippe_(cropped).jpg'],
+  ['Sumit Kumar', 'Wesleyworks05', 'CC BY-SA 4.0', 'Sumit_kumar3.jpg'],
+  ['Tom Kohler-Cadmore', 'Dave Morton', 'Public domain', '1_35_Tom_Kohler-Cadmore.jpg'],
+  ['Shoaib Akhtar', 'Khizer22', 'CC BY-SA 4.0', 'Khizer_Ahmed_and_mentor_Shoaib_Akhtar_(cropped).jpg'],
+  ['TP Sudhindra', 'Tapoorva5', 'CC BY-SA 3.0', 'T_Sudhindra.jpg'],
+  ['Gulbadin Naib', 'CRICKETNEXT', 'CC BY 3.0', 'Gulbadin_Naib.jpg'],
+  ['Ryan Ninan', 'Rohaanalex', 'CC BY-SA 4.0', 'Ryan_Ninan.jpg'],
+  ['Siddhesh Lad', 'Dee03', 'CC BY-SA 4.0', 'Siddhesh_Lad.jpg'],
+  ['Younis Khan', 'Harrias', 'CC BY-SA 3.0', 'Younus_Khan_2010.jpg'],
+  ['Mashrafe Mortaza', 'Nerston', 'CC BY-SA 4.0', 'Mashrafe_conference_3.jpg'],
+  ['Mohammad Ashraful', 'Nurunnaby Chowdhury (Hasive)', 'CC BY-SA 4.0', 'মোহাম্মদ_আশরাফুল.jpg'],
+  ['Michael Neser', 'DustyNail', 'CC BY-SA 4.0', '20251224_Michael_Neser_01.jpg'],
+];
+
 const PhotoCredits = () => {
   useDocumentTitle('Photo Credits & Attribution | CrickAuction', 'Attribution, licensing, and fair use disclosures for cricketer portraits on CrickAuction.');
 
@@ -174,6 +229,45 @@ const PhotoCredits = () => {
               </ul>
               <p className="text-sm">
                 Each Wikimedia-hosted photograph is attributed to its respective author as cataloged on Wikimedia Commons. In accordance with license requirements, images are provided without alteration to their original legal terms.
+              </p>
+              <details className="border border-white/10 rounded-xl bg-white/[0.02] p-4">
+                <summary className="cursor-pointer text-sm font-medium text-white select-none">
+                  Wikimedia Commons Additions ({WIKIMEDIA_CREDITS.length} portraits)
+                </summary>
+                <div className="mt-3 max-h-80 overflow-y-auto overflow-x-auto">
+                  <table className="w-full text-left text-xs text-gray-300">
+                    <thead className="sticky top-0 bg-[#0c0d10] border-b border-white/10 text-white uppercase text-[10px] tracking-wider">
+                      <tr>
+                        <th className="py-2 pr-3">Player</th>
+                        <th className="py-2 pr-3">Author</th>
+                        <th className="py-2 pr-3">License</th>
+                        <th className="py-2">Source</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-white/5">
+                      {WIKIMEDIA_CREDITS.map(([player, author, license, file]) => (
+                        <tr key={file}>
+                          <td className="py-1.5 pr-3 text-white font-medium whitespace-nowrap">{player}</td>
+                          <td className="py-1.5 pr-3 text-gray-400">{author}</td>
+                          <td className="py-1.5 pr-3 text-emerald-400 font-mono whitespace-nowrap">{license}</td>
+                          <td className="py-1.5 whitespace-nowrap">
+                            <a
+                              href={`https://commons.wikimedia.org/wiki/File:${encodeURIComponent(file)}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-1 text-gray-300 hover:text-white underline"
+                            >
+                              Commons <ExternalLink size={10} />
+                            </a>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+              <p className="text-sm">
+                Where CC-licensed photography is unavailable, CrickAuction uses locally hosted stylized cricket illustrations (plain jerseys with no team crests or sponsor marks) or manually submitted reference photographs (such as Devdutt Padikkal and Akash Deep). Any creator or rights holder seeking updated credit or removal can use the takedown process in Section 6.
               </p>
             </section>
 

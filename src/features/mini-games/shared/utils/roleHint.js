@@ -6,6 +6,7 @@ const spinners = new Set([
   'Daniel Vettori', 'Bipul Sharma', 'Anil Kumble', 'Shane Warne', 'Pragyan Ojha',
   'Pravin Tambe', 'Adam Zampa', 'Mujeeb Ur Rahman', 'Adil Rashid', 'Ish Sodhi',
   'Keshav Maharaj', 'Sandeep Lamichhane', 'Tabraiz Shamsi', 'Digvesh Rathi', 'Varun Chakaravarthy',
+  'Wanindu Hasaranga', 'Mitchell Santner', 'Kumar Kartikeya',
 ]);
 
 const pacers = new Set([
@@ -21,6 +22,7 @@ const pacers = new Set([
   'Andrew Tye', 'Vijaykumar Vyshak', 'Anshul Kamboj', 'Basil Thampi', 'Jasprit Bumrah',
   'Arshdeep Singh', 'Lasith Malinga', 'Umesh Yadav', 'Zaheer Khan', 'Prasidh Krishna',
   'Mukesh Kumar', 'Harshit Rana', 'Umran Malik', 'Mark Wood', 'Akash Deep', 'Arshad Khan',
+  'Lungi Ngidi', 'Dushmantha Chameera',
 ]);
 
 // Cricsheet IPL innings, most frequent band: 1–3, 4–5 or 6+. Ties favor the earlier band.
@@ -42,7 +44,7 @@ const middleOrder = new Set([
 ]);
 const lowerMiddleOrder = new Set([
   'Tim David', 'Mithun Manhas', 'Tristan Stubbs', 'George Bailey',
-  'Rovman Powell', 'Abhinav Manohar',
+  'Rovman Powell', 'Abhinav Manohar', 'Shubham Dubey',
 ]);
 
 // Estimate the primary discipline by deliveries faced vs bowled, with ties going to batting.
@@ -64,7 +66,7 @@ const paceAllRounders = new Set([
   'Dwayne Bravo', 'Andre Russell', 'Shardul Thakur', 'Irfan Pathan',
   'Rajat Bhatia', 'Chris Morris', 'Sam Curran', 'Moises Henriques',
   'James Faulkner', 'Jason Holder', 'Angelo Mathews', 'Dan Christian',
-  'Marco Jansen', 'Ben Stokes', 'Ajit Agarkar', 'Romario Shepherd',
+  'Marco Jansen', 'Ben Stokes', 'Ajit Agarkar', 'Romario Shepherd', 'Cameron Green',
 ]);
 
 export function roleHint({ role, name }) {
