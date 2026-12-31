@@ -86,8 +86,10 @@ function Play({ game }) {
                     <p className={`mt-1 text-xs text-slate-400 ${game.gameOver ? '' : 'max-sm:sr-only'}`}>
                       {game.gameOver
                         ? (game.saving ? 'Saving best…'
-                          : game.saveFailed ? "Couldn't save — tap Restart to retry"
-                          : game.isNewBest ? 'New best!'
+                          : game.saveStatus === 'expired' ? 'Session expired — score not saved'
+                          : game.saveStatus === 'conflict' ? 'Check leaderboard for saved best'
+                          : game.saveFailed ? 'Pending sync — tap Restart to retry'
+                          : game.isNewBest ? 'Saved · New best!'
                           : game.timeLeft <= 0 ? "Time's up!" : 'Game over')
                         : `3 played for ${game.question.team}, 1 didn't`}
                     </p>

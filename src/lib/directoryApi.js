@@ -25,15 +25,25 @@ function validLeagueMember(member) {
     Object.values(member.scores).every(Number.isSafeInteger);
 }
 
-export async function leagueRequest(path, body, signal) {
+const KEEPALIVE_MAX_BYTES = 16384;
+
+export async function leagueRequest(path, body, signal, options = {}) {
   const leaderboard = path.startsWith('top?');
   const headers = leaderboard ? {} : await signedInHeaders();
   const timeout = AbortSignal.timeout?.(body?.action === 'answer' ? 4000 : 15000);
+  const serialized = body ? JSON.stringify(body) : undefined;
+  const keepalive = Boolean(
+    options?.keepalive &&
+    (!serialized || new TextEncoder().encode(serialized).length <= KEEPALIVE_MAX_BYTES)
+  );
   const sent = performance.now();
   const result = await request('/api/league/' + path, {
     headers,
-    ...(body && { method: 'POST', body: JSON.stringify(body) }),
-    signal: signal && timeout && AbortSignal.any ? AbortSignal.any([signal, timeout]) : signal || timeout,
+    ...(keepalive && { keepalive: true }),
+    ...(serialized && { method: 'POST', body: serialized }),
+    signal: keepalive
+      ? timeout
+      : (signal && timeout && AbortSignal.any ? AbortSignal.any([signal, timeout]) : signal || timeout),
   });
   if (leaderboard && (!Array.isArray(result) || !result.every(row =>
     typeof row?.name === 'string' && Number.isSafeInteger(row.best) && (row.photo == null || typeof row.photo === 'string')))) {

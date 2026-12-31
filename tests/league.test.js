@@ -496,3 +496,111 @@ test('hybrid replay verifies seeded streaks, ignores client scores, blocks dupli
   now += 31 * 60_000;
   await call('r1', 'play?game=higher-or-lower', { action: 'replay', sessionId: expSess.sessionId, answers: ['higher'] }, 409);
 });
+
+test('durable pending replay helpers persist, validate, deduplicate and classify terminal vs retryable errors', async t => {
+  const store = new Map();
+  const prevWindow = globalThis.window;
+  t.after(() => {
+    if (prevWindow === undefined) delete globalThis.window;
+    else globalThis.window = prevWindow;
+  });
+  globalThis.window = {
+    localStorage: {
+      getItem: k => store.has(k) ? store.get(k) : null,
+      setItem: (k, v) => { store.set(k, String(v)); },
+      removeItem: k => { store.delete(k); },
+    },
+  };
+
+  const {
+    pendingReplayKey,
+    readPendingReplay,
+    writePendingReplay,
+    clearPendingReplay,
+    classifyReplayError,
+    submitPendingReplay,
+  } = await import('../src/features/mini-games/shared/utils/pendingReplay.js');
+
+  const uid = 'u1';
+  const gameId = 'higher-or-lower';
+  const key = pendingReplayKey(uid, gameId);
+  assert.equal(key, 'league-pending:u1:higher-or-lower');
+
+  // Malformed record returns null.
+  store.set(key, '{bad-json');
+  assert.equal(readPendingReplay(uid, gameId), null);
+  store.set(key, JSON.stringify({ v: 1, data: { sessionId: 's1', answers: [], streak: 1, expiresAt: Date.now() + 1000 } }));
+  assert.equal(readPendingReplay(uid, gameId), null);
+
+  // Valid record persists with schema version and clears only on matching sessionId.
+  const expiresAt = Date.now() + 60_000;
+  assert.equal(writePendingReplay(uid, gameId, { sessionId: 's1', answers: ['higher'], streak: 1, expiresAt }), true);
+  assert.deepEqual(readPendingReplay(uid, gameId), { v: 1, sessionId: 's1', answers: ['higher'], streak: 1, expiresAt });
+  assert.equal(clearPendingReplay(uid, gameId, 'other'), false);
+  assert.ok(readPendingReplay(uid, gameId));
+
+  // Error classification: never treat 409 as saved; keep retryable errors pending.
+  assert.deepEqual(classifyReplayError({ status: 409, message: 'Session expired. Start a new run.' }), { terminal: true, status: 'expired' });
+  assert.deepEqual(classifyReplayError({ status: 409, message: 'Session already submitted.' }), { terminal: true, status: 'conflict' });
+  assert.deepEqual(classifyReplayError({ status: 400, message: 'Invalid replay data.' }), { terminal: true, status: 'invalid' });
+  assert.deepEqual(classifyReplayError({ status: 503, message: 'Down' }), { terminal: false, status: 'pending' });
+  assert.deepEqual(classifyReplayError({ status: 0, isNetwork: true, message: 'Offline' }), { terminal: false, status: 'pending' });
+
+  // Retryable error retains pending replay.
+  const netFail = await submitPendingReplay({
+    uid, gameId,
+    requestFn: async () => { const e = new Error('Offline'); e.status = 0; e.isNetwork = true; throw e; },
+  });
+  assert.deepEqual({ ok: netFail.ok, status: netFail.status, cleared: netFail.cleared }, { ok: false, status: 'pending', cleared: false });
+  assert.ok(readPendingReplay(uid, gameId));
+
+  // Concurrent duplicate submissions share one in-flight request and forward keepalive.
+  let calls = 0;
+  let sawKeepalive = false;
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  const req = async (_path, _body, _signal, opts) => {
+    calls++;
+    sawKeepalive = Boolean(opts?.keepalive);
+    await gate;
+    return { best: 1, verifiedStreak: 1, saved: true };
+  };
+  const p1 = submitPendingReplay({ uid, gameId, requestFn: req, keepalive: true });
+  const p2 = submitPendingReplay({ uid, gameId, requestFn: req, keepalive: false });
+  release();
+  const [r1, r2] = await Promise.all([p1, p2]);
+  assert.equal(calls, 1);
+  assert.equal(sawKeepalive, true);
+  assert.deepEqual(r1, r2);
+  assert.equal(r1.ok, true);
+  assert.equal(r1.status, 'saved');
+  assert.equal(readPendingReplay(uid, gameId), null);
+
+  // Lost response followed by ambiguous 409 clears pending with neutral conflict status (neither saved nor lost).
+  writePendingReplay(uid, gameId, { sessionId: 's2', answers: ['lower'], streak: 2, expiresAt });
+  const lost = await submitPendingReplay({
+    uid, gameId,
+    requestFn: async () => { const e = new Error('Session expired or already submitted.'); e.status = 409; throw e; },
+  });
+  assert.deepEqual({ ok: lost.ok, status: lost.status, cleared: lost.cleared }, { ok: false, status: 'conflict', cleared: true });
+  assert.equal(readPendingReplay(uid, gameId), null);
+
+  // Expired pending replay clears locally without hitting server.
+  writePendingReplay(uid, gameId, { sessionId: 's3', answers: ['higher'], streak: 3, expiresAt: 100 });
+  let hit = false;
+  const expired = await submitPendingReplay({
+    uid, gameId, now: 200,
+    requestFn: async () => { hit = true; return { best: 3, verifiedStreak: 3, saved: true }; },
+  });
+  assert.equal(hit, false);
+  assert.deepEqual(expired, { ok: false, status: 'expired', cleared: true });
+  assert.equal(readPendingReplay(uid, gameId), null);
+
+  // Quota error returns false without throwing.
+  globalThis.window.localStorage.setItem = () => { throw new Error('QuotaExceededError'); };
+  assert.equal(writePendingReplay(uid, gameId, { sessionId: 's4', answers: ['higher'], streak: 1, expiresAt }), false);
+
+  // Unavailable localStorage returns null safely.
+  delete globalThis.window.localStorage;
+  assert.equal(readPendingReplay(uid, gameId), null);
+});

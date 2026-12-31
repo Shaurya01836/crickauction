@@ -68,8 +68,10 @@ function Play({ game }) {
                     <p className="mt-0.5 text-[11px] text-slate-400 sm:mt-1 sm:text-xs">
                       {game.gameOver
                         ? (game.saving ? 'Saving best…'
-                          : game.saveFailed ? "Couldn't save — tap Restart to retry"
-                          : game.isNewBest ? 'New best!'
+                          : game.saveStatus === 'expired' ? 'Session expired — score not saved'
+                          : game.saveStatus === 'conflict' ? 'Check leaderboard for saved best'
+                          : game.saveFailed ? 'Pending sync — tap Restart to retry'
+                          : game.isNewBest ? 'Saved · New best!'
                           : 'Name the cricketer from their IPL journey')
                         : 'Name the cricketer from their IPL journey'}
                     </p>
