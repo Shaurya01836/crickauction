@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { useLocation, useSearchParams } from 'react-router-dom';
-import { ArrowDown, ArrowUp, Check, RotateCcw, Swords, Trophy, Volume2, VolumeX, X } from 'lucide-react';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { ArrowDown, ArrowUp, Check, RotateCcw, Swords, Volume2, VolumeX, X } from 'lucide-react';
 import PageBackground from '../../../components/PageBackground.jsx';
 import useDocumentTitle from '../../../hooks/useDocumentTitle.js';
 import { useAuth } from '../../../contexts/AuthContext.jsx';
@@ -13,6 +13,7 @@ import { useResultEffects } from '../shared/hooks/useResultEffects.js';
 import BattleLobby from '../draft/BattleLobby.jsx';
 import BattleDialog from '../draft/BattleDialog.jsx';
 import BattleSetup from '../draft/BattleSetup.jsx';
+import BattleResultHero from '../draft/BattleResultHero.jsx';
 import {
   drawStatDuel,
   scoreOverUnder,
@@ -186,41 +187,24 @@ function DuelResults({ room, sound, send }) {
   const { seat, winner, questions, roundScores, totals, rematch } = room;
   const rival = 1 - seat;
   const youWon = winner === seat;
+  const rivalWon = winner === rival;
   const isDraw = winner == null;
   const canvasRef = useResultEffects(isDraw ? null : youWon ? 'win' : 'loss', sound);
-
-  const outcome = isDraw ? 'Draw' : youWon ? 'You win' : `${room.names[rival]} wins`;
-  const outcomeColor = isDraw ? 'text-slate-100' : youWon ? 'text-emerald-200' : 'text-amber-200';
   const maxPossible = questions.length * 100;
 
   return <section data-results className="space-y-3">
     <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none fixed inset-0 z-50 h-full w-full" />
-    <div role="status" className={card + ' text-center'}>
-      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Stat Duel · 1v1</p>
-      <div className="mt-1.5 flex items-center justify-center gap-2">
-        {!isDraw && <Trophy aria-hidden="true" className={youWon ? 'text-emerald-200' : 'text-amber-200'} size={22} />}
-        <h1 className={'font-pixel text-2xl sm:text-3xl ' + outcomeColor}>{outcome}</h1>
-      </div>
-      <p className="mt-1 text-xs text-slate-400">{isDraw ? 'Exact tie' : `Won by ${Math.abs(totals[seat] - totals[rival])} pts`}</p>
-    </div>
-
-    <div className="grid grid-cols-2 gap-2.5">
-      {[seat, rival].map((s, idx) => {
-        const won = winner === s;
-        return <div key={s} className={`rounded-2xl border bg-[#0c0d10] p-3.5 md:rounded-3xl ${won ? 'border-emerald-200/35' : 'border-white/10'}`}>
-          <div className="flex items-center justify-between gap-2">
-            <span className={`truncate text-xs font-semibold uppercase tracking-wider ${idx === 0 ? 'text-emerald-200' : 'text-amber-200'}`}>
-              {idx === 0 ? 'You' : room.names[rival]}
-            </span>
-            {won && <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-200">Win</span>}
-          </div>
-          <div className="mt-2 font-pixel text-3xl leading-none tabular-nums text-white">{totals[s]}</div>
-          <div className="mt-3 h-1 overflow-hidden bg-white/10">
-            <div className={`h-full origin-left ${won ? 'bg-emerald-300' : 'bg-white/35'}`} style={{ transform: `scaleX(${Math.max(0, Math.min(1, maxPossible ? totals[s] / maxPossible : 0))})` }} />
-          </div>
-        </div>;
-      })}
-    </div>
+    <BattleResultHero
+      eyebrow="Stat Duel · 1v1"
+      margin={isDraw ? 'Exact tie' : `Won by ${Math.abs(totals[seat] - totals[rival])} pts`}
+      rivalName={room.names[rival]}
+      leftValue={totals[seat]}
+      rightValue={totals[rival]}
+      leftRatio={maxPossible ? totals[seat] / maxPossible : 0}
+      rightRatio={maxPossible ? totals[rival] / maxPossible : 0}
+      youWon={youWon}
+      rivalWon={rivalWon}
+    />
 
     <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0c0d10] md:rounded-3xl">
       {questions.map((q, i) => <div key={q.id} className="flex items-center gap-2.5 border-t border-white/[.07] px-3 py-2 text-xs first:border-t-0 sm:text-sm">

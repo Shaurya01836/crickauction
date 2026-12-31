@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { useLocation, useSearchParams } from 'react-router-dom';
-import { RotateCcw, Swords, Trophy, Volume2, VolumeX } from 'lucide-react';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { RotateCcw, Swords, Volume2, VolumeX } from 'lucide-react';
 import PageBackground from '../../../components/PageBackground.jsx';
 import useDocumentTitle from '../../../hooks/useDocumentTitle.js';
 import { useAuth } from '../../../contexts/AuthContext.jsx';
@@ -13,6 +13,7 @@ import { useResultEffects } from '../shared/hooks/useResultEffects.js';
 import BattleLobby from '../draft/BattleLobby.jsx';
 import BattleDialog from '../draft/BattleDialog.jsx';
 import BattleSetup from '../draft/BattleSetup.jsx';
+import BattleResultHero from '../draft/BattleResultHero.jsx';
 import {
   drawStatLadder,
   formatLadderValue,
@@ -213,52 +214,41 @@ function LadderResults({ room, sound, send }) {
   const { seat, winner, goal, rungs, slots, totals, rematch } = room;
   const rival = 1 - seat;
   const youWon = winner === seat;
+  const rivalWon = winner === rival;
   const isDraw = winner == null;
   const canvasRef = useResultEffects(isDraw ? null : youWon ? 'win' : 'loss', sound);
   const scaleMax = Math.max(goal.target, totals[0], totals[1], 1);
 
   return <section data-results className="space-y-3">
     <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none fixed inset-0 z-50 h-full w-full" />
-    <div role="status" className={card + ' text-center'}>
-      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Stat Ladder · {goal.label}</p>
-      <div className="mt-1.5 flex items-center justify-center gap-2">
-        {!isDraw && <Trophy aria-hidden="true" className={youWon ? 'text-emerald-200' : 'text-amber-200'} size={22} />}
-        <h1 className={`font-pixel text-2xl sm:text-3xl ${isDraw ? 'text-slate-100' : youWon ? 'text-emerald-200' : 'text-amber-200'}`}>
-          {isDraw ? 'Draw' : youWon ? 'You win' : `${room.names[rival]} wins`}
-        </h1>
-      </div>
-      <p className="mt-1 text-xs text-slate-400">
-        {isDraw ? 'Exact tie' : `Won by ${formatLadderValue(Math.abs(totals[seat] - totals[rival]))} ${goal.unit}`}
-      </p>
-    </div>
-
-    <div className="grid grid-cols-2 gap-2.5">
-      {[seat, rival].map((s, idx) => {
-        const won = winner === s;
-        const hitGoal = ladderGoalHit(totals[s], goal);
-        return <div key={s} className={`rounded-2xl border bg-[#0c0d10] p-3.5 md:rounded-3xl ${won ? 'border-emerald-200/35' : 'border-white/10'}`}>
-          <div className="flex items-center justify-between gap-2">
-            <span className={`truncate text-xs font-semibold uppercase tracking-wider ${idx === 0 ? 'text-emerald-200' : 'text-amber-200'}`}>
-              {idx === 0 ? 'You' : room.names[rival]}
-            </span>
-            {hitGoal && <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-emerald-200">Goal ✓</span>}
-          </div>
-          <div className="mt-2 font-pixel text-2xl leading-none tabular-nums text-white sm:text-3xl">{formatLadderValue(totals[s])}</div>
-          <div className="mt-3 h-1 overflow-hidden bg-white/10">
-            <div className={`h-full origin-left ${won ? 'bg-emerald-300' : 'bg-white/35'}`} style={{ transform: `scaleX(${Math.max(0, Math.min(1, totals[s] / scaleMax))})` }} />
-          </div>
-        </div>;
-      })}
-    </div>
+    <BattleResultHero
+      eyebrow={`Stat Ladder · ${goal.label}`}
+      margin={isDraw ? 'Exact tie' : `Won by ${formatLadderValue(Math.abs(totals[seat] - totals[rival]))} ${goal.unit}`}
+      rivalName={room.names[rival]}
+      leftValue={formatLadderValue(totals[seat])}
+      rightValue={formatLadderValue(totals[rival])}
+      leftRatio={totals[seat] / scaleMax}
+      rightRatio={totals[rival] / scaleMax}
+      leftMeta={ladderGoalHit(totals[seat], goal) ? 'Goal ✓' : undefined}
+      rightMeta={ladderGoalHit(totals[rival], goal) ? 'Goal ✓' : undefined}
+      youWon={youWon}
+      rivalWon={rivalWon}
+    />
 
     <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0c0d10] md:rounded-3xl">
       {rungs.map((r, i) => {
         const mine = slots[seat][i]?.slot != null ? r.cards[slots[seat][i].slot] : null;
         const theirs = slots[rival][i]?.slot != null ? r.cards[slots[rival][i].slot] : null;
-        return <div key={i} className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 border-t border-white/[.07] px-3 py-2.5 text-xs first:border-t-0 sm:text-sm">
-          <div className="min-w-0 truncate font-semibold text-white">{mine ? mine.name : '—'}</div>
+        return <div key={i} className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 border-t border-white/[.07] px-3 py-2 text-xs first:border-t-0 sm:py-2.5 sm:text-sm">
+          <div className="flex min-w-0 items-center gap-2">
+            {mine && <PlayerAvatarImg key={mine.id} player={mine} className="size-6 shrink-0 rounded-lg object-cover sm:size-7" />}
+            <span className="min-w-0 truncate font-semibold text-white">{mine ? mine.name : '—'}</span>
+          </div>
           <span className="text-[10px] font-bold text-slate-500">#{i + 1}</span>
-          <div className="min-w-0 truncate text-right font-semibold text-white">{theirs ? theirs.name : '—'}</div>
+          <div className="flex min-w-0 items-center justify-end gap-2">
+            <span className="min-w-0 truncate text-right font-semibold text-white">{theirs ? theirs.name : '—'}</span>
+            {theirs && <PlayerAvatarImg key={theirs.id} player={theirs} className="size-6 shrink-0 rounded-lg object-cover sm:size-7" />}
+          </div>
         </div>;
       })}
     </div>

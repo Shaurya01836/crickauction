@@ -4,8 +4,9 @@ import Round from './Round.jsx';
 import BattleLobby from './BattleLobby.jsx';
 import BattleDialog from './BattleDialog.jsx';
 import { useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Check, Download, Trophy } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
+import { Check, Download } from 'lucide-react';
+import BattleResultHero from './BattleResultHero.jsx';
 import { useAuth } from '../../../contexts/AuthContext.jsx';
 import PlayerAvatarImg from '../shared/components/PlayerAvatarImg.jsx';
 import { downloadComparison } from './downloadComparison.js';
@@ -64,9 +65,6 @@ function Results({room, title, sound, send}) {
   const isDraw = winner == null;
 
   const canvasRef = useResultEffects(isDraw ? null : youWon ? 'win' : 'loss', sound);
-  const outcome = isDraw ? 'Draw' : youWon ? 'You win' : room.names[rival] + ' wins';
-  const outcomeColor = isDraw ? 'text-slate-100' : youWon ? 'text-emerald-200' : 'text-amber-200';
-
   const vals = room.scores
     ? [room.scores[seat], room.scores[rival]]
     : room.ratings
@@ -80,36 +78,17 @@ function Results({room, title, sound, send}) {
 
   return <section data-results className="space-y-3">
     <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none fixed inset-0 z-50 h-full w-full" />
-    <div role="status" className="rounded-2xl border border-white/10 bg-[#0c0d10] px-4 py-4 text-center md:rounded-3xl">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">{title} · 1v1</p>
-      <div className="mt-1.5 flex items-center justify-center gap-2">
-        {!isDraw && <Trophy aria-hidden="true" className={youWon ? 'text-emerald-200' : 'text-amber-200'} size={22} />}
-        <h1 className={'break-words font-pixel text-2xl sm:text-3xl ' + outcomeColor}>{outcome}</h1>
-      </div>
-      {margin && <p className="mt-1 text-xs text-slate-400">{margin}</p>}
-    </div>
-
-    {vals && <div className="grid grid-cols-2 gap-2.5">
-      {[seat, rival].map((s, idx) => {
-        const won = winner === s;
-        const score = vals[idx];
-        const display = room.ratings ? score.toFixed(1) : score;
-        return <div key={s} className={'rounded-2xl border bg-[#0c0d10] p-3.5 sm:p-4 md:rounded-3xl ' + (won ? 'border-emerald-200/35' : 'border-white/10')}>
-          <div className="flex items-center justify-between gap-2">
-            <span className={'truncate text-xs font-semibold uppercase tracking-wider ' + (idx === 0 ? 'text-emerald-200' : 'text-amber-200')}>
-              {idx === 0 ? 'You' : room.names[rival]}
-            </span>
-            {won && <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-emerald-200">Win</span>}
-          </div>
-          <div className="mt-2 flex items-baseline gap-1 font-pixel text-3xl leading-none tabular-nums text-white sm:text-4xl">
-            {display}<span className="font-sans text-xs font-medium text-slate-400 sm:text-sm">/100</span>
-          </div>
-          <div className="mt-3 h-1 overflow-hidden bg-white/10">
-            <div className={'h-full origin-left ' + (won ? 'bg-emerald-300' : 'bg-white/35')} style={{ transform: `scaleX(${Math.max(0, Math.min(1, score / 100))})` }} />
-          </div>
-        </div>;
-      })}
-    </div>}
+    <BattleResultHero
+      eyebrow={`${title} · 1v1`}
+      margin={margin}
+      rivalName={room.names[rival]}
+      leftValue={vals ? (room.ratings ? vals[0].toFixed(1) : vals[0]) : undefined}
+      rightValue={vals ? (room.ratings ? vals[1].toFixed(1) : vals[1]) : undefined}
+      leftRatio={vals ? vals[0] / 100 : 0}
+      rightRatio={vals ? vals[1] / 100 : 0}
+      youWon={youWon}
+      rivalWon={rivalWon}
+    />
 
     {room.ratings && <details className="rounded-2xl border border-white/10 bg-[#0c0d10] px-4 py-3 text-xs text-slate-300 md:rounded-3xl">
       <summary className="cursor-pointer select-none font-semibold uppercase tracking-wider text-slate-300 hover:text-white">Rating breakdown</summary>
@@ -164,6 +143,5 @@ function Results({room, title, sound, send}) {
       }}><Download size={16}/>{saving ? 'Saving…' : 'Download'}</button>
     </div>
     {failed && <p role="alert" className="text-center text-xs text-amber-200">Couldn’t download the comparison.</p>}
-    <Link className="block pt-1 text-center text-sm text-slate-400 hover:text-white" to="?battle=play">New challenge</Link>
   </section>;
 }
