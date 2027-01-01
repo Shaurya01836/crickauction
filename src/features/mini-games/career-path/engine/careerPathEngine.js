@@ -10,11 +10,14 @@ export function getCareerPathPool(players) {
   );
 }
 
-export function pickCareerPathTarget(pool, recentIds = [], seed) {
+export function pickCareerPathTarget(pool, recentIds = [], seed, round = 0) {
   if (!pool.length) return null;
   const rng = createSeededRng(seed);
   const fresh = pool.filter((p) => !recentIds.includes(p.id));
-  const candidates = fresh.length ? fresh : pool;
+  const base = fresh.length ? fresh : pool;
+  const minM = round < 5 ? 100 : round < 12 ? 50 : 0;
+  const tiered = minM ? base.filter((p) => (p.m || 0) >= minM) : base;
+  const candidates = tiered.length ? tiered : base;
   return candidates[Math.floor(rng() * candidates.length)];
 }
 

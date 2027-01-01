@@ -215,7 +215,7 @@ function GuestStatDuel({ players, sound, showMobileAd, onChallenge }) {
       }
       const nextRecent = [...recentRef.current.slice(-14), question.id];
       recentRef.current = nextRecent;
-      const nextQ = createStatDuelQuestion(players, nextRecent);
+      const nextQ = createStatDuelQuestion(players, nextRecent, Math.random, next);
       timerRef.current = setTimeout(() => {
         setQuestion(nextQ);
         setRevealed(false);
@@ -280,7 +280,7 @@ function DuelResults({ room, sound, send }) {
       <button className={primaryBtn + ' flex-1'} disabled={rematch[seat] || !room.online[rival]} onClick={() => send('rematch')}>
         {!room.online[rival] ? 'Friend offline' : rematch[seat] ? 'Waiting…' : rematch[rival] ? 'Accept rematch' : 'Rematch'}
       </button>
-      <Link className={secondaryBtn + ' flex-1'} to="/mini-games/stat-duel">Solo mode</Link>
+      <Link className={secondaryBtn + ' flex-1'} to="/mini-games/stat-duel">Ranked mode</Link>
     </div>
   </section>;
 }

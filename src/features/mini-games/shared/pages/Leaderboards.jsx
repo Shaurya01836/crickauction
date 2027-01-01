@@ -86,22 +86,22 @@ function GameDropdown({ value, onChange }) {
   }, [open]);
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className="relative shrink-0">
       <button
         type="button"
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen(o => !o)}
-        className="inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl border border-white/10 bg-[#0c0d10] px-4 text-sm font-bold text-emerald-200 transition-colors hover:border-white/20 focus:border-emerald-300/60 focus:outline-none"
+        className="inline-flex min-h-11 w-[168px] cursor-pointer items-center justify-between gap-2 whitespace-nowrap rounded-xl border border-white/10 bg-[#0c0d10] px-3.5 text-sm font-bold text-emerald-200 transition-colors hover:border-white/20 focus:border-emerald-300/60 focus:outline-none sm:w-[188px] sm:px-4"
       >
-        <span>{current[1]}</span>
-        <ChevronDown size={15} aria-hidden="true" className={`text-slate-400 transition-transform duration-150 ${open ? 'rotate-180' : ''}`} />
+        <span className="truncate">{current[1]}</span>
+        <ChevronDown size={15} aria-hidden="true" className={`shrink-0 text-slate-400 transition-transform duration-150 ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
         <ul
           role="listbox"
           aria-label="Select ranked game"
-          className="absolute left-0 z-30 mt-2 w-52 overflow-hidden rounded-2xl border border-white/10 bg-[#121318] p-1.5 shadow-2xl sm:left-auto sm:right-0"
+          className="absolute right-0 z-30 mt-2 w-52 overflow-hidden rounded-2xl border border-white/10 bg-[#121318] p-1.5 shadow-2xl"
         >
           {games.map(([id, name]) => {
             const active = id === current[0];
@@ -137,8 +137,8 @@ export default function Leaderboards() {
       <PageBackground showArt={false} />
       <MiniGameHeader title="Leaderboards" />
       <main className="relative mx-auto max-w-3xl space-y-4 px-4 py-6 sm:space-y-5 sm:py-10">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="font-pixel text-3xl sm:text-4xl">Leaderboards</h1>
+        <div className="flex items-center justify-between gap-2 sm:gap-3">
+          <h1 className="min-w-0 truncate font-pixel text-2xl sm:text-4xl">Leaderboards</h1>
           <GameDropdown value={game[0]} onChange={id => setParams({ game: id })} />
         </div>
         <Board key={game[0]} game={game[0]} />

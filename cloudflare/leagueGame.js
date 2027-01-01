@@ -14,27 +14,28 @@ export const games = ['odd-one-out', 'higher-or-lower', 'career-path', 'stat-due
 
 function question(game, previous, now, category = previous?.category || 'mixed') {
   const recent = previous?.recent || [];
+  const round = previous ? (previous.round ?? 0) + 1 : 0;
   const deadline = now + 10000;
   if (game === 'odd-one-out') {
-    const { team, options, oddPlayerId } = createOddOneOutQuestion(players, recent);
-    return { team, options: options.map(p => p.id), answer: oddPlayerId, deadline, recent: [...recent.slice(-14), oddPlayerId] };
+    const { team, options, oddPlayerId } = createOddOneOutQuestion(players, recent, Math.random, round);
+    return { team, options: options.map(p => p.id), answer: oddPlayerId, deadline, round, recent: [...recent.slice(-14), oddPlayerId] };
   }
   if (game === 'higher-or-lower') {
-    const { left, right, statKey } = createNextQuestion(players, byId.get(previous?.right), category, recent, Math.random);
+    const { left, right, statKey } = createNextQuestion(players, byId.get(previous?.right), category, recent, Math.random, round);
     const { actual } = evaluateComparison(left, right, statKey, 'higher');
-    return { left: left.id, right: right.id, category, statKey, answer: actual, deadline,
+    return { left: left.id, right: right.id, category, statKey, answer: actual, deadline, round,
       recent: previous ? [...recent.slice(-14), right.id] : [left.id, right.id] };
   }
   if (game === 'stat-duel') {
-    const q = createStatDuelQuestion(players, recent);
-    return { ...q, deadline: now + 12000, recent: [...recent.slice(-14), q.id] };
+    const q = createStatDuelQuestion(players, recent, Math.random, round);
+    return { ...q, deadline: now + 12000, round, recent: [...recent.slice(-14), q.id] };
   }
-  const target = pickCareerPathTarget(career, recent, crypto.randomUUID());
-  return { answer: target.id, teams: target.path || target.teams, guesses: [], recent: [...recent.slice(-15), target.id] };
+  const target = pickCareerPathTarget(career, recent, crypto.randomUUID(), round);
+  return { answer: target.id, teams: target.path || target.teams, guesses: [], round, recent: [...recent.slice(-15), target.id] };
 }
 
 function view(state) {
-  const { answer, recent: _recent, issuedAt: _issuedAt, rapid: _rapid, runId: _runId, ...visible } = state;
+  const { answer, recent: _recent, issuedAt: _issuedAt, rapid: _rapid, runId: _runId, round: _round, ...visible } = state;
   if (visible.guesses) visible.clues = buildCareerClues(byId.get(answer)).slice(0, visible.guesses.length + 1);
   return visible;
 }
@@ -83,7 +84,7 @@ function replayStreak(game, seed, category, answers) {
     for (let i = 0; i < answers.length; i++) {
       const guesses = answers[i];
       if (!Array.isArray(guesses) || !guesses.length || guesses.length > CAREER_PATH_MAX_TRIES) return null;
-      const target = pickCareerPathTarget(career, recent, `${seed}:${i}`);
+      const target = pickCareerPathTarget(career, recent, `${seed}:${i}`, i);
       if (!target) return null;
       const seen = new Set();
       let hit = false;
@@ -104,19 +105,19 @@ function replayStreak(game, seed, category, answers) {
   for (let i = 0; i < answers.length; i++) {
     const pick = answers[i];
     if (game === 'odd-one-out') {
-      const q = createOddOneOutQuestion(players, recent, rng);
+      const q = createOddOneOutQuestion(players, recent, rng, i);
       if (!q || !q.options.some(o => o.id === pick)) return null;
       if (pick !== q.oddPlayerId) break;
       score++;
       recent = [...recent.slice(-14), q.oddPlayerId];
     } else if (game === 'stat-duel') {
-      const q = createStatDuelQuestion(players, recent, rng);
+      const q = createStatDuelQuestion(players, recent, rng, i);
       if (!q || (pick !== 'over' && pick !== 'under')) return null;
       if (pick !== q.answer) break;
       score++;
       recent = [...recent.slice(-14), q.id];
     } else {
-      const q = createNextQuestion(players, prev, category, recent, rng);
+      const q = createNextQuestion(players, prev, category, recent, rng, i);
       if (!q || (pick !== 'higher' && pick !== 'lower')) return null;
       if (!evaluateComparison(q.left, q.right, q.statKey, pick).correct) break;
       score++;

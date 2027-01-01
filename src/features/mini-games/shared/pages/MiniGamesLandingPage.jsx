@@ -24,9 +24,9 @@ const GAMES = [
     bestLabel: 'Rounds', best: () => 5,
   },
   {
-    id: 'stat-duel', title: 'Stat Duel', preview: <StatDuelStage />, multi: true,
-    description: 'Over or Under on IPL player stats across 7 timed rounds. No elimination.',
-    bestLabel: 'Rounds', best: () => 7,
+    id: 'stat-duel', title: 'Stat Duel', preview: <StatDuelStage />, multi: true, ranked: true,
+    description: 'Over or Under on IPL stats. Play endless ranked streaks or 7-round 1v1 duels.',
+    bestLabel: 'Best streak', best: () => readStorageJson('stat-duel-guest-best', 0),
   },
   {
     id: 'franchise-roulette', title: 'Franchise Roulette', preview: <RouletteStage />, multi: true,
@@ -77,8 +77,17 @@ export default function MiniGamesLandingPage() {
   const { user } = useAuth();
   const [lastBattle, setLastBattle] = useState(() => readLastRoom('battle'));
   const [invites, setInvites] = useState([]);
+  const [filter, setFilter] = useState('all');
   const signedInUid = user && !user.isAnonymous ? user.uid : '';
   const gameTitles = Object.fromEntries(GAMES.map(g => [g.id, g.title]));
+  const visibleGames = filter === 'ranked' ? GAMES.filter(g => g.ranked)
+    : filter === '1v1' ? GAMES.filter(g => g.multi)
+    : GAMES;
+  const FILTERS = [
+    ['all', 'All', GAMES.length],
+    ['ranked', 'Ranked', GAMES.filter(g => g.ranked).length],
+    ['1v1', '1v1', GAMES.filter(g => g.multi).length],
+  ];
 
   useEffect(() => {
     if (!signedInUid) return;
@@ -158,10 +167,32 @@ export default function MiniGamesLandingPage() {
             </button>
           </div>
         )}
-        <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h1 className="font-pixel text-3xl uppercase tracking-tight sm:text-5xl">Mini Games</h1>
-            <p className="mt-1.5 text-sm text-slate-400 sm:text-base">Play solo or challenge friends 1v1 across {GAMES.length} IPL games.</p>
+        <header>
+          <h1 className="font-pixel text-3xl uppercase tracking-tight sm:text-5xl">Mini Games</h1>
+          <p className="mt-1.5 text-sm text-slate-400 sm:text-base">Play solo or challenge friends 1v1 across {GAMES.length} IPL games.</p>
+        </header>
+        <div className="mt-5 flex flex-col gap-3 border-b border-white/10 pb-4 sm:flex-row sm:items-center sm:justify-between md:mt-7">
+          <div aria-label="Filter mini games" className="grid grid-cols-3 rounded-xl border border-white/10 bg-white/[.03] p-1 sm:inline-flex sm:w-auto">
+            {FILTERS.map(([key, label, count]) => {
+              const active = filter === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setFilter(key)}
+                  className={`inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-bold transition-colors sm:px-4 ${
+                    active
+                      ? key === 'ranked'
+                        ? 'bg-amber-300/15 text-amber-200 ring-1 ring-inset ring-amber-300/30'
+                        : 'bg-emerald-200/15 text-emerald-200 ring-1 ring-inset ring-emerald-200/30'
+                      : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  {label} <span className="tabular-nums opacity-70">{count}</span>
+                </button>
+              );
+            })}
           </div>
           <nav aria-label="Mini game rankings" className="grid grid-cols-2 gap-2 text-sm font-semibold sm:flex sm:shrink-0">
             <Link
@@ -177,12 +208,13 @@ export default function MiniGamesLandingPage() {
               <Swords size={15} aria-hidden="true" /> Friends
             </Link>
           </nav>
-        </header>
-        <div className="mt-5 grid gap-5 md:mt-8 md:grid-cols-2 lg:grid-cols-3 md:gap-6">
-          {GAMES.map(game => (
+        </div>
+        <div className="mt-5 grid gap-5 md:mt-6 md:grid-cols-2 lg:grid-cols-3 md:gap-6">
+          {visibleGames.map(game => (
             <GameCardLink
               key={game.id}
               gameTitle={game.title}
+              ranked={game.ranked}
               to={`/mini-games/${game.id}`}
               className="group flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#0c0d10] shadow-xl transition-colors hover:border-white/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-200"
             >
@@ -190,12 +222,17 @@ export default function MiniGamesLandingPage() {
               <div className="flex flex-1 flex-col p-5 sm:p-6">
                 <div className="flex items-start justify-between gap-2">
                   <h2 className="font-pixel text-xl tracking-tight">{game.title}</h2>
-                  {game.multi && <span className="shrink-0 rounded-md border border-emerald-200/30 bg-emerald-200/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-200">1v1</span>}
+                  {(game.ranked || game.multi) && (
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      {game.ranked && <span className="rounded-md border border-amber-300/30 bg-amber-300/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-200">Ranked</span>}
+                      {game.multi && <span className="rounded-md border border-emerald-200/30 bg-emerald-200/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-200">1v1</span>}
+                    </div>
+                  )}
                 </div>
                 <p className="mb-5 mt-2 text-sm leading-relaxed text-slate-300">{game.description}</p>
                 <div className="mt-auto flex items-center justify-between gap-2 border-t border-white/10 pt-4">
                   <span className="flex items-center gap-2 text-xs text-slate-400">
-                    {!game.multi && <Trophy size={16} className="text-emerald-200" aria-hidden="true" />}
+                    {(game.ranked || !game.multi) && <Trophy size={16} className={game.ranked ? 'text-amber-300' : 'text-emerald-200'} aria-hidden="true" />}
                     {game.bestLabel}
                     <strong className="text-base tabular-nums text-white">{game.ranked && user && !user.isAnonymous
                       ? readStorageJson('league-best:' + user.uid + ':' + game.id, '–') : game.best()}</strong>

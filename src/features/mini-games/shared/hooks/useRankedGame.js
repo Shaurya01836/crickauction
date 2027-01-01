@@ -337,10 +337,11 @@ export function useRankedGame(id, players) {
       }
 
       const nextRecent = [...recentRef.current.slice(-14), question.id];
-      const nextQ = createStatDuelQuestion(players, nextRecent, rngRef.current);
+      const nextRound = roundRef.current + 1;
+      const nextQ = createStatDuelQuestion(players, nextRecent, rngRef.current, nextRound);
       preloadImages(nextQ ? [nextQ] : []);
       recentRef.current = nextRecent;
-      roundRef.current += 1;
+      roundRef.current = nextRound;
 
       schedulerRef.current.schedule(() => {
         setQuestion(nextQ);
@@ -375,10 +376,11 @@ export function useRankedGame(id, players) {
       const nextRecent = roundRef.current === 0
         ? [question.left.id, question.right.id]
         : [...recentRef.current.slice(-14), question.right.id];
-      const nextQ = createNextQuestion(players, question.right, sessionRef.current?.category || category, nextRecent, rngRef.current);
+      const nextRound = roundRef.current + 1;
+      const nextQ = createNextQuestion(players, question.right, sessionRef.current?.category || category, nextRecent, rngRef.current, nextRound);
       preloadImages(nextQ ? [nextQ.left, nextQ.right] : []);
       recentRef.current = nextRecent;
-      roundRef.current += 1;
+      roundRef.current = nextRound;
 
       schedulerRef.current.schedule(() => {
         setQuestion(nextQ);
@@ -410,10 +412,11 @@ export function useRankedGame(id, players) {
       }
 
       const nextRecent = [...recentRef.current.slice(-14), question.oddPlayerId];
-      const nextQ = createOddOneOutQuestion(players, nextRecent, rngRef.current);
+      const nextRound = roundRef.current + 1;
+      const nextQ = createOddOneOutQuestion(players, nextRecent, rngRef.current, nextRound);
       preloadImages(nextQ?.options || []);
       recentRef.current = nextRecent;
-      roundRef.current += 1;
+      roundRef.current = nextRound;
 
       schedulerRef.current.schedule(() => {
         setQuestion(nextQ);
@@ -449,7 +452,8 @@ export function useRankedGame(id, players) {
       }
       // Preload next career path target.
       const nextRecent = [...recentRef.current.slice(-15), target.id];
-      const nextT = pickCareerPathTarget(pool, nextRecent, `${sessionRef.current?.seed}:${roundRef.current + 1}`);
+      const nextRound = roundRef.current + 1;
+      const nextT = pickCareerPathTarget(pool, nextRecent, `${sessionRef.current?.seed}:${nextRound}`, nextRound);
       preloadImages([nextT]);
     } else {
       playWrongSound();
@@ -477,7 +481,7 @@ export function useRankedGame(id, players) {
     }
     const nextRecent = [...recentRef.current.slice(-15), target.id];
     const nextIdx = roundRef.current + 1;
-    const nextT = pickCareerPathTarget(pool, nextRecent, `${sessionRef.current?.seed}:${nextIdx}`);
+    const nextT = pickCareerPathTarget(pool, nextRecent, `${sessionRef.current?.seed}:${nextIdx}`, nextIdx);
     recentRef.current = nextRecent;
     roundRef.current = nextIdx;
     currentRoundGuessesRef.current = [];

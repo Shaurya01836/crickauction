@@ -38,9 +38,9 @@ export function formatStatValue(q, value = q.value) {
   return `${Math.round(value)} ${q.unit}`;
 }
 
-export function makeTarget(actual, cat, rng = Math.random) {
+export function makeTarget(actual, cat, rng = Math.random, gapMin = 0.08, gapSpan = 0.18) {
   const goAbove = rng() < 0.5;
-  const pct = 0.08 + rng() * 0.18;
+  const pct = gapMin + rng() * gapSpan;
   const raw = goAbove ? actual * (1 + pct) : actual * (1 - pct);
   let target = Math.round(raw / cat.roundTo) * cat.roundTo;
   if (cat.decimals) target = Number(target.toFixed(2));
@@ -65,15 +65,18 @@ function eligiblePlayers(players, cat, exclude) {
   });
 }
 
-export function createStatDuelQuestion(players, recentIds = [], rng = Math.random) {
+export function createStatDuelQuestion(players, recentIds = [], rng = Math.random, round = 0) {
   const recent = new Set(recentIds);
   const cats = shuffleWithRng(STAT_CATEGORIES, rng);
+  const [gapMin, gapSpan, minM] = round < 5 ? [0.20, 0.15, 100] : round < 12 ? [0.10, 0.12, 0] : [0.05, 0.09, 0];
   for (const cat of cats) {
-    const pool = eligiblePlayers(players, cat, recent);
-    if (!pool.length) continue;
+    const basePool = eligiblePlayers(players, cat, recent);
+    if (!basePool.length) continue;
+    const tiered = minM ? basePool.filter(p => (p.m || 0) >= minM) : basePool;
+    const pool = tiered.length ? tiered : basePool;
     const picked = pool[Math.floor(rng() * pool.length)];
     const actual = picked[cat.key];
-    const target = makeTarget(actual, cat, rng);
+    const target = makeTarget(actual, cat, rng, gapMin, gapSpan);
     return {
       id: picked.id,
       name: picked.name,

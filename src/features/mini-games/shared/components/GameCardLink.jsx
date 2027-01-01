@@ -1,13 +1,13 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ChevronRight, Swords, UserRound, X } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Swords, Trophy, UserRound, X } from 'lucide-react';
 import BattleLobby from '../../draft/BattleLobby.jsx';
 import { useAuth } from '../../../../contexts/AuthContext.jsx';
 import BattleSetup from '../../draft/BattleSetup.jsx';
 
 const option = 'flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[.035] p-4 text-left transition-colors hover:border-emerald-200/50 hover:bg-emerald-200/5 focus-visible:outline-2 focus-visible:outline-emerald-200';
 
-export default function GameCardLink({ to, gameTitle, children, ...props }) {
+export default function GameCardLink({ to, gameTitle, ranked, children, ...props }) {
   const dialog = useRef(null);
   const { user } = useAuth();
   const [invite, setInvite] = useState(null);
@@ -46,8 +46,13 @@ export default function GameCardLink({ to, gameTitle, children, ...props }) {
         <h2 className="mb-5 mt-2 font-pixel text-xl">How do you want to play?</h2>
         <div className="grid gap-3">
           <Link to={to} className={option}>
-            <UserRound className="shrink-0 text-emerald-200" aria-hidden="true" />
-            <span><strong>Play solo</strong><span className="block text-xs text-slate-400">Start right away</span></span>
+            {ranked
+              ? <Trophy className="shrink-0 text-amber-300" aria-hidden="true" />
+              : <UserRound className="shrink-0 text-emerald-200" aria-hidden="true" />}
+            <span>
+              <strong>{ranked ? 'Ranked endless' : 'Play solo'}</strong>
+              <span className="block text-xs text-slate-400">{ranked ? 'Climb the global leaderboard' : 'Start right away'}</span>
+            </span>
             <ChevronRight className="ml-auto text-slate-500" size={18} aria-hidden="true" />
           </Link>
           <button type="button" onClick={() => setWithFriend(true)} className={option + ' cursor-pointer'}>

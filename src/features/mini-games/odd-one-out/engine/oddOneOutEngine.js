@@ -9,15 +9,21 @@ export function getOddOneOutPool(players) {
   );
 }
 
-export function createOddOneOutQuestion(players, recentOddIds = [], rng = Math.random) {
+export function createOddOneOutQuestion(players, recentOddIds = [], rng = Math.random, round = 0) {
   const pool = getOddOneOutPool(players);
   if (pool.length < 4) return null;
 
+  const minM = round < 5 ? 90 : round < 12 ? 50 : 0;
   const teams = shuffleWithRng(FRANCHISES, rng);
   for (const team of teams) {
-    const insiders = pool.filter((p) => p.teams.includes(team));
-    const outsidersAll = pool.filter((p) => !p.teams.includes(team));
-    if (insiders.length < 3 || outsidersAll.length < 1) continue;
+    const allInsiders = pool.filter((p) => p.teams.includes(team));
+    const allOutsiders = pool.filter((p) => !p.teams.includes(team));
+    if (allInsiders.length < 3 || allOutsiders.length < 1) continue;
+
+    const tierInsiders = minM ? allInsiders.filter((p) => (p.m || 0) >= minM) : allInsiders;
+    const insiders = tierInsiders.length >= 3 ? tierInsiders : allInsiders;
+    const tierOutsiders = minM ? allOutsiders.filter((p) => (p.m || 0) >= minM) : allOutsiders;
+    const outsidersAll = tierOutsiders.length ? tierOutsiders : allOutsiders;
 
     const freshOutsiders = outsidersAll.filter((p) => !recentOddIds.includes(p.id));
     const outsiderPool = freshOutsiders.length ? freshOutsiders : outsidersAll;
