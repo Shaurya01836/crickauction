@@ -20,6 +20,8 @@ const HOT_KEYS = ['currentAuction', 'botAt', 'currentIndex', 'dirty', 'dirtyAt']
 const HOT_SET = new Set(HOT_KEYS);
 const DELETE_LEGACY_HOT = "DELETE FROM state WHERE key IN ('currentAuction','botAt','currentIndex','dirty')";
 const DIRTY_COALESCE_MS = 1500;
+const DEFAULT_CLEANUP_RETENTION_MS = 24 * 60 * 60 * 1000;
+const CLEANUP_DEFER_MS = 60 * 60 * 1000;
 
 function directoryStatus(r) {
   return r.currentAuction.status === 'paused' ? 'paused' : r.status;
@@ -106,10 +108,42 @@ export class AuctionRoomDO {
     const { dirty, dirtyAt, cooldown, botAt, ...room } = r;
     ws.send(JSON.stringify({ type: 'ROOM_SNAPSHOT', room, serverNow: Date.now() }));
   }
+  cleanupEnabled() {
+    return this.env?.ENABLE_TERMINAL_CLEANUP === 'true';
+  }
+  cleanupRetentionMs() {
+    const val = Number(this.env?.TERMINAL_CLEANUP_RETENTION_MS);
+    return Number.isFinite(val) && val > 0 ? val : DEFAULT_CLEANUP_RETENTION_MS;
+  }
+  hasActiveAiLease(now) {
+    try {
+      const hasTable = this.sql.exec("SELECT name FROM sqlite_master WHERE type='table' AND name='ai_lease'").length > 0;
+      if (!hasTable) return false;
+      return this.sql.exec('SELECT slot FROM ai_lease WHERE slot = 1 AND expires > ?', now).length > 0;
+    } catch {
+      return false;
+    }
+  }
+  async verifyTerminalArchive(r) {
+    if (!['completed', 'cancelled'].includes(r.status) || r.dirty) return false;
+    const row = await this.env.DB.prepare('SELECT status, settings FROM auctions WHERE id = ? LIMIT 1').bind(r.id).first();
+    if (!row || row.status !== r.status) return false;
+    if (r.status === 'cancelled') return true;
+    try {
+      const settings = row.settings ? JSON.parse(row.settings) : null;
+      return Array.isArray(settings?.finalTeams) && settings.finalTeams.length > 0;
+    } catch {
+      return false;
+    }
+  }
   async schedule(r) {
     const now = Date.now();
     const dirtyAt = r.dirty ? (Number.isFinite(r.dirtyAt) && r.dirtyAt > 0 ? r.dirtyAt : now + DIRTY_COALESCE_MS) : Infinity;
-    const at = Math.min(nextDeadline(r), dirtyAt);
+    const baseAt = Math.min(nextDeadline(r), dirtyAt);
+    const cleanupAt = this.cleanupEnabled() && ['completed', 'cancelled'].includes(r.status) && !r.dirty && Number.isFinite(r.cleanupAt) && r.cleanupAt > 0
+      ? r.cleanupAt
+      : Infinity;
+    const at = Number.isFinite(baseAt) ? baseAt : cleanupAt;
     const confirmed = this.confirmedAlarm?.at;
     // An earlier pending wake-up can flush the directory without delaying the next game event.
     if (confirmed > now && (confirmed === at || (r.dirty && confirmed < at))) return;
@@ -312,8 +346,9 @@ export class AuctionRoomDO {
     this.confirmedAlarm = undefined;
     const before = this.read({ handlingAlarm: true });
     if (!before.id) return;
+    const now = Date.now();
     const r = structuredClone(before);
-    const type = alarmRoom(r, Date.now());
+    const type = alarmRoom(r, now);
     const changed = Boolean(type) || r.botAt !== before.botAt;
     if (changed) await this.save(before, r, type, { skipSchedule: Boolean(r.dirty) });
     if (r.dirty) {
@@ -329,10 +364,50 @@ export class AuctionRoomDO {
         if (latest.legacyImport) this.put('legacyImport', false);
         latest.dirty = null;
         latest.dirtyAt = null;
+        if (this.cleanupEnabled() && ['completed', 'cancelled'].includes(latest.status) && !latest.cleanupAt) {
+          latest.cleanupAt = Date.now() + this.cleanupRetentionMs();
+          this.put('cleanupAt', latest.cleanupAt);
+        }
         this.putHot(latest);
         this.cachedState = latest;
       }
       await this.schedule(latest);
+    } else if (this.cleanupEnabled() && ['completed', 'cancelled'].includes(before.status) && !before.dirty &&
+        Number.isFinite(before.cleanupAt) && now >= before.cleanupAt) {
+      const hasOpenSocket = this.ctx.getWebSockets().some(ws => ws.readyState !== 2 && ws.readyState !== 3);
+      if (hasOpenSocket || this.hasActiveAiLease(now)) {
+        const nextAt = now + CLEANUP_DEFER_MS;
+        before.cleanupAt = nextAt;
+        this.put('cleanupAt', nextAt);
+        this.cachedState = before;
+        await this.schedule(before);
+        return;
+      }
+      if (await this.verifyTerminalArchive(before)) {
+        // Re-check mutable guards after the async D1 read so concurrent joins or AI leases win.
+        const fresh = this.read({ handlingAlarm: true });
+        const checkNow = Date.now();
+        const socketNow = this.ctx.getWebSockets().some(ws => ws.readyState !== 2 && ws.readyState !== 3);
+        if (!fresh.id || !['completed', 'cancelled'].includes(fresh.status) || fresh.dirty || socketNow || this.hasActiveAiLease(checkNow)) {
+          if (fresh.id && !fresh.dirty) {
+            const nextAt = checkNow + CLEANUP_DEFER_MS;
+            fresh.cleanupAt = nextAt;
+            this.put('cleanupAt', nextAt);
+            this.cachedState = fresh;
+            await this.schedule(fresh);
+          }
+          return;
+        }
+        this.cachedState = undefined;
+        this.confirmedAlarm = undefined;
+        await this.ctx.storage.deleteAll();
+        return;
+      }
+      // Archive incomplete or missing in D1: never delete; clear cleanupAt so we do not loop.
+      before.cleanupAt = null;
+      this.put('cleanupAt', null);
+      this.cachedState = before;
+      await this.schedule(before);
     } else if (!changed) {
       await this.schedule(before);
     }

@@ -21,6 +21,36 @@ export async function routeRoom(request, env, route, json, withCors) {
   let action;
   try { action = JSON.parse(body); } catch { return json({ error: 'Invalid command' }, 400); }
   if (!['create','join','cancel','convert','summary'].includes(action?.type)) return json({ error: 'Invalid command' }, 400);
+  if (action.type === 'summary' && env.DB) {
+    const row = await env.DB.prepare(
+      'SELECT id, status, auction_type, squad_limit, overseas_limit, settings, players FROM auctions WHERE id = ?1 LIMIT 1'
+    ).bind(route[2]).first();
+    if (row && (row.status === 'completed' || row.status === 'cancelled')) {
+      let settings = {};
+      let players = [];
+      try { settings = row.settings ? JSON.parse(row.settings) : {}; } catch {}
+      try { players = row.players ? JSON.parse(row.players) : []; } catch {}
+      const hasFinalTeams = Array.isArray(settings?.finalTeams) && settings.finalTeams.length > 0;
+      // Protect completed rooms missing finalTeams by falling back to the DO.
+      if (row.status === 'cancelled' || hasFinalTeams) {
+        const host = Array.isArray(players) ? players.find(p => p?.isHost) || players[0] : null;
+        return json({
+          auction: {
+            id: row.id,
+            hostId: host?.id ?? null,
+            hostName: host?.name ?? 'Host',
+            status: row.status,
+            auctionType: row.auction_type,
+            squadLimit: row.squad_limit,
+            overseasLimit: row.overseas_limit,
+            players: Array.isArray(players) ? players : [],
+            settings: settings && typeof settings === 'object' ? settings : {},
+          },
+          teams: row.status === 'completed' ? settings.finalTeams : [],
+        });
+      }
+    }
+  }
   if (action.type === 'create' && await env.DB.prepare('SELECT id FROM auctions WHERE id=?1 UNION ALL SELECT id FROM legacy_room_parts WHERE id=?1 LIMIT 1').bind(route[2]).first()) {
     return json({ error: 'Room code is taken.', code: 'ROOM_CODE_TAKEN' }, 409);
   }

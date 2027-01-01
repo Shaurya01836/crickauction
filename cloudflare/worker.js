@@ -347,20 +347,53 @@ export default {
           } catch {
             return json({ error: 'Please sign in again.' }, 401);
           }
-          const room = env.AUCTION_ROOMS.getByName(id);
           const leaseId = crypto.randomUUID();
-          const updateLease = (type) => room.fetch(`https://room.internal/${id}`, {
-            method: 'POST',
-            headers: { 'X-Room-User': uid },
-            body: JSON.stringify({ type, leaseId }),
-          });
           const body = await request.json();
           const { mode = 'Mega Auction', teams = [], force = false } = body;
           if (!Array.isArray(teams) || teams.length === 0 || teams.length > 12) {
             return json({ error: 'Invalid teams payload for evaluation' }, 400);
           }
-          const lease = await updateLease('acquire-ai');
-          if (!lease.ok) return json(await lease.json(), lease.status);
+
+          // Prefer atomic D1 lease for completed rooms so cleaned-up DOs never wake up.
+          // Falls back to the DO lease if ai_leases migration is not yet applied or status is unknown.
+          const preRow = await env.DB.prepare(
+            `SELECT id, status, players FROM auctions WHERE id = ? LIMIT 1`
+          ).bind(id).first();
+          const prePlayers = parseJsonField(preRow?.players, []);
+          const preHost = Array.isArray(prePlayers) ? prePlayers.find(p => p?.isHost) || prePlayers[0] : null;
+          let usingD1Lease = false;
+          let usingDOLease = false;
+          const doLease = (type) => env.AUCTION_ROOMS.getByName(id).fetch(`https://room.internal/${id}`, {
+            method: 'POST',
+            headers: { 'X-Room-User': uid },
+            body: JSON.stringify({ type, leaseId }),
+          });
+          if (preRow?.status === 'completed' && preHost?.id === uid) {
+            try {
+              const now = Date.now();
+              const acquired = await env.DB.prepare(
+                `INSERT INTO ai_leases (auction_id, owner, expires_at) VALUES (?, ?, ?)
+                 ON CONFLICT(auction_id) DO UPDATE SET owner = excluded.owner, expires_at = excluded.expires_at
+                 WHERE ai_leases.expires_at <= ?
+                 RETURNING auction_id`
+              ).bind(id, leaseId, now + 120000, now).first();
+              if (!acquired) return json({ error: 'Squad analysis is already in progress. Try again shortly.' }, 409);
+              usingD1Lease = true;
+            } catch (leaseErr) {
+              if (!/no such table/i.test(String(leaseErr?.message || leaseErr))) throw leaseErr;
+            }
+          }
+          // Keep acquiring the DO lease while cleanup is disabled so in-flight older Workers cannot overlap.
+          if (!usingD1Lease || env.ENABLE_TERMINAL_CLEANUP !== 'true') {
+            const lease = await doLease('acquire-ai');
+            if (!lease.ok) {
+              if (usingD1Lease) {
+                try { await env.DB.prepare(`DELETE FROM ai_leases WHERE auction_id = ? AND owner = ?`).bind(id, leaseId).run(); } catch {}
+              }
+              return json(await lease.json(), lease.status);
+            }
+            usingDOLease = true;
+          }
 
           try {
             // Verify auction exists and inspect cached analysis + authoritative teams
@@ -488,7 +521,16 @@ Respond ONLY with valid JSON in this exact structure without markdown:
               return json({ success: false, error: aiErr.message || 'AI rating failed' }, 200);
             }
           } finally {
-            await updateLease('release-ai').catch(error => console.warn('[ai-lease-release-error]', error));
+            try {
+              if (usingD1Lease) {
+                await env.DB.prepare(`DELETE FROM ai_leases WHERE auction_id = ? AND owner = ?`).bind(id, leaseId).run();
+              }
+              if (usingDOLease) {
+                await doLease('release-ai');
+              }
+            } catch (error) {
+              console.warn('[ai-lease-release-error]', error);
+            }
           }
         }
       }
