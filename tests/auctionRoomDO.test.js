@@ -409,12 +409,12 @@ test('a failed recovery alarm retries once and a restart restores a missing dire
   f.restore();
   assert.ok(f.read().dirty);
   await f.ctx.background;
-  assert.equal(f.ctx.deadline, 10100);
+  assert.equal(f.ctx.deadline, 11500);
   f.restore();
   assert.ok(f.read().dirty);
   await f.ctx.background;
   assert.equal(set.mock.callCount(), 3);
-  t.mock.timers.tick(100);
+  t.mock.timers.tick(1500);
   await f.room.alarm();
   assert.equal(f.read().dirty, null);
   assert.equal(f.ctx.deadline, null);
@@ -432,7 +432,7 @@ test('restart replaces a late alarm but preserves an earlier wake-up', async t =
     f.restore();
     assert.ok(f.read().dirty);
     await f.ctx.background;
-    assert.equal(f.ctx.deadline, alarm > deadline ? 10100 : alarm);
+    assert.equal(f.ctx.deadline, alarm > deadline ? 11500 : alarm);
   }
   assert.equal(set.mock.callCount(), 1);
 });
@@ -1014,4 +1014,75 @@ test('hot bundle rollback after bids and settlements restores exact latest legac
   assert.equal(f.read().botAt, latest.botAt);
   assert.equal(f.read().dirty, latest.dirty);
   assert.deepEqual(f.read().roomTeams, latest.roomTeams);
+});
+
+test('non-host presence flicker skips SQLite writes while still broadcasting updates', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: 10000 });
+  const f = await lobby();
+  await f.send(f.host, { type: 'start' });
+  await f.room.alarm(); // flush directory
+  const writesBefore = f.stateWrites();
+  const hostEventsBefore = f.host.events.length;
+  const setAlarm = t.mock.method(f.ctx.storage, 'setAlarm');
+
+  await f.room.webSocketClose(f.guest);
+  assert.equal(f.read().players.find(p => p.id === 'guest').isOnline, false);
+  assert.equal(f.host.events.length, hostEventsBefore + 1);
+  assert.equal(f.host.events.at(-1).type, 'PRESENCE_UPDATE');
+
+  // Reconnect guest via new socket & join.
+  const guest2 = f.socket('guest');
+  assert.equal(guest2.readyState, 1);
+  const r = structuredClone(f.read());
+  const { presence } = await import('../cloudflare/room.js');
+  const type = presence(r, 'guest', true, Date.now());
+  await f.room.save(f.read(), r, type);
+  assert.equal(f.read().players.find(p => p.id === 'guest').isOnline, true);
+
+  assert.equal(f.stateWrites(), writesBefore);
+  assert.equal(setAlarm.mock.callCount(), 0);
+});
+
+test('dirty coalescing uses a fixed 1500ms window and never slides forward', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: 10000 });
+  const f = await lobby(true);
+  // First dirty event sets dirtyAt = now + 1500.
+  const d1 = f.read().dirtyAt;
+  assert.equal(d1, 11500);
+  // A second dirty event 700ms later must NOT slide dirtyAt forward.
+  t.mock.timers.tick(700);
+  await f.http('third', { type: 'join', name: 'Third', team: 'RR' });
+  assert.equal(f.read().dirtyAt, d1);
+  assert.equal(f.ctx.deadline, d1);
+  // Restart preserves dirtyAt.
+  f.restore();
+  assert.equal(f.read().dirtyAt, d1);
+});
+
+test('dirty-only alarm skips save() and avoids duplicate setAlarm()', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: 10000 });
+  const f = await lobby(true);
+  const saveSpy = t.mock.method(f.room, 'save');
+  const setAlarm = t.mock.method(f.ctx.storage, 'setAlarm');
+  const writesBefore = f.stateWrites();
+  t.mock.timers.tick(1500);
+  await f.room.alarm();
+  assert.equal(saveSpy.mock.callCount(), 0);
+  assert.equal(setAlarm.mock.callCount(), 0); // no future deadline -> deleteAlarm
+  assert.equal(f.stateWrites() - writesBefore, 1); // only clearing dirty in hot row
+  assert.equal(f.read().dirty, null);
+  assert.equal(f.read().dirtyAt, null);
+});
+
+test('cold wake after hibernation hydrates presence and still pauses on last host disconnect', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: 10000 });
+  const f = await lobby();
+  await f.send(f.host, { type: 'start' });
+  await f.room.alarm();
+  // Simulate hibernation eviction before the host socket closes.
+  f.restore();
+  await f.room.webSocketClose(f.host);
+  assert.equal(f.read().currentAuction.status, 'paused');
+  assert.equal(f.read().players.find(p => p.id === 'host').isOnline, false);
+  assert.equal(f.read().players.find(p => p.id === 'guest').isOnline, true);
 });

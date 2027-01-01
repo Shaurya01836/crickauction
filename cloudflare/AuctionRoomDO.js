@@ -16,9 +16,10 @@ function changes(before, after, path, ops) {
     }
   } else ops.push([path, after]);
 }
-const HOT_KEYS = ['currentAuction', 'botAt', 'currentIndex', 'dirty'];
+const HOT_KEYS = ['currentAuction', 'botAt', 'currentIndex', 'dirty', 'dirtyAt'];
 const HOT_SET = new Set(HOT_KEYS);
 const DELETE_LEGACY_HOT = "DELETE FROM state WHERE key IN ('currentAuction','botAt','currentIndex','dirty')";
+const DIRTY_COALESCE_MS = 1500;
 
 function directoryStatus(r) {
   return r.currentAuction.status === 'paused' ? 'paused' : r.status;
@@ -40,10 +41,23 @@ export class AuctionRoomDO {
     const { hot, ...rest } = raw;
     return { ...rest, ...hot };
   }
+  hydratePresence(room) {
+    if (!room?.players?.length) return room;
+    const onlineUids = new Set();
+    for (const ws of this.ctx.getWebSockets()) {
+      if (ws.readyState === 2 || ws.readyState === 3) continue;
+      const uid = ws.deserializeAttachment()?.uid;
+      if (uid) onlineUids.add(uid);
+    }
+    for (const p of room.players) {
+      p.isOnline = Boolean(p.isBot || onlineUids.has(p.id));
+    }
+    return room;
+  }
   read({ handlingAlarm = false } = {}) {
     // A new instance reloads from SQLite after hibernation. Callers clone before editing.
     if (this.cachedState) return this.cachedState;
-    const room = this.readRaw();
+    const room = this.hydratePresence(this.readRaw());
     const restored = restoreRoomState(room);
     // Persist a repaired clock and notify existing sockets through the normal save path.
     if (restored !== room) {
@@ -69,6 +83,7 @@ export class AuctionRoomDO {
       botAt: room.botAt ?? null,
       currentIndex: room.currentIndex ?? 0,
       dirty: room.dirty ?? null,
+      dirtyAt: room.dirtyAt ?? null,
     };
     this.sql.exec('INSERT INTO state (key,value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value', 'hot', JSON.stringify(hot));
     if (cleanLegacy) {
@@ -88,12 +103,13 @@ export class AuctionRoomDO {
     this.sql.exec('INSERT INTO state (key,value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value', key, JSON.stringify(value));
   }
   snapshot(ws, r) {
-    const { dirty, cooldown, botAt, ...room } = r;
+    const { dirty, dirtyAt, cooldown, botAt, ...room } = r;
     ws.send(JSON.stringify({ type: 'ROOM_SNAPSHOT', room, serverNow: Date.now() }));
   }
   async schedule(r) {
     const now = Date.now();
-    const at = Math.min(nextDeadline(r), r.dirty ? now + 100 : Infinity);
+    const dirtyAt = r.dirty ? (Number.isFinite(r.dirtyAt) && r.dirtyAt > 0 ? r.dirtyAt : now + DIRTY_COALESCE_MS) : Infinity;
+    const at = Math.min(nextDeadline(r), dirtyAt);
     const confirmed = this.confirmedAlarm?.at;
     // An earlier pending wake-up can flush the directory without delaying the next game event.
     if (confirmed > now && (confirmed === at || (r.dirty && confirmed < at))) return;
@@ -104,12 +120,17 @@ export class AuctionRoomDO {
     await this.ctx.storage.setAlarm(at);
     alarm.at = at;
   }
-  save(before, r, type) {
+  save(before, r, type, { skipSchedule = false } = {}) {
     const ops = [];
     let message;
     const dirty = !before.id || ['PLAYER_UPDATED','PLAYER_REMOVED'].includes(type) ||
       before.hostId !== r.hostId || (r.status === 'waiting' && hostOnline(before) !== hostOnline(r)) || directoryStatus(before) !== directoryStatus(r);
-    if (dirty) r.dirty = crypto.randomUUID();
+    if (dirty) {
+      r.dirty = crypto.randomUUID();
+      if (!before.dirty || !(Number.isFinite(r.dirtyAt) && r.dirtyAt > 0)) {
+        r.dirtyAt = Date.now() + DIRTY_COALESCE_MS;
+      }
+    }
     this.ctx.storage.transactionSync(() => {
       let hotChanged = false;
       for (const key of HOT_KEYS) {
@@ -118,7 +139,7 @@ export class AuctionRoomDO {
         changes(before[key], r[key], [key], diff);
         if (!diff.length) continue;
         hotChanged = true;
-        if (!['dirty','botAt'].includes(key)) ops.push(...diff);
+        if (!['dirty','dirtyAt','botAt'].includes(key)) ops.push(...diff);
       }
       if (hotChanged || !this.hasHotRow) {
         this.putHot(r, { cleanLegacy: Boolean(this.hasLegacyHot) });
@@ -135,12 +156,18 @@ export class AuctionRoomDO {
         }
         changes(before[key], r[key], [key], diff);
         if (!diff.length) continue;
+        // Skip persisting ephemeral presence fields; live WebSockets rebuild isOnline on cold wake.
+        if (key === 'players' && type === 'PRESENCE_UPDATE' &&
+            diff.every(([path]) => path.length === 3 && (path[2] === 'isOnline' || path[2] === 'lastSeen'))) {
+          ops.push(...diff);
+          continue;
+        }
         this.put(key, r[key]);
         if (key !== 'cooldown') ops.push(...diff);
       }
     });
     this.cachedState = r;
-    const scheduled = this.schedule(r);
+    const scheduled = skipSchedule ? Promise.resolve() : this.schedule(r);
     if (ops.length || message) {
       const data = JSON.stringify({ type: type || 'ROOM_UPDATE', ops, message });
       for (const ws of this.ctx.getWebSockets()) {
@@ -270,6 +297,13 @@ export class AuctionRoomDO {
     if (!uid || this.ctx.getWebSockets(uid).some(peer => peer !== ws && peer.readyState === 1)) return;
     const before = this.read();
     const r = structuredClone(before);
+    // After hibernation, hydratePresence() can mark the closing socket offline before this handler runs.
+    const target = r.players.find(m => m.id === uid);
+    if (target && !target.isOnline) {
+      const prev = before.players.find(m => m.id === uid);
+      if (prev) prev.isOnline = true;
+      target.isOnline = true;
+    }
     const type = presence(r, uid, false, Date.now());
     if (type) await this.save(before, r, type);
   }
@@ -280,7 +314,8 @@ export class AuctionRoomDO {
     if (!before.id) return;
     const r = structuredClone(before);
     const type = alarmRoom(r, Date.now());
-    await this.save(before, r, type);
+    const changed = Boolean(type) || r.botAt !== before.botAt;
+    if (changed) await this.save(before, r, type, { skipSchedule: Boolean(r.dirty) });
     if (r.dirty) {
       try { await this.mirror(r); }
       catch (error) {
@@ -293,10 +328,13 @@ export class AuctionRoomDO {
       if (latest.dirty === r.dirty) {
         if (latest.legacyImport) this.put('legacyImport', false);
         latest.dirty = null;
+        latest.dirtyAt = null;
         this.putHot(latest);
         this.cachedState = latest;
       }
       await this.schedule(latest);
+    } else if (!changed) {
+      await this.schedule(before);
     }
   }
   async mirror(r) {

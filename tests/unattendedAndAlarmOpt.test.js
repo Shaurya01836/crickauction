@@ -67,7 +67,8 @@ test('Priority 1: all humans disconnect during bidding, sold, and unsold across 
     command(room, 'host', { type: 'start' }, now + 10);
 
     // 1. Disconnect during bidding -> immediate pause
-    const { doInst, metrics } = createMockDO({ ...room, dirty: null });
+    const { doInst, metrics, sockets } = createMockDO({ ...room, dirty: null });
+    sockets.push({ ws: { readyState: 1, send() {}, close() {}, deserializeAttachment: () => ({ uid: 'host' }) }, tags: ['host'] });
     const rBidding = structuredClone(doInst.read());
     presence(rBidding, 'host', false, now + 2000);
     await doInst.save(doInst.read(), rBidding, 'PRESENCE_UPDATE');

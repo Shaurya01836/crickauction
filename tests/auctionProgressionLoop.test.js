@@ -41,6 +41,7 @@ function createMockDO(initialState = null) {
     }
   }
   const metrics = { sqlReads: 0, sqlWrites: 0, setAlarms: 0, deleteAlarms: 0, lastAlarmAt: null };
+  const sockets = [];
   const ctx = {
     waitUntil(promise) { ctx.background = promise; },
     storage: {
@@ -71,8 +72,8 @@ function createMockDO(initialState = null) {
       async setAlarm(at) { metrics.setAlarms += 1; metrics.lastAlarmAt = at; },
       async deleteAlarm() { metrics.deleteAlarms += 1; metrics.lastAlarmAt = null; },
     },
-    acceptWebSocket() {},
-    getWebSockets() { return []; },
+    acceptWebSocket(ws) { sockets.push(ws); },
+    getWebSockets(tag) { return sockets.filter(ws => !tag || ws.deserializeAttachment?.().uid === tag); },
   };
   const env = {
     DB: {
@@ -80,7 +81,7 @@ function createMockDO(initialState = null) {
       async batch(s) { return s.map(() => ({ success: true, results: [] })); },
     },
   };
-  return { doInst: new AuctionRoomDO(ctx, env), metrics, table };
+  return { doInst: new AuctionRoomDO(ctx, env), metrics, table, sockets };
 }
 
 test('non-IPL pools and all mode playerOrders have unique numeric indices', () => {
@@ -147,7 +148,8 @@ test('legacy room recovery: real p_1201 room inside looping section (462 -> 14) 
   room.currentIndex = 3; // currently at Set 5 Duan Jansen (idx 14, id 'p_1201') after Adam Zampa (idx 462, id 'p_1201') went unsold
   room.currentAuction = { playerId: 'p_1201', status: 'unsold', currentBid: 0, highBidderId: '', highBidderName: 'No Bids', timerEndsAt: now - 100 };
 
-  const { doInst, metrics } = createMockDO({ ...room, dirty: null });
+  const { doInst, metrics, sockets } = createMockDO({ ...room, dirty: null });
+  sockets.push({ readyState: 1, send() {}, close() {}, deserializeAttachment: () => ({ uid: 'host' }) });
   metrics.lastAlarmAt = now;
   const origNow = Date.now;
   let simNow = now;
@@ -180,10 +182,12 @@ test('all modes, human-only & mixed human/bot, hibernation, host pause/resume, a
     presence(room, 'host', true, now + 5);
     command(room, 'host', { type: 'start' }, now + 10);
 
-    const { doInst, metrics } = createMockDO({ ...room, dirty: null });
+    const { doInst, metrics, sockets } = createMockDO({ ...room, dirty: null });
+    sockets.push({ readyState: 1, send() {}, close() {}, deserializeAttachment: () => ({ uid: 'host' }) });
     const rPaused = structuredClone(doInst.read());
     const pausedType = presence(rPaused, 'host', false, now + 5000);
     assert.equal(pausedType, 'PRESENCE_UPDATE');
+    sockets.length = 0;
     await doInst.save(doInst.read(), rPaused, 'PRESENCE_UPDATE');
     assert.equal(doInst.read().currentAuction.status, 'paused');
     await doInst.alarm(); // flush dirty D1 mirror
@@ -194,6 +198,7 @@ test('all modes, human-only & mixed human/bot, hibernation, host pause/resume, a
     assert.equal(reloaded.currentAuction.status, 'paused');
 
     const rResumed = structuredClone(reloaded);
+    sockets.push({ readyState: 1, send() {}, close() {}, deserializeAttachment: () => ({ uid: 'host' }) });
     presence(rResumed, 'host', true, now + 10000);
     await doInst.save(reloaded, rResumed, 'PRESENCE_UPDATE');
     assert.equal(doInst.read().currentAuction.status, 'bidding');

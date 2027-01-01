@@ -225,7 +225,6 @@ export function presence(r, uid, online, now) {
   const p = r.players.find(p => p.id === uid);
   if (!p || p.isOnline === online) return;
   p.isOnline = online;
-  p.lastSeen = now;
   if (r.status === 'waiting' && !r.players.find(p => p.id === r.hostId)?.isOnline) {
     const next = getNextMatchmakingHost(r.players, r.hostId);
     if (next) {
