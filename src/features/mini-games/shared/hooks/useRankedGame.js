@@ -5,6 +5,7 @@ import { leagueRequest } from '../../../../lib/directoryApi.js';
 import { buildCareerClues, CAREER_PATH_MAX_TRIES, getCareerPathPool, pickCareerPathTarget } from '../../career-path/engine/careerPathEngine.js';
 import { createNextQuestion, evaluateComparison } from '../../higher-or-lower/engine/comparisonEngine.js';
 import { createOddOneOutQuestion } from '../../odd-one-out/engine/oddOneOutEngine.js';
+import { createStatDuelQuestion } from '../../stat-duel/statDuel.js';
 import { HOL_CATEGORY_BY_ID } from '../../higher-or-lower/engine/statCategories.js';
 import { createSeededRng } from '../utils/seededRandom.js';
 import { readPendingReplay, writePendingReplay, submitPendingReplay } from '../utils/pendingReplay.js';
@@ -30,6 +31,7 @@ export function useRankedGame(id, players) {
   const path = 'play?game=' + id;
   const career = id === 'career-path';
   const odd = id === 'odd-one-out';
+  const duel = id === 'stat-duel';
   const pool = useMemo(() => (career ? getCareerPathPool(players) : []), [career, players]);
 
   const savedCategory = () => {
@@ -220,6 +222,12 @@ export function useRankedGame(id, players) {
           setQuestion(q);
           recentRef.current = q ? [q.oddPlayerId] : [];
           preloadImages(q?.options || []);
+        } else if (duel) {
+          const q = createStatDuelQuestion(players, [], rng);
+          setQuestion(q);
+          recentRef.current = q ? [q.id] : [];
+          preloadImages(q ? [q] : []);
+          setTimeLeft(12);
         } else {
           const q = createNextQuestion(players, null, res.category, [], rng);
           setQuestion(q);
@@ -309,6 +317,41 @@ export function useRankedGame(id, players) {
     const timer = setTimeout(() => setTimeLeft(t => t - 1), 1000);
     return () => clearTimeout(timer);
   }, [ready, career, question, revealed, selectedId, gameOver, timeLeft]);
+
+  const submitDuelGuess = useCallback((guess) => {
+    if (!question || revealed || gameOver) return;
+    if (guess !== 'over' && guess !== 'under') return;
+    const nextAnswers = [...answersRef.current, guess];
+    answersRef.current = nextAnswers;
+    setRevealed(true);
+
+    if (guess === question.answer) {
+      const nextStreak = streak + 1;
+      streakRef.current = nextStreak;
+      setStreak(nextStreak);
+      setFeedback({ type: 'correct' });
+      playCorrectSound();
+      if (nextStreak > (sessionRef.current?.serverBest || 0)) {
+        setBest(nextStreak);
+        persistPending(nextAnswers, nextStreak);
+      }
+
+      const nextRecent = [...recentRef.current.slice(-14), question.id];
+      const nextQ = createStatDuelQuestion(players, nextRecent, rngRef.current);
+      preloadImages(nextQ ? [nextQ] : []);
+      recentRef.current = nextRecent;
+      roundRef.current += 1;
+
+      schedulerRef.current.schedule(() => {
+        setQuestion(nextQ);
+        setRevealed(false);
+        setFeedback(null);
+        setTimeLeft(12);
+      }, REVEAL_MS['stat-duel']);
+    } else {
+      finishRun(streak);
+    }
+  }, [question, revealed, gameOver, streak, players, finishRun, persistPending]);
 
   const submitGuess = useCallback((guess) => {
     if (!question || revealed || gameOver) return;
@@ -480,6 +523,17 @@ export function useRankedGame(id, players) {
         feedback, gameOver, isNewBest, saving, saveFailed, saveStatus, leaderboardUrl,
         stats: { bestStreak: best }, busy: false,
         submitPick, restart, retrySave: saveFailed ? () => submitReplay() : null,
+      },
+    };
+  }
+
+  if (duel) {
+    return {
+      game: {
+        question, streak, timeLeft, revealed,
+        feedback, gameOver, isNewBest, saving, saveFailed, saveStatus, leaderboardUrl,
+        stats: { bestStreak: best }, busy: false,
+        submitGuess: submitDuelGuess, restart, retrySave: saveFailed ? () => submitReplay() : null,
       },
     };
   }

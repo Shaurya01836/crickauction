@@ -8,6 +8,7 @@ import dataset from '../public/data/ipl-mini-games.json' with { type: 'json' };
 import { getCareerPathPool, pickCareerPathTarget } from '../src/features/mini-games/career-path/engine/careerPathEngine.js';
 import { createNextQuestion, evaluateComparison } from '../src/features/mini-games/higher-or-lower/engine/comparisonEngine.js';
 import { createOddOneOutQuestion } from '../src/features/mini-games/odd-one-out/engine/oddOneOutEngine.js';
+import { createStatDuelQuestion } from '../src/features/mini-games/stat-duel/statDuel.js';
 import { createSeededRng } from '../src/features/mini-games/shared/utils/seededRandom.js';
 
 const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
@@ -30,6 +31,7 @@ function setup(t) {
   sql.exec(migration);
   sql.exec(readFileSync('cloudflare/migrations/0003_league_photo.sql', 'utf8'));
   sql.exec(readFileSync('cloudflare/migrations/0004_league_invites.sql', 'utf8'));
+  sql.exec(readFileSync('cloudflare/migrations/0005_stat_duel_league.sql', 'utf8'));
   const DB = { prepare(query) {
     const stmt = sql.prepare(query);
     return { bind(...params) {
@@ -490,6 +492,23 @@ test('hybrid replay verifies seeded streaks, ignores client scores, blocks dupli
   const t0 = pickCareerPathTarget(cpPool, [], `${cpSess.seed}:0`);
   const cpRes = await call('r1', 'play?game=career-path', { action: 'replay', sessionId: cpSess.sessionId, answers: [[t0.id]] });
   assert.equal(cpRes.verifiedStreak, 1);
+
+  // Stat Duel endless replay verification + forged score/timer ignored + duplicate blocked.
+  const sdSess = await call('r1', 'play?game=stat-duel', { action: 'session' });
+  const sdRng = createSeededRng(sdSess.seed);
+  const sdAnswers = [];
+  let sdRecent = [];
+  for (let i = 0; i < 3; i++) {
+    const q = createStatDuelQuestion(dataset.players, sdRecent, sdRng);
+    sdAnswers.push(q.answer);
+    sdRecent = [...sdRecent.slice(-14), q.id];
+  }
+  const sdWrong = createStatDuelQuestion(dataset.players, sdRecent, sdRng);
+  sdAnswers.push(sdWrong.answer === 'over' ? 'under' : 'over');
+  const sdSaved = await call('r1', 'play?game=stat-duel', { action: 'replay', sessionId: sdSess.sessionId, answers: sdAnswers, score: 999 });
+  assert.deepEqual(sdSaved, { best: 3, verifiedStreak: 3, saved: true });
+  await call('r1', 'play?game=stat-duel', { action: 'replay', sessionId: sdSess.sessionId, answers: sdAnswers }, 409);
+  assert.equal((await call(null, 'top?game=stat-duel'))[0].best, 3);
 
   // Expired session rejected.
   const expSess = await call('r1', 'play?game=higher-or-lower', { action: 'session', category: 'r' });

@@ -4,12 +4,13 @@ import { REVEAL_MS } from '../src/features/mini-games/shared/utils/advanceTimer.
 import { createSeededRng } from '../src/features/mini-games/shared/utils/seededRandom.js';
 import { createOddOneOutQuestion } from '../src/features/mini-games/odd-one-out/engine/oddOneOutEngine.js';
 import { createNextQuestion, evaluateComparison } from '../src/features/mini-games/higher-or-lower/engine/comparisonEngine.js';
+import { createStatDuelQuestion } from '../src/features/mini-games/stat-duel/statDuel.js';
 import { buildCareerClues, CAREER_PATH_MAX_TRIES, getCareerPathPool, pickCareerPathTarget } from '../src/features/mini-games/career-path/engine/careerPathEngine.js';
 
 const players = dataset.players;
 const byId = new Map(players.map(p => [p.id, p]));
 const career = getCareerPathPool(players);
-export const games = ['odd-one-out', 'higher-or-lower', 'career-path'];
+export const games = ['odd-one-out', 'higher-or-lower', 'career-path', 'stat-duel'];
 
 function question(game, previous, now, category = previous?.category || 'mixed') {
   const recent = previous?.recent || [];
@@ -23,6 +24,10 @@ function question(game, previous, now, category = previous?.category || 'mixed')
     const { actual } = evaluateComparison(left, right, statKey, 'higher');
     return { left: left.id, right: right.id, category, statKey, answer: actual, deadline,
       recent: previous ? [...recent.slice(-14), right.id] : [left.id, right.id] };
+  }
+  if (game === 'stat-duel') {
+    const q = createStatDuelQuestion(players, recent);
+    return { ...q, deadline: now + 12000, recent: [...recent.slice(-14), q.id] };
   }
   const target = pickCareerPathTarget(career, recent, crypto.randomUUID());
   return { answer: target.id, teams: target.path || target.teams, guesses: [], recent: [...recent.slice(-15), target.id] };
@@ -104,6 +109,12 @@ function replayStreak(game, seed, category, answers) {
       if (pick !== q.oddPlayerId) break;
       score++;
       recent = [...recent.slice(-14), q.oddPlayerId];
+    } else if (game === 'stat-duel') {
+      const q = createStatDuelQuestion(players, recent, rng);
+      if (!q || (pick !== 'over' && pick !== 'under')) return null;
+      if (pick !== q.answer) break;
+      score++;
+      recent = [...recent.slice(-14), q.id];
     } else {
       const q = createNextQuestion(players, prev, category, recent, rng);
       if (!q || (pick !== 'higher' && pick !== 'lower')) return null;

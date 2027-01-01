@@ -13,6 +13,7 @@ const streakGames = [
   ['odd-one-out', 'Odd One Out'],
   ['higher-or-lower', 'Higher or Lower'],
   ['career-path', 'Career Path'],
+  ['stat-duel', 'Stat Duel'],
 ];
 const button = 'inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-xl bg-white/5 px-3.5 text-sm font-semibold hover:bg-white/10 disabled:opacity-50';
 const primary = 'inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-300 px-5 text-sm font-bold text-black hover:bg-emerald-200 disabled:opacity-50';

@@ -1,32 +1,30 @@
-import { useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
-import { ArrowDown, ArrowUp, Check, RotateCcw, Swords, Volume2, VolumeX, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Flame, RotateCcw, Trophy, Volume2, VolumeX } from 'lucide-react';
 import PageBackground from '../../../components/PageBackground.jsx';
 import useDocumentTitle from '../../../hooks/useDocumentTitle.js';
 import { useAuth } from '../../../contexts/AuthContext.jsx';
 import MiniGameHeader from '../shared/components/MiniGameHeader.jsx';
-import ShareScoreButton from '../shared/components/ShareScoreButton.jsx';
 import PlayerAvatarImg from '../shared/components/PlayerAvatarImg.jsx';
-import SoloStatGame from '../shared/components/SoloStatGame.jsx';
-import { useBattleCountdown, useSoloCountdown } from '../shared/hooks/useStatTimers.js';
+import StreakGame from '../shared/components/StreakGame.jsx';
+import { useBattleCountdown } from '../shared/hooks/useStatTimers.js';
 import { useResultEffects } from '../shared/hooks/useResultEffects.js';
 import BattleLobby from '../draft/BattleLobby.jsx';
 import BattleDialog from '../draft/BattleDialog.jsx';
 import BattleSetup from '../draft/BattleSetup.jsx';
 import BattleResultHero from '../draft/BattleResultHero.jsx';
 import {
-  drawStatDuel,
-  scoreOverUnder,
-  STAT_DUEL_ROUNDS,
+  createStatDuelQuestion,
   STAT_DUEL_TIMER_MS,
 } from './statDuel.js';
-import { getGameAudioContext, playClickSound } from '../shared/utils/soundEffects.js';
+import { REVEAL_MS } from '../shared/utils/advanceTimer.js';
+import { getGameAudioContext, playClickSound, playCorrectSound, playWrongSound } from '../shared/utils/soundEffects.js';
+import { readStorageJson, writeStorageJson } from '../shared/utils/storage.js';
 import { warmAudioWhenIdle } from '../../../lib/warmAudioWhenIdle.js';
 import StatGameBottomAd from '../shared/components/StatGameBottomAd.jsx';
 import DesktopAd from '../shared/components/DesktopAd.jsx';
 import useDesktopAds from '../shared/hooks/useDesktopAds.js';
 
-const card = 'rounded-2xl border border-white/10 bg-[#0c0d10] p-4 sm:p-5 md:rounded-3xl';
 const primaryBtn = 'inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-200 px-4 text-sm font-bold text-black hover:bg-emerald-100 disabled:cursor-default disabled:opacity-50';
 const secondaryBtn = 'inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-white/10 px-4 text-sm font-semibold text-white hover:bg-white/15 disabled:cursor-default disabled:opacity-50';
 const validCode = /^[A-F0-9]{10}$/;
@@ -68,119 +66,180 @@ function PlayerHeader({ q, round, total }) {
   </div>;
 }
 
-function SoloStatDuel({ players, sound, showMobileAd, onChallenge }) {
-  const [questions, setQuestions] = useState(() => drawStatDuel(players, { rounds: STAT_DUEL_ROUNDS }));
-  const [results, setResults] = useState([]);
-  const index = results.length;
-  const done = index >= questions.length;
-  const q = questions[index];
-  const totalScore = results.reduce((sum, r) => sum + r.points, 0);
-  const maxPossible = questions.length * 100;
-  const canvasRef = useResultEffects(done && totalScore > 0 && 'win', sound);
-  const { deadline, seconds, timeLeft, resetTimer } = useSoloCountdown(
-    STAT_DUEL_TIMER_MS, !done, sound, () => {
-      setResults(prev => prev.length !== index ? prev : [...prev, { q, guess: null, points: 0, correct: false, timedOut: true }]);
-    });
+function EndlessDuelView({ game, sound, showMobileAd }) {
+  const { question: q, streak, timeLeft, revealed, feedback, gameOver, isNewBest, saving, saveFailed, saveStatus, leaderboardUrl, stats, submitGuess, restart } = game;
+  const best = stats?.bestStreak || 0;
+  const timerActive = Boolean(q && !revealed && !gameOver);
+  const [picked, setPicked] = useState(null);
+  const activePicked = revealed ? picked : null;
 
-  function restart() {
-    setQuestions(drawStatDuel(players, { rounds: STAT_DUEL_ROUNDS }));
-    setResults([]);
-    resetTimer();
-  }
+  const isCorrect = feedback?.type === 'correct';
+  const isWrong = feedback?.type === 'wrong';
 
-  function submit(guess) {
-    const left = deadline - Date.now();
-    if (!q || left <= 0) return;
+  useEffect(() => {
+    if (isWrong) navigator?.vibrate?.([40, 40, 60]);
+  }, [isWrong]);
+
+  if (!q) return null;
+
+  function pick(side) {
     if (sound) playClickSound();
-    const points = scoreOverUnder(guess, q.answer, left, STAT_DUEL_TIMER_MS);
-    setResults(prev => prev.length !== index ? prev : [...prev, { q, guess, points, correct: guess === q.answer, timedOut: false }]);
-    resetTimer();
+    setPicked(side);
+    submitGuess(side);
   }
 
-  if (done) {
-    const pct = Math.max(0, Math.min(1, maxPossible ? totalScore / maxPossible : 0));
-    const rightCount = results.filter(r => r.correct).length;
-    return <section className="space-y-3">
-      <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none fixed inset-0 z-50 h-full w-full" />
-      <div className={card}>
-        <h2 role="status" className="font-pixel text-2xl text-emerald-200">Match finished</h2>
-        <div className="my-4 border-y border-white/10 py-4">
-          <div className="flex items-baseline justify-between gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              {rightCount}/{questions.length} correct
-            </span>
-            <span className="font-pixel text-4xl leading-none tabular-nums text-white">
-              {totalScore}<span className="ml-1 font-sans text-sm font-medium text-slate-400">/{maxPossible}</span>
-            </span>
-          </div>
-          <div className="mt-3 h-1 overflow-hidden bg-white/10">
-            <div className="h-full origin-left bg-emerald-300" style={{ transform: `scaleX(${pct})` }} />
-          </div>
-        </div>
-        <div className="divide-y divide-white/[.07]">
-          {results.map((r, i) => <div key={r.q.id} className="flex items-center gap-3 py-2 text-xs sm:text-sm">
-            <span className="w-5 shrink-0 text-center font-bold tabular-nums text-slate-500">{i + 1}</span>
-            <PlayerAvatarImg player={r.q} className="size-7 shrink-0 rounded-lg object-cover" />
-            <div className="min-w-0 flex-1">
-              <div className="truncate font-semibold text-white">{r.q.name}</div>
-            </div>
-            <span className="shrink-0">
-              {r.timedOut ? <span className="text-amber-300">Time out</span>
-                : r.correct ? <Check size={15} className="text-emerald-300" aria-label="Correct" />
-                : <X size={15} className="text-amber-300" aria-label="Wrong" />}
-            </span>
-            <span className={`w-10 shrink-0 text-right font-bold tabular-nums ${r.correct ? 'text-emerald-300' : 'text-slate-400'}`}>
-              +{r.points}
-            </span>
-          </div>)}
-        </div>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <button onClick={restart} className={primaryBtn + ' flex-1'}><RotateCcw size={16} />Play again</button>
-          <button onClick={onChallenge} className={secondaryBtn + ' flex-1'}><Swords size={16} />1v1 Friend</button>
-          <ShareScoreButton
-            title="Stat Duel · CrickAuction"
-            text={`I scored ${totalScore}/${maxPossible} (${rightCount}/${questions.length} right) in Stat Duel on CrickAuction!`}
-            path="/mini-games/stat-duel"
-            className={secondaryBtn}
-          />
-        </div>
-      </div>
-    </section>;
+  function btnClass(side) {
+    const base = 'inline-flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-2xl border text-base font-bold transition-transform active:translate-y-px disabled:cursor-default disabled:opacity-50';
+    return side === 'under'
+      ? `${base} border-amber-300/30 bg-amber-300/10 text-amber-100 shadow-[inset_0_-3px_rgba(251,191,36,0.22)] hover:bg-amber-300/15`
+      : `${base} border-transparent bg-emerald-200 text-black shadow-[inset_0_-3px_#34d399] hover:bg-emerald-100`;
   }
-
-  const timerPct = Math.max(0, Math.min(1, timeLeft / STAT_DUEL_TIMER_MS));
 
   return <section className="space-y-3">
-    <div className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#0c0d10] px-3.5 py-2.5 text-xs">
-      <RoundPips round={index} total={questions.length} />
-      <span role="timer" className={`font-pixel text-sm tabular-nums ${seconds <= 4 ? 'text-red-300' : 'text-emerald-200'}`}>
-        {seconds}s
-      </span>
+    <div className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#0c0d10] px-3 py-2 text-xs">
+      <div className="flex items-center gap-2">
+        <span className="inline-flex items-center gap-1 rounded-lg border border-emerald-200/25 bg-emerald-200/10 px-2.5 py-1 font-semibold tabular-nums text-emerald-200">
+          <Flame size={13} /> {streak}
+        </span>
+        <span className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/[.03] px-2.5 py-1 font-semibold tabular-nums text-slate-300">
+          <Trophy size={12} className="text-amber-300" /> Best: {best}
+        </span>
+      </div>
+      <button type="button" onClick={restart} className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-white/10 bg-white/[.04] px-2.5 py-1 text-[11px] font-semibold text-slate-300 hover:bg-white/10 hover:text-white">
+        <RotateCcw size={12} /> Restart
+      </button>
     </div>
 
-    <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0c0d10] md:rounded-3xl">
+    <div className={`overflow-hidden rounded-2xl border bg-[#0c0d10] md:rounded-3xl ${isWrong ? 'mg-shake border-red-500/70' : 'border-white/10'}`}>
       <div className="h-1 w-full bg-white/10">
-        <div
-          className={`h-full origin-left transition-[transform] duration-100 ease-linear ${seconds <= 4 ? 'bg-red-400' : 'bg-emerald-300'}`}
-          style={{ transform: `scaleX(${timerPct})` }}
-        />
+        {timerActive ? (
+          <div
+            key={`${q.id}-${q.stat}-${streak}`}
+            className="h-full w-full origin-left bg-emerald-300"
+            style={{ animation: 'mg-timer-shrink 12s linear forwards' }}
+          />
+        ) : (
+          <div className={`h-full w-full ${isWrong ? 'bg-red-400' : isCorrect ? 'bg-emerald-300' : 'bg-white/20'}`} />
+        )}
       </div>
       <div className="p-4 sm:p-5">
-      <PlayerHeader q={q} round={index} total={questions.length} />
-      <PromptHero q={q} />
+        <div className="flex items-center gap-3.5 rounded-2xl border border-white/[.07] bg-white/[.02] px-3.5 py-3 sm:gap-4 sm:px-4">
+          <PlayerAvatarImg key={q.id} player={q} className="size-16 shrink-0 rounded-2xl border border-white/20 object-cover shadow-lg sm:size-20" />
+          <div className="min-w-0 flex-1">
+            <span className={`text-[10px] font-semibold uppercase tracking-[0.18em] ${isWrong ? 'text-red-400' : 'text-slate-400'}`}>
+              {isWrong ? (activePicked === null ? "Time's up · Game Over" : 'Wrong · Game Over') : `Streak ${streak + 1} · ${timeLeft}s`}
+            </span>
+            <h2 className="mt-0.5 truncate font-pixel text-xl text-white sm:text-2xl">{q.name}</h2>
+            <p className="mt-0.5 truncate text-xs text-slate-400">{[q.role, q.country].filter(Boolean).join(' · ')}</p>
+          </div>
+        </div>
 
-      <div className="mt-3.5 grid grid-cols-2 gap-2.5">
-        <button type="button" onClick={() => submit('under')} className="inline-flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-2xl border border-amber-300/30 bg-amber-300/10 text-base font-bold text-amber-100 shadow-[inset_0_-3px_rgba(251,191,36,0.22)] transition-transform hover:bg-amber-300/15 active:translate-y-px">
-          <ArrowDown size={18} className="text-amber-300" /> Under
-        </button>
-        <button type="button" onClick={() => submit('over')} className="inline-flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-emerald-200 text-base font-bold text-black shadow-[inset_0_-3px_#34d399] transition-transform hover:bg-emerald-100 active:translate-y-px">
-          <ArrowUp size={18} /> Over
-        </button>
-      </div>
+        <PromptHero q={q} />
+
+        <div className="mt-3.5 grid grid-cols-2 gap-2.5">
+          <button type="button" disabled={revealed || gameOver} onClick={() => pick('under')} className={btnClass('under')}>
+            <ArrowDown size={18} className="text-amber-300" /> Under
+          </button>
+          <button type="button" disabled={revealed || gameOver} onClick={() => pick('over')} className={btnClass('over')}>
+            <ArrowUp size={18} /> Over
+          </button>
+        </div>
+
+        {gameOver && leaderboardUrl && (saving || saveFailed || isNewBest || saveStatus === 'expired' || saveStatus === 'conflict') && (
+          <p role="status" className="mt-3 text-center text-xs text-slate-300">
+            {saving ? 'Saving best…'
+              : saveStatus === 'expired' ? 'Session expired — score not saved'
+              : saveStatus === 'conflict' ? 'Check leaderboard for saved best'
+              : saveFailed ? 'Pending sync — tap Restart to retry'
+              : 'Saved · New best!'}
+          </p>
+        )}
       </div>
     </div>
     {showMobileAd && <StatGameBottomAd />}
   </section>;
+}
+
+function GuestStatDuel({ players, sound, showMobileAd, onChallenge }) {
+  const [question, setQuestion] = useState(() => createStatDuelQuestion(players, []));
+  const [streak, setStreak] = useState(0);
+  const [best, setBest] = useState(() => readStorageJson('stat-duel-guest-best', 0));
+  const [timeLeft, setTimeLeft] = useState(12);
+  const [revealed, setRevealed] = useState(false);
+  const [feedback, setFeedback] = useState(null);
+  const [gameOver, setGameOver] = useState(false);
+  const recentRef = useRef(question ? [question.id] : []);
+  const timerRef = useRef(null);
+
+  useEffect(() => () => clearTimeout(timerRef.current), []);
+
+  useEffect(() => {
+    if (!question || revealed || gameOver) return undefined;
+    const id = setTimeout(() => {
+      if (timeLeft <= 1) {
+        setTimeLeft(0);
+        setRevealed(true);
+        setGameOver(true);
+        setFeedback({ type: 'wrong' });
+        if (sound) playWrongSound();
+      } else {
+        setTimeLeft(t => t - 1);
+      }
+    }, 1000);
+    return () => clearTimeout(id);
+  }, [question, revealed, gameOver, timeLeft, sound]);
+
+  function restart() {
+    clearTimeout(timerRef.current);
+    const q = createStatDuelQuestion(players, []);
+    recentRef.current = q ? [q.id] : [];
+    setQuestion(q);
+    setStreak(0);
+    setTimeLeft(12);
+    setRevealed(false);
+    setFeedback(null);
+    setGameOver(false);
+  }
+
+  function submitGuess(guess) {
+    if (!question || revealed || gameOver) return;
+    setRevealed(true);
+    if (guess === question.answer) {
+      const next = streak + 1;
+      setStreak(next);
+      setFeedback({ type: 'correct' });
+      if (sound) playCorrectSound();
+      if (next > best) {
+        setBest(next);
+        writeStorageJson('stat-duel-guest-best', next);
+      }
+      const nextRecent = [...recentRef.current.slice(-14), question.id];
+      recentRef.current = nextRecent;
+      const nextQ = createStatDuelQuestion(players, nextRecent);
+      timerRef.current = setTimeout(() => {
+        setQuestion(nextQ);
+        setRevealed(false);
+        setFeedback(null);
+        setTimeLeft(12);
+      }, REVEAL_MS['stat-duel']);
+    } else {
+      setGameOver(true);
+      setFeedback({ type: 'wrong' });
+      if (sound) playWrongSound();
+    }
+  }
+
+  return <EndlessDuelView
+    sound={sound}
+    showMobileAd={showMobileAd}
+    onChallenge={onChallenge}
+    game={{
+      question, streak, timeLeft, revealed, feedback, gameOver,
+      isNewBest: false, saving: false, saveFailed: false, saveStatus: 'idle',
+      leaderboardUrl: null, stats: { bestStreak: best },
+      submitGuess, restart,
+    }}
+  />;
 }
 
 function DuelResults({ room, sound, send }) {
@@ -266,6 +325,38 @@ function DuelMatch({ room, send, error, sound, showMobileAd }) {
   </div>;
 }
 
+const DuelOptionsContext = createContext({ sound: true, setSound: () => {}, showAds: false });
+
+function DuelShell({ sound, setSound, showAds, children }) {
+  return <div className="relative min-h-screen text-white">
+    <PageBackground showArt={false} />
+    <MiniGameHeader title="Stat Duel" rightSlot={
+      <button aria-label="Stat Duel sound" aria-pressed={sound} className="shrink-0 cursor-pointer rounded-xl p-3 hover:bg-white/10" onClick={() => setSound(!sound)}>
+        {sound ? <Volume2 size={18} /> : <VolumeX size={18} />}
+      </button>
+    } />
+    <main className="relative mx-auto flex max-w-[1560px] items-start justify-center gap-5 px-3 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] md:pt-5">
+      {showAds && <DesktopAd side="left" />}
+      <div className="w-full min-w-0 max-w-2xl">{children}</div>
+      {showAds && <DesktopAd side="right" />}
+    </main>
+  </div>;
+}
+
+function OnlineDuelSlot({ game }) {
+  const { sound, setSound, showAds } = useContext(DuelOptionsContext);
+  return <DuelShell sound={sound} setSound={setSound} showAds={showAds}>
+    <EndlessDuelView game={game} sound={sound} showMobileAd={!showAds} />
+  </DuelShell>;
+}
+
+function GuestDuelSlot({ players }) {
+  const { sound, setSound, showAds } = useContext(DuelOptionsContext);
+  return <DuelShell sound={sound} setSound={setSound} showAds={showAds}>
+    <GuestStatDuel players={players} sound={sound} showMobileAd={!showAds} />
+  </DuelShell>;
+}
+
 export default function StatDuelPage() {
   useDocumentTitle();
   const [params, setParams] = useSearchParams();
@@ -279,26 +370,19 @@ export default function StatDuelPage() {
     if (sound) return warmAudioWhenIdle(getGameAudioContext);
   }, [sound]);
 
-  return <div className="relative min-h-screen text-white">
-    <PageBackground showArt={false} />
-    <MiniGameHeader title="Stat Duel" rightSlot={
-      <button aria-label="Stat Duel sound" aria-pressed={sound} className="shrink-0 cursor-pointer rounded-xl p-3 hover:bg-white/10" onClick={() => setSound(!sound)}>
-        {sound ? <Volume2 size={18} /> : <VolumeX size={18} />}
-      </button>
-    } />
-    <main className="relative mx-auto flex max-w-[1560px] items-start justify-center gap-5 px-3 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] md:pt-5">
-      {showAds && <DesktopAd side="left" />}
-      <div className="w-full min-w-0 max-w-2xl">
-      {battle ? (!user || !validCode.test(battle) ? <DuelDialog>
-        <BattleSetup title="Stat Duel" ranking={false} onEnter={(code, create) => {
-          setParams({ battle: code }, { state: { create } });
-        }} />
-      </DuelDialog> : <BattleLobby key={user.uid + battle} uid={user.uid} game="stat-duel" code={battle} title="Stat Duel" create={state?.create === true} dialog={DuelDialog}>
-        {props => <DuelMatch {...props} sound={sound} showMobileAd={!showAds} />}
-      </BattleLobby>)
-        : <SoloStatGame game={SoloStatDuel} sound={sound} showMobileAd={!showAds} onChallenge={() => setParams({ battle: 'play' })} />}
-      </div>
-      {showAds && <DesktopAd side="right" />}
-    </main>
-  </div>;
+  if (!battle) {
+    return <DuelOptionsContext.Provider value={{ sound, setSound, showAds }}>
+      <StreakGame id="stat-duel" title="Stat Duel" Page={OnlineDuelSlot} Practice={GuestDuelSlot} />
+    </DuelOptionsContext.Provider>;
+  }
+
+  return <DuelShell sound={sound} setSound={setSound} showAds={showAds}>
+    {!user || !validCode.test(battle) ? <DuelDialog>
+      <BattleSetup title="Stat Duel" ranking={false} onEnter={(code, create) => {
+        setParams({ battle: code }, { state: { create } });
+      }} />
+    </DuelDialog> : <BattleLobby key={user.uid + battle} uid={user.uid} game="stat-duel" code={battle} title="Stat Duel" create={state?.create === true} dialog={DuelDialog}>
+      {props => <DuelMatch {...props} sound={sound} showMobileAd={!showAds} />}
+    </BattleLobby>}
+  </DuelShell>;
 }

@@ -52,6 +52,46 @@ export function makeTarget(actual, cat, rng = Math.random) {
   return target;
 }
 
+function eligiblePlayers(players, cat, exclude) {
+  return players.filter(p => {
+    if (!p || exclude.has(p.id)) return false;
+    const value = p[cat.key];
+    if (!Number.isFinite(value) || value <= 0) return false;
+    if ((p.m || 0) < cat.minMatches) return false;
+    if (cat.requireMin != null && value < cat.requireMin) return false;
+    if (cat.maxVal != null && value > cat.maxVal) return false;
+    if (cat.requireWkts != null && (p.w || 0) < cat.requireWkts) return false;
+    return true;
+  });
+}
+
+export function createStatDuelQuestion(players, recentIds = [], rng = Math.random) {
+  const recent = new Set(recentIds);
+  const cats = shuffleWithRng(STAT_CATEGORIES, rng);
+  for (const cat of cats) {
+    const pool = eligiblePlayers(players, cat, recent);
+    if (!pool.length) continue;
+    const picked = pool[Math.floor(rng() * pool.length)];
+    const actual = picked[cat.key];
+    const target = makeTarget(actual, cat, rng);
+    return {
+      id: picked.id,
+      name: picked.name,
+      country: picked.country || '',
+      role: picked.role || '',
+      image: picked.image || '',
+      stat: cat.key,
+      label: cat.label,
+      unit: cat.unit,
+      decimals: cat.decimals || 0,
+      value: actual,
+      target,
+      answer: actual > target ? 'over' : 'under',
+    };
+  }
+  return null;
+}
+
 export function drawStatDuel(players, { rounds = STAT_DUEL_ROUNDS, rng = Math.random } = {}) {
   const usedIds = new Set();
   const cats = shuffleWithRng(STAT_CATEGORIES, rng);
@@ -59,16 +99,7 @@ export function drawStatDuel(players, { rounds = STAT_DUEL_ROUNDS, rng = Math.ra
 
   for (let i = 0; i < rounds; i++) {
     const cat = cats[i % cats.length];
-    const pool = players.filter(p => {
-      if (!p || usedIds.has(p.id)) return false;
-      const value = p[cat.key];
-      if (!Number.isFinite(value) || value <= 0) return false;
-      if ((p.m || 0) < cat.minMatches) return false;
-      if (cat.requireMin != null && value < cat.requireMin) return false;
-      if (cat.maxVal != null && value > cat.maxVal) return false;
-      if (cat.requireWkts != null && (p.w || 0) < cat.requireWkts) return false;
-      return true;
-    });
+    const pool = eligiblePlayers(players, cat, usedIds);
     if (!pool.length) continue;
     const picked = pool[Math.floor(rng() * pool.length)];
     usedIds.add(picked.id);

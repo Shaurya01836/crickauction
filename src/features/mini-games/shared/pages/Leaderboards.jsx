@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
-import { Trophy } from 'lucide-react';
+import { Check, ChevronDown, Trophy } from 'lucide-react';
 import PageBackground from '../../../../components/PageBackground.jsx';
 import useDocumentTitle from '../../../../hooks/useDocumentTitle.js';
 import { leagueRequest } from '../../../../lib/directoryApi.js';
@@ -11,6 +11,7 @@ const games = [
   ['odd-one-out', 'Odd One Out'],
   ['higher-or-lower', 'Higher or Lower'],
   ['career-path', 'Career Path'],
+  ['stat-duel', 'Stat Duel'],
 ];
 const panel = 'rounded-3xl border border-white/10 bg-[#0c0d10] p-4 sm:p-6';
 
@@ -67,9 +68,67 @@ function PodiumCard({ rank, name, photo, best }) {
   );
 }
 
+function GameDropdown({ value, onChange }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  const current = games.find(([id]) => id === value) || games[0];
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onDown = e => { if (!ref.current?.contains(e.target)) setOpen(false); };
+    const onKey = e => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen(o => !o)}
+        className="inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl border border-white/10 bg-[#0c0d10] px-4 text-sm font-bold text-emerald-200 transition-colors hover:border-white/20 focus:border-emerald-300/60 focus:outline-none"
+      >
+        <span>{current[1]}</span>
+        <ChevronDown size={15} aria-hidden="true" className={`text-slate-400 transition-transform duration-150 ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && (
+        <ul
+          role="listbox"
+          aria-label="Select ranked game"
+          className="absolute left-0 z-30 mt-2 w-52 overflow-hidden rounded-2xl border border-white/10 bg-[#121318] p-1.5 shadow-2xl sm:left-auto sm:right-0"
+        >
+          {games.map(([id, name]) => {
+            const active = id === current[0];
+            return (
+              <li key={id} role="option" aria-selected={active}>
+                <button
+                  type="button"
+                  onClick={() => { onChange(id); setOpen(false); }}
+                  className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition-colors ${
+                    active ? 'bg-emerald-200/12 text-emerald-200' : 'text-slate-300 hover:bg-white/[.06] hover:text-white'
+                  }`}
+                >
+                  <span>{name}</span>
+                  {active && <Check size={15} aria-hidden="true" className="shrink-0" />}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 export default function Leaderboards() {
   useDocumentTitle('Mini-game leaderboards | CrickAuction');
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   if (params.get('tab') === 'friends') return <Navigate to="/mini-games/friends" replace />;
   const game = games.find(([id]) => id === params.get('game')) || games[0];
 
@@ -78,15 +137,10 @@ export default function Leaderboards() {
       <PageBackground showArt={false} />
       <MiniGameHeader title="Leaderboards" />
       <main className="relative mx-auto max-w-3xl space-y-4 px-4 py-6 sm:space-y-5 sm:py-10">
-        <h1 className="font-pixel text-3xl sm:text-4xl">Leaderboards</h1>
-        <nav aria-label="Ranked games" className="grid grid-cols-3 gap-1 rounded-2xl border border-white/10 bg-[#0c0d10] p-1">
-          {games.map(([id, name]) => (
-            <Link key={id} to={'?game=' + id} aria-current={game[0] === id ? 'page' : undefined}
-              className={`grid min-h-11 place-items-center rounded-xl px-1 text-center text-xs font-bold transition-colors sm:text-sm ${game[0] === id ? 'bg-white/10 text-emerald-200' : 'text-slate-400 hover:text-white'}`}>
-              {name}
-            </Link>
-          ))}
-        </nav>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="font-pixel text-3xl sm:text-4xl">Leaderboards</h1>
+          <GameDropdown value={game[0]} onChange={id => setParams({ game: id })} />
+        </div>
         <Board key={game[0]} game={game[0]} />
       </main>
     </div>
@@ -96,11 +150,7 @@ export default function Leaderboards() {
 function Board({ game }) {
   const [rows, setRows] = useState(() => readCachedTop(game));
   useEffect(() => {
-    const cached = readCachedTop(game);
-    if (cached) {
-      setRows(cached);
-      return;
-    }
+    if (readCachedTop(game)) return undefined;
     const controller = new AbortController();
     leagueRequest('top?game=' + game, null, controller.signal)
       .then(data => {

@@ -373,3 +373,15 @@ button, .no-select {
   from { transform: scaleX(1); }
   to { transform: scaleX(0); }
 }
+
+@keyframes mg-wrong-shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mg-shake {
+    animation: mg-wrong-shake 250ms ease-in-out;
+  }
+}

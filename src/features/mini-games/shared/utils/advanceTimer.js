@@ -1,4 +1,4 @@
-export const REVEAL_MS = { 'odd-one-out': 650, 'higher-or-lower': 700 };
+export const REVEAL_MS = { 'odd-one-out': 650, 'higher-or-lower': 700, 'stat-duel': 650 };
 
 export function createAdvanceScheduler(setTimer = setTimeout, clearTimer = clearTimeout) {
   let id = null;
