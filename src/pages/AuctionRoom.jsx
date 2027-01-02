@@ -43,6 +43,11 @@ import ConfirmDialog from '../components/ConfirmDialog';
 import AuctionCountdown from '../components/AuctionCountdown';
 import { warmAudioWhenIdle } from '../lib/warmAudioWhenIdle.js';
 import { AuctionRoomAd, AuctionTeamsInFeedAd, AuctionSidebarActivityAd } from '../components/AdSlot';
+
+const FEATHERED_TOP_MASK = {
+   maskImage: 'linear-gradient(to right, transparent, black 18%, black 82%, transparent)',
+   WebkitMaskImage: 'linear-gradient(to right, transparent, black 18%, black 82%, transparent)',
+};
 import useRoomServer from '../hooks/useRoomServer';
 import { SERVER_LOCAL, withServerParam } from '../lib/auctionServers';
 import { saveLastRoom, clearLastRoom } from '../lib/lastRoom';
@@ -1077,7 +1082,10 @@ const AuctionRoom = () => {
          if (isSoloVsBots && !accepted) {
             throw new Error('Bid was not accepted. Check the current lot and try again.');
          }
-         if (accepted) playBeep(660, 0.1);
+         if (accepted) {
+            playBeep(660, 0.1);
+            navigator?.vibrate?.(15);
+         }
       } catch (err) {
          setError(err?.message || 'Bid failed');
          playBeep(220, 0.3);
@@ -1565,17 +1573,18 @@ const AuctionRoom = () => {
                                   className="w-full flex-col gap-4 md:gap-6 flex will-change-transform"
                                >
                                   <div className="relative w-full rounded-2xl sm:rounded-3xl overflow-hidden bg-[#0c0d10] border border-white/10 shadow-[0_24px_80px_rgba(0,0,0,0.6)]">
-                                     {/* Top status bar in buyer team color (or red for unsold) */}
-                                     <div className={`h-1.5 w-full ${isSold && buyerTeam ? buyerTeam.color : isSold ? 'bg-emerald-500' : 'bg-red-500'}`} />
+                                     {/* Soft feathered top accent fading into rounded corners */}
+                                     <div
+                                        className={`h-[2px] w-full opacity-85 ${isSold && buyerTeam ? buyerTeam.color : isSold ? 'bg-emerald-500' : 'bg-red-500'}`}
+                                        style={FEATHERED_TOP_MASK}
+                                     />
 
-                                     {/* Franchise Ambient Glow Background */}
-                                     <div className={`absolute inset-0 opacity-25 bg-gradient-to-br ${isSold && buyerTeam ? buyerTeam.color.replace('bg-', 'from-') : 'from-red-600'} via-transparent to-black pointer-events-none`} />
+                                     {/* Subtle dot grid texture */}
                                      <div className="absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.15)_1px,transparent_1px)] [background-size:12px_12px] opacity-15 pointer-events-none" />
 
                                      <div className="p-2.5 sm:p-4 md:p-4 lg:p-5 flex flex-row items-stretch gap-3 sm:gap-4 md:gap-4 lg:gap-5 relative z-10">
                                         {/* 1. Left Portrait: fixed height across all breakpoints */}
                                         <div className="relative w-24 sm:w-44 md:w-48 lg:w-52 h-[136px] sm:h-[215px] md:h-[225px] lg:h-[235px] bg-[#0c0d10] rounded-xl sm:rounded-2xl overflow-hidden border border-white/10 z-10 sm:shadow-[0_12px_40px_rgba(0,0,0,0.4)] shrink-0">
-                                           <div className={`absolute inset-0 opacity-25 blur-2xl ${isSold && buyerTeam ? buyerTeam.color : 'bg-red-500'}`} />
                                            <motion.img
                                               initial={{ scale: 0.92, opacity: 0 }}
                                               animate={{ scale: 1, opacity: 1 }}
@@ -1647,26 +1656,24 @@ const AuctionRoom = () => {
                                         </div>
 
                                         {/* 2. Right Details Column: mirrors main card structure */}
-                                        <div className="flex-1 min-w-0 flex flex-col justify-between text-left">
-                                           {/* Top Row: Status + League Pill & Buyer Team Logo */}
-                                           <div className="flex items-start justify-between gap-2">
-                                              <div className="flex flex-wrap items-center gap-1 sm:gap-2">
-                                                 <span className={`inline-flex items-center leading-none text-[6.5px] sm:text-[9px] font-pixel px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full uppercase tracking-widest border ${isSold ? 'text-emerald-300 bg-emerald-500/15 border-emerald-500/30' : 'text-red-300 bg-red-500/15 border-red-500/30'}`}>
-                                                    {isSold ? 'SOLD' : 'UNSOLD'}
-                                                 </span>
-                                                 <span className="inline-flex items-center leading-none bg-white/5 border border-white/10 text-slate-300 text-[6.5px] sm:text-[9px] font-pixel px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full uppercase tracking-widest">
-                                                    {roomMode === 'hundred' ? 'The Hundred' : roomMode === 'legends' ? 'Legends' : roomMode === 'vintage' ? '2018 Vintage' : roomMode === 'mega2025' ? 'IPL 2025' : 'IPL 2027'}
-                                                 </span>
+                                        <div className="relative flex-1 min-w-0 flex flex-col justify-start text-left">
+                                           {isSold && buyerTeam && (
+                                              <div className="pointer-events-none absolute right-0 top-0 w-11 h-11 sm:w-14 sm:h-14 shrink-0">
+                                                 <img src={buyerTeam.logo} alt={`${buyerTeam.name} Logo`} className="w-full h-full object-contain drop-shadow-[0_4px_12px_rgba(0,0,0,0.55)]" />
                                               </div>
-                                              {isSold && buyerTeam && (
-                                                 <div className="w-8 h-8 sm:w-11 sm:h-11 bg-white/10 rounded-xl p-1.5 border border-white/15 shrink-0">
-                                                    <img src={buyerTeam.logo} alt={`${buyerTeam.name} Logo`} className="w-full h-full object-contain" />
-                                                 </div>
-                                              )}
+                                           )}
+                                           {/* Top Row: Status + League Pill */}
+                                           <div className="flex flex-wrap items-center gap-1 sm:gap-2 pr-12 sm:pr-16">
+                                              <span className={`inline-flex items-center leading-none text-[6.5px] sm:text-[9px] font-pixel px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full uppercase tracking-widest border ${isSold ? 'text-emerald-300 bg-emerald-500/15 border-emerald-500/30' : 'text-red-300 bg-red-500/15 border-red-500/30'}`}>
+                                                 {isSold ? 'SOLD' : 'UNSOLD'}
+                                              </span>
+                                              <span className="inline-flex items-center leading-none bg-white/5 border border-white/10 text-slate-300 text-[6.5px] sm:text-[9px] font-pixel px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full uppercase tracking-widest">
+                                                 {roomMode === 'hundred' ? 'The Hundred' : roomMode === 'legends' ? 'Legends' : roomMode === 'vintage' ? '2018 Vintage' : roomMode === 'mega2025' ? 'IPL 2025' : 'IPL 2027'}
+                                              </span>
                                            </div>
 
                                            {/* Middle: Player Name, Role/Country & Slogan */}
-                                           <div className="my-1 sm:my-2 min-w-0">
+                                           <div className="mt-2 sm:mt-2.5 mb-2 min-w-0 pr-12 sm:pr-16">
                                               <h2
                                                  className="text-base sm:text-2xl md:text-3xl lg:text-4xl font-pixel tracking-tight text-white leading-tight truncate drop-shadow-[0_2px_12px_rgba(255,255,255,0.08)]"
                                                  title={currentPlayer?.name}
@@ -1683,36 +1690,27 @@ const AuctionRoom = () => {
                                               )}
                                            </div>
 
-                                           {/* Bottom: Sold-To + Final Price Summary Bar */}
+                                           {/* Bottom: Buyer + Final Price Summary Bar */}
                                            <motion.div
                                               initial={{ scale: 0.96, opacity: 0, y: 4 }}
                                               animate={{ scale: 1, opacity: 1, y: 0 }}
                                               transition={{ duration: 0.25, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
-                                              className={`border px-3 py-2 sm:px-4 sm:py-3 rounded-xl sm:rounded-2xl flex items-center justify-between gap-2 ${isSold ? 'bg-[#12141a] border-white/10' : 'bg-red-500/10 border-red-500/20'}`}
+                                              className={`mt-auto border px-3 py-2 sm:px-4 sm:py-3 rounded-xl sm:rounded-2xl flex items-center justify-between gap-3 ${isSold ? 'bg-white/[.03] border-white/10' : 'bg-red-500/10 border-red-500/20'}`}
                                            >
-                                              <div className="flex items-stretch gap-2.5 min-w-0">
+                                              <div className="min-w-0">
                                                  {isSold && buyerTeam && (
-                                                    <div className={`w-1.5 rounded-full shrink-0 ${buyerTeam.color}`} />
-                                                 )}
-                                                 <div className="min-w-0">
-                                                    <span className="text-[8px] sm:text-[9px] font-pixel uppercase tracking-widest text-slate-400 block leading-none">
-                                                       {isSold ? 'Sold To' : 'Status'}
+                                                    <span className="text-[8px] sm:text-[9px] font-pixel uppercase tracking-widest text-slate-400 block leading-none truncate">
+                                                       <span className="sm:hidden">{buyerTeam.shortName}</span>
+                                                       <span className="hidden sm:inline">{buyerTeam.name}</span>
                                                     </span>
-                                                    <div className="flex items-center gap-1.5 mt-0.5 min-w-0">
-                                                       {isSold && buyerTeam && (
-                                                          <span className={`text-[8px] sm:text-[9px] font-black px-1.5 py-0.5 rounded uppercase tracking-wider shrink-0 ${buyerTeam.color} ${buyerTeam.textColor}`}>
-                                                             {buyerTeam.shortName}
-                                                          </span>
-                                                       )}
-                                                       <span className={`text-xs sm:text-sm md:text-base font-black truncate ${isSold ? 'text-white' : 'text-red-300'}`}>
-                                                          {isSold ? (displayAuctionState.highBidderName || buyerTeam?.name) : 'No Bids Placed'}
-                                                       </span>
-                                                    </div>
-                                                 </div>
+                                                 )}
+                                                 <span className={`block mt-0.5 text-sm sm:text-base md:text-lg font-black truncate leading-tight ${isSold ? 'text-white' : 'text-red-300'}`}>
+                                                    {isSold ? (displayAuctionState.highBidderName || buyerTeam?.name) : 'No Bids Placed'}
+                                                 </span>
                                               </div>
                                               <div className="text-right shrink-0">
                                                  {isSold ? (
-                                                    <p className="text-base sm:text-2xl md:text-3xl font-black text-emerald-400 leading-none">
+                                                    <p className="text-base sm:text-2xl md:text-3xl font-black text-emerald-400 leading-none tabular-nums">
                                                        {displayAuctionState?.currentBid == null ? '—' : formatPurse(displayAuctionState.currentBid, roomMode)}
                                                     </p>
                                                  ) : (
@@ -1750,7 +1748,7 @@ const AuctionRoom = () => {
 
                                        <div className="p-2.5 sm:p-4 md:p-4 lg:p-5 flex flex-row items-stretch gap-3 sm:gap-4 md:gap-4 lg:gap-5 relative z-10">
                                           {/* 1. Hero image: fixed-height portrait on left (mobile & desktop/tablet) */}
-                                          <div className="relative w-24 sm:w-44 md:w-48 lg:w-52 h-[136px] sm:h-[215px] md:h-[225px] lg:h-[235px] bg-[#0c0d10] rounded-xl sm:rounded-2xl overflow-hidden border border-white/10 z-10 sm:shadow-[0_12px_40px_rgba(0,0,0,0.4)] group shrink-0">
+                                          <div className="relative w-24 sm:w-44 md:w-48 lg:w-52 self-stretch min-h-[136px] sm:self-auto sm:h-[215px] md:h-[225px] lg:h-[235px] bg-[#0c0d10] rounded-xl sm:rounded-2xl overflow-hidden border border-white/10 z-10 sm:shadow-[0_12px_40px_rgba(0,0,0,0.4)] group shrink-0">
                                              <img
                                                 src={currentPlayer.image || getPlayerAvatar(currentPlayer.name, currentPlayer.country)}
                                                 alt={currentPlayer.name}
@@ -1802,7 +1800,7 @@ const AuctionRoom = () => {
                                                 return (
                                                    <>
                                                       {/* 3. Mobile Stats: 1 row of 4 columns */}
-                                                      <div className="relative grid grid-cols-4 gap-1 py-1.5 border-y border-white/5 my-1 sm:hidden">
+                                                      <div className="relative grid grid-cols-4 gap-1 py-1 border-y border-white/5 my-0.5 sm:hidden">
                                                          {entries.map(([key, value]) => {
                                                             const label = labelMap[key] || key;
                                                             return (
@@ -1843,9 +1841,15 @@ const AuctionRoom = () => {
                                                       Current Bid
                                                    </span>
                                                    <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-                                                      <span className="text-lg xs:text-xl sm:text-xl xl:text-3xl font-extrabold text-white leading-none whitespace-nowrap shrink-0">
+                                                      <motion.span
+                                                         key={displayAuctionState?.currentBid ?? 'none'}
+                                                         initial={{ scale: 1.08 }}
+                                                         animate={{ scale: 1 }}
+                                                         transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
+                                                         className="inline-block origin-left text-lg xs:text-xl sm:text-xl xl:text-3xl font-extrabold text-white leading-none whitespace-nowrap shrink-0 will-change-transform"
+                                                      >
                                                          {displayAuctionState?.currentBid == null ? '—' : formatPurse(displayAuctionState.currentBid, roomMode)}
-                                                      </span>
+                                                      </motion.span>
                                                       {displayAuctionState?.highBidderTeamId ? (() => {
                                                          const bidderTeam = findTeamById(displayAuctionState.highBidderTeamId);
                                                          const shortName = bidderTeam?.id || displayAuctionState.highBidderTeamId;
@@ -1853,14 +1857,14 @@ const AuctionRoom = () => {
                                                          const rawBidderName = displayAuctionState?.highBidderName || shortName;
 
                                                          return (
-                                                            <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0 flex-1">
+                                                            <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 sm:flex-1">
                                                                {/* Fixed-size paddle stage: never shifts with name length */}
                                                                <div className="w-11 h-11 sm:w-14 sm:h-14 shrink-0 flex items-center justify-center overflow-visible">
                                                                   <motion.div
-                                                                     key={`${shortName}-${displayAuctionState?.currentBid}`}
-                                                                     initial={{ y: 14, rotate: -14, scale: 0.78, opacity: 0.35 }}
+                                                                     key={shortName}
+                                                                     initial={{ y: 8, rotate: -6, scale: 0.9, opacity: 0.7 }}
                                                                      animate={{ y: 0, rotate: 0, scale: 1, opacity: 1 }}
-                                                                     transition={{ type: 'spring', stiffness: 420, damping: 20, mass: 0.7 }}
+                                                                     transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                                                                      className="origin-bottom transform-gpu"
                                                                   >
                                                                      <BidPaddleSvg
@@ -1872,17 +1876,13 @@ const AuctionRoom = () => {
                                                                   </motion.div>
                                                                </div>
 
-                                                               {/* Separate truncated franchise + bidder pill */}
+                                                               {/* Bidder username pill (desktop only — paddle logo already shows the team) */}
                                                                <div
-                                                                  className="min-w-0 flex-1 max-w-[125px] xs:max-w-[165px] sm:max-w-[210px] md:max-w-[250px] bg-white/5 border border-white/10 px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl flex flex-col justify-center overflow-hidden"
+                                                                  className="hidden sm:flex min-w-0 max-w-[210px] md:max-w-[250px] bg-white/5 border border-white/10 px-3 py-1.5 rounded-xl items-center overflow-hidden"
                                                                   style={{ borderColor: bidderTeam?.color ? `${bidderTeam.color}55` : undefined }}
                                                                   title={`${rawBidderName} (${fullName})`}
                                                                >
-                                                                  <span className="text-[7px] sm:text-[8.5px] font-pixel text-slate-300 uppercase tracking-widest truncate leading-tight">
-                                                                     <span className="sm:hidden">{shortName}</span>
-                                                                     <span className="hidden sm:inline">{fullName}</span>
-                                                                  </span>
-                                                                  <span className="text-[9px] sm:text-[10px] md:text-[11px] font-black text-white uppercase tracking-wider truncate leading-tight mt-0.5">
+                                                                  <span className="text-[11px] md:text-xs font-black text-white uppercase tracking-wider truncate leading-tight">
                                                                      {rawBidderName}
                                                                   </span>
                                                                </div>
@@ -2660,7 +2660,10 @@ const ActivityResultCard = ({ msg, player, mode }) => {
    return (
       <div className="relative">
          <article ref={cardRef} className="overflow-hidden rounded-xl border border-white/10 bg-[#0e1015] text-white shadow-lg">
-            <div className={`h-1 ${team?.color || 'bg-slate-500'}`} />
+            <div
+               className={`h-[2px] w-full opacity-85 ${team?.color || 'bg-slate-500'}`}
+               style={FEATHERED_TOP_MASK}
+            />
             <div className="flex items-stretch">
                <div className="relative w-[32%] shrink-0 overflow-hidden bg-gradient-to-t from-slate-800 to-[#242934]">
                   <img src={player.image || getPlayerAvatar(player.name, player.country)} alt=""

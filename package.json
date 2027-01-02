@@ -8,7 +8,9 @@
     "build": "vite build && node scripts/publicPages.js",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "node --env-file-if-exists=.env --test"
+    "test": "node --env-file-if-exists=.env --test",
+    "test:e2e": "playwright test e2e/chunk-recovery.spec.js",
+    "test:e2e:multiplayer": "node e2e/run-multiplayer.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.2.2",
@@ -23,6 +25,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.4",
+    "@playwright/test": "^1.66.1",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^4.3.4",

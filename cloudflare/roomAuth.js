@@ -2,17 +2,35 @@ const decode = value => Uint8Array.from(atob(value.replace(/-/g, '+').replace(/_
 let cachedKeys;
 let expires = 0;
 
-export async function verifyFirebaseClaims(token, project) {
+const LOCAL_EMULATOR_RE = /^(?:127\.0\.0\.1|localhost):(\d{1,5})$/;
+function isValidEmulatorHost(host) {
+  const m = LOCAL_EMULATOR_RE.exec(String(host));
+  const port = m ? Number(m[1]) : 0;
+  return port >= 1 && port <= 65535;
+}
+
+export async function verifyFirebaseClaims(token, project, emulatorHost) {
   if (!token || token.length > 8192) throw new Error('Invalid token');
   const [header, payload, signature, extra] = token.split('.');
   const parse = value => JSON.parse(new TextDecoder().decode(decode(value)));
   const { kid, alg } = parse(header);
   const claims = parse(payload);
   const now = Date.now() / 1000;
-  if (extra !== undefined || alg !== 'RS256' || !kid || !project || claims.aud !== project ||
+  if (extra !== undefined || !project || claims.aud !== project ||
       claims.iss !== 'https://securetoken.google.com/' + project || !(claims.exp > now) ||
       !(claims.iat <= now + 30) || typeof claims.sub !== 'string' || !claims.sub ||
       claims.sub.length > 128 || claims.sub.startsWith('bot_')) throw new Error('Invalid token');
+
+  // Strict fail-closed local-only Firebase Auth Emulator path (never active in production).
+  if (emulatorHost) {
+    if (!isValidEmulatorHost(emulatorHost) || !String(project).startsWith('demo-')) {
+      throw new Error('Invalid emulator configuration');
+    }
+    if (alg !== 'none' || signature !== '') throw new Error('Invalid emulator token');
+    return claims;
+  }
+
+  if (alg !== 'RS256' || !kid) throw new Error('Invalid token');
   if (!cachedKeys || now >= expires) {
     const res = await fetch('https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com');
     if (!res.ok) throw new Error('Identity service unavailable');
@@ -27,7 +45,7 @@ export async function verifyFirebaseClaims(token, project) {
   return claims;
 }
 
-export async function verifyRoomToken(token, project) {
-  return (await verifyFirebaseClaims(token, project)).sub;
+export async function verifyRoomToken(token, project, emulatorHost) {
+  return (await verifyFirebaseClaims(token, project, emulatorHost)).sub;
 }
 

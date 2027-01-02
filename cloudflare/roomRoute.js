@@ -6,7 +6,7 @@ export async function routeRoom(request, env, route, json, withCors) {
   const protocols = (request.headers.get('Sec-WebSocket-Protocol') || '').split(',').map(v => v.trim());
   const token = isSocket && protocols[0] === 'auction' ? protocols[1] : request.headers.get('Authorization')?.replace(/^Bearer /, '');
   let uid;
-  try { uid = await verifyRoomToken(token, env.FIREBASE_PROJECT_ID); }
+  try { uid = await verifyRoomToken(token, env.FIREBASE_PROJECT_ID, env.FIREBASE_AUTH_EMULATOR_HOST); }
   catch { return json({ error: 'Please sign in again.' }, 401); }
   const headers = new Headers(request.headers);
   headers.set('X-Room-User', uid);

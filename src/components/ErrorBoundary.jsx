@@ -1,6 +1,7 @@
 import React from 'react';
 import PageBackground from './PageBackground';
 import { detectAdBlocker, isAdBlockerError } from '../lib/adBlockDetect';
+import { tryReloadForStaleChunk } from '../lib/chunkReload';
 
 class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -16,6 +17,7 @@ class ErrorBoundary extends React.Component {
   }
 
   componentDidCatch(error, errorInfo) {
+    if (tryReloadForStaleChunk(error)) return;
     if (import.meta.env.DEV) {
       console.error("Uncaught error:", error, errorInfo);
     }
