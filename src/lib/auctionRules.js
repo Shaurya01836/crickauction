@@ -325,3 +325,89 @@ export function resolveDisconnectAction({
   return 'none';
 }
 
+export const MAX_CHAT_LENGTH = 500;
+export const MAX_GIF_URL_LENGTH = 1000;
+const MAX_CHAT_MESSAGES = 50;
+const MAX_SYSTEM_LOGS = 50;
+
+/**
+ * Keeps user chat and system activity logs bounded independently so chat spam
+ * cannot evict SOLD cards or auction logs.
+ */
+export function trimMessages(messages) {
+  if (!Array.isArray(messages) || messages.length <= MAX_CHAT_MESSAGES) return messages || [];
+  const system = [];
+  const chat = [];
+  for (const m of messages) {
+    if (m?.type === 'log' || m?.type === 'sold_card') system.push(m);
+    else chat.push(m);
+  }
+  if (system.length <= MAX_SYSTEM_LOGS && chat.length <= MAX_CHAT_MESSAGES) return messages;
+  return [...system.slice(-MAX_SYSTEM_LOGS), ...chat.slice(-MAX_CHAT_MESSAGES)]
+    .sort((a, b) => (a?.timestamp || 0) - (b?.timestamp || 0));
+}
+
+/**
+ * Classifies a bid attempt outcome without assuming highBidderId !== userId
+ * means rejection (multiplayer ACK resolves bare on accept, or with a
+ * superseded snapshot when a higher/equal bid arrived concurrently).
+ */
+export function classifyBidOutcome({ result, error, playerId, bidToPlace, userId, isSolo = false }) {
+  if (error) {
+    const msg = error?.message || 'Bid failed';
+    if (/disconnected|unconfirmed|timed out|reconnecting/i.test(msg)) {
+      return { status: 'network_unknown', isAccepted: false, feedback: msg };
+    }
+    if (/bidding is closed|lot has changed|no longer valid/i.test(msg)) {
+      return { status: 'state_changed', isAccepted: false, feedback: msg };
+    }
+    return { status: 'rejected', isAccepted: false, feedback: msg };
+  }
+
+  const live = result?.currentAuction;
+  if (!live) {
+    // Bare multiplayer ACK: server explicitly accepted our bid.
+    return isSolo
+      ? { status: 'rejected', isAccepted: false, feedback: 'Bid was not accepted. Check the current lot and try again.' }
+      : { status: 'accepted', isAccepted: true, feedback: null };
+  }
+  if (live.playerId === playerId && live.highBidderId === userId && live.currentBid === bidToPlace) {
+    return { status: 'accepted', isAccepted: true, feedback: null };
+  }
+  if (isSolo) {
+    return { status: 'rejected', isAccepted: false, feedback: 'Bid was not accepted. Check the current lot and try again.' };
+  }
+  if (live.playerId === playerId && live.highBidderId !== userId && live.currentBid >= bidToPlace) {
+    return { status: 'outbid', isAccepted: false, feedback: 'Outbid — place a higher bid.' };
+  }
+  return { status: 'state_changed', isAccepted: false, feedback: 'Lot changed — check the current player.' };
+}
+
+export const MAX_USERNAME_LENGTH = 32;
+
+/**
+ * Validates and normalizes a player display name consistently on client and server.
+ */
+export function validateUsername(raw) {
+  const cleaned = String(raw ?? '').replace(/\s+/g, ' ').trim();
+  if (!cleaned) return { ok: false, error: 'Please enter a name.' };
+  if (cleaned.length > MAX_USERNAME_LENGTH) {
+    return { ok: false, error: `Name must be ${MAX_USERNAME_LENGTH} characters or less.` };
+  }
+  return { ok: true, value: cleaned };
+}
+
+/**
+ * Resolves duplicate display names in a room without changing user identity.
+ */
+export function dedupeDisplayName(name, existingNames) {
+  const taken = new Set(existingNames.map(n => String(n || '').toLowerCase()));
+  if (!taken.has(name.toLowerCase())) return name;
+  for (let n = 2; n < 100; n++) {
+    const suffix = ` (${n})`;
+    const candidate = name.slice(0, MAX_USERNAME_LENGTH - suffix.length) + suffix;
+    if (!taken.has(candidate.toLowerCase())) return candidate;
+  }
+  return name;
+}
+

@@ -1,4 +1,4 @@
-import { generatePlayerOrder, getPlayerByOrderIndex, getNextUnsoldPlayerIndex, getSquadConstraintError, getSquadEntryId } from '../src/lib/auctionRules.js';
+import { generatePlayerOrder, getPlayerByOrderIndex, getNextUnsoldPlayerIndex, getSquadConstraintError, getSquadEntryId, MAX_CHAT_LENGTH, MAX_GIF_URL_LENGTH, trimMessages, validateUsername, dedupeDisplayName } from '../src/lib/auctionRules.js';
 import { recoverLotTimer, transactBid, transactTeamSale } from '../src/lib/auctionTransactions.js';
 import { calculateBotDelay } from '../src/lib/soloAuctionSession.js';
 import { evaluateBotBid } from '../src/lib/botEngine.js';
@@ -10,6 +10,7 @@ import { MATCHMAKING_COUNTDOWN_MS, getNextMatchmakingHost } from '../src/lib/mat
 import { formatPurse } from '../src/lib/auctionDisplay.js';
 
 const defaultBidTimer = 10;
+export const HOST_TRANSFER_GRACE_MS = 10_000;
 const modes = new Map(Object.entries({
   mega: [120, 25, 8], mega2025: [120, 25, 8], mini: [130, 25, 8], hundred: [2.05, 16, 4],
   sprint5: [60, 5, 2], sprint11: [90, 11, 4], legends: [100, 11, 4],
@@ -27,7 +28,7 @@ const lotPlayer = r => getPlayerByOrderIndex(r.playerOrder[r.currentIndex], r.au
 
 function log(r, now, text, extra = {}) {
   r.messages.push({ id: crypto.randomUUID(), timestamp: now, userId: 'system', userName: 'System', type: 'log', text, ...extra });
-  r.messages = r.messages.slice(-50);
+  r.messages = trimMessages(r.messages);
 }
 function releaseTeam(r, id) {
   if (r.status === 'waiting' && r.auctionType === 'mini' && !r.settings?.miniRetentions) {
@@ -53,7 +54,10 @@ function seat(r, id, name, team, isBot = false, retained) {
     removePlayer(r, occupant.id);
   }
   if (!player) {
-    player = { id, name: String(name || 'Manager').slice(0, 100), isHost: id === r.hostId, isBot, isOnline: isBot };
+    const check = name == null ? { ok: true, value: 'Manager' } : validateUsername(name);
+    requireRule(check.ok, check.error);
+    const displayName = isBot ? check.value : dedupeDisplayName(check.value, r.players.filter(p => p.id !== id).map(p => p.name));
+    player = { id, name: displayName, isHost: id === r.hostId, isBot, isOnline: isBot };
     r.players.push(player);
   }
   if (player.team === team) return;
@@ -72,8 +76,10 @@ function seat(r, id, name, team, isBot = false, retained) {
 }
 export function createRoom(id, uid, a, now) {
   requireRule(modes.has(a.auctionType), 'Unknown auction mode.');
+  const hostCheck = a.name == null ? { ok: true, value: 'Manager' } : validateUsername(a.name);
+  requireRule(hostCheck.ok, hostCheck.error);
   const [budget, squadLimit, overseasLimit] = modes.get(a.auctionType);
-  const r = { id, hostId: uid, hostName: String(a.name || 'Manager').slice(0,100), server: 'server-1', status: 'waiting',
+  const r = { id, hostId: uid, hostName: hostCheck.value, server: 'server-1', status: 'waiting',
     isPublic: a.isPublic === true, isMatchmaking: a.isMatchmaking === true, auctionType: a.auctionType,
     squadLimit, overseasLimit, settings: { budget, bidTimer: defaultBidTimer, autoFillBots: false,
       ...(a.auctionType === 'mini' && { miniRoster: '2027-12-03', miniRetentions: 2 }),
@@ -201,6 +207,20 @@ function addBot(r, team) {
 }
 export function alarmRoom(r, now) {
   const live = r.currentAuction;
+  if (r.status === 'waiting' && r.hostTransferAt != null && now >= r.hostTransferAt) {
+    r.hostTransferAt = null;
+    if (!r.players.find(p => p.id === r.hostId)?.isOnline) {
+      const next = getNextMatchmakingHost(r.players, r.hostId);
+      if (next) {
+        r.hostId = next.id;
+        r.hostName = next.name;
+        for (const member of r.players) member.isHost = member.id === next.id;
+        return 'PRESENCE_UPDATE';
+      }
+    }
+    return;
+  }
+  if (r.status !== 'waiting' && r.hostTransferAt != null) r.hostTransferAt = null;
   if (r.status === 'active' && live.status !== 'paused' && live.timerEndsAt != null && now >= live.timerEndsAt) {
     return live.status === 'bidding' ? finalize(r, now) : advance(r, now);
   }
@@ -219,18 +239,19 @@ export function alarmRoom(r, now) {
   }
 }
 export function nextDeadline(r) {
-  return Math.min(r.botAt || Infinity, r.status === 'active' && r.currentAuction.status !== 'paused' ? r.currentAuction.timerEndsAt ?? Infinity : Infinity);
+  const hostGrace = r.status === 'waiting' && r.hostTransferAt != null ? r.hostTransferAt : Infinity;
+  return Math.min(r.botAt || Infinity, hostGrace, r.status === 'active' && r.currentAuction.status !== 'paused' ? r.currentAuction.timerEndsAt ?? Infinity : Infinity);
 }
 export function presence(r, uid, online, now) {
   const p = r.players.find(p => p.id === uid);
   if (!p || p.isOnline === online) return;
   p.isOnline = online;
-  if (r.status === 'waiting' && !r.players.find(p => p.id === r.hostId)?.isOnline) {
-    const next = getNextMatchmakingHost(r.players, r.hostId);
-    if (next) {
-      r.hostId = next.id;
-      r.hostName = next.name;
-      for (const member of r.players) member.isHost = member.id === next.id;
+  if (r.status === 'waiting') {
+    const host = r.players.find(m => m.id === r.hostId);
+    if (host?.isOnline) {
+      r.hostTransferAt = null;
+    } else if (getNextMatchmakingHost(r.players, r.hostId) && r.hostTransferAt == null) {
+      r.hostTransferAt = now + HOST_TRANSFER_GRACE_MS;
     }
   }
   const live = r.currentAuction;
@@ -271,7 +292,9 @@ export function command(r, uid, a, now) {
     return 'PLAYER_REMOVED';
   }
   if (a.type === 'chat') {
-    requireRule(typeof a.text === 'string' && a.text.trim() && a.text.length <= 4096 && ['text','gif'].includes(a.kind), 'Invalid message.');
+    const maxLen = a.kind === 'gif' ? MAX_GIF_URL_LENGTH : MAX_CHAT_LENGTH;
+    requireRule(typeof a.text === 'string' && a.text.trim() && ['text','gif'].includes(a.kind) && a.text.length <= maxLen,
+      a.kind === 'gif' ? 'Invalid GIF message.' : `Message must be ${MAX_CHAT_LENGTH} characters or less.`);
     log(r, now, a.text, { userId: uid, userName: member.name, type: a.kind });
     return 'CHAT_MESSAGE';
   }
@@ -279,6 +302,7 @@ export function command(r, uid, a, now) {
   if (a.type === 'pass') {
     requireRule(r.status === 'active' && member.team && live.playerId === a.expectedPlayerId && live.status === a.expectedStatus, 'Lot has changed.');
     if (['sold','unsold'].includes(live.status)) {
+      requireRule(uid === r.hostId, 'Only the host can skip the reveal.');
       requireRule(live.timerEndsAt != null, 'Saved result is inconsistent. Cannot advance this lot.');
       return advance(r, now);
     }
@@ -310,6 +334,7 @@ export function command(r, uid, a, now) {
     if (a.type === 'start') {
       requireRule(r.players.filter(p => p.team).length >= 2, 'Add at least 2 teams to start the auction.');
       r.status = 'active';
+      r.hostTransferAt = null;
       openLot(r, now, 15000);
       log(r, now, 'Auction started!');
     } else if (a.type === 'cancel' || a.type === 'convert') {

@@ -1,4 +1,5 @@
 import { auth } from './firebase.js';
+import { trimMessages } from './auctionRules.js';
 
 export function roomUrl(roomId, socket = false) {
   if (!/^[A-Z0-9]{1,12}$/.test(roomId)) throw new Error('Invalid online room code.');
@@ -119,7 +120,7 @@ export function openRoom(id, onState, onClose, onSnapshot, onReaction, onSuspend
         } else if (room && msg.ops) {
           for (const op of msg.ops) room = apply(room, op[0], 0, op);
           if (msg.message && !room.messages.some(entry => entry.id === msg.message.id)) {
-            room = { ...room, messages: [...room.messages, msg.message].slice(-50) };
+            room = { ...room, messages: trimMessages([...room.messages, msg.message]) };
           }
           publish();
         }

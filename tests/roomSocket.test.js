@@ -1,10 +1,12 @@
-﻿import assert from 'node:assert/strict';
+import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
 
+import { trimMessages } from '../src/lib/auctionRules.js';
+
 const source = readFileSync(new URL('../src/lib/roomSocket.js', import.meta.url), 'utf8')
-  .replace(/^import .*\r?\n/, '')
+  .replace(/^import .*\r?\n/gm, '')
   .replaceAll('export ', '')
   .replace('import.meta.env?.VITE_DIRECTORY_API_URL', 'undefined');
 
@@ -44,7 +46,7 @@ function fixture(getIdToken = async () => 'token') {
     removeEventListener: name => listeners.delete(name),
   };
   const connect = vm.runInNewContext(source + '\nopenRoom', {
-    window, URL, Date: { now: () => now }, WebSocket: FakeSocket, crypto,
+    window, URL, Date: { now: () => now }, WebSocket: FakeSocket, crypto, trimMessages,
     Math: Object.assign(Object.create(Math), { random: () => 0 }),
     auth: { authStateReady: async () => {}, currentUser: { getIdToken } },
     setTimeout(callback, delay) { timers.set(++timerId, { callback, delay }); return timerId; },

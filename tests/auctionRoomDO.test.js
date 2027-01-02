@@ -191,6 +191,7 @@ test('active-room writes preserve chat, repeat joins, bid extensions and settlem
   }
   const originalDeadline = f.ctx.deadline;
   for (let i = 0; i < 10; i++) {
+    t.mock.timers.tick(1000);
     assert.equal(await f.send(f.host, {type:'chat', kind:'text', text:'message ' + i}), undefined);
   }
   assert.equal(f.guest.events.at(-1).message.text, 'message 9');
@@ -200,17 +201,22 @@ test('active-room writes preserve chat, repeat joins, bid extensions and settlem
   for (let i = 0; i < 3; i++) assert.equal((await f.http('guest', {type:'join', team:'CSK'})).status, 200);
   assert.equal(f.guest.events.length, events);
   checkWrites(0, 0);
-  t.mock.timers.tick(8000);
   const id = f.read().currentAuction.playerId;
   assert.equal(await f.send(f.host, {type:'bid', expectedPlayerId:id, amount:10}), undefined);
-  assert.ok(f.ctx.deadline > originalDeadline);
-  assert.equal(f.ctx.deadline, f.read().currentAuction.timerEndsAt);
-  checkWrites(1, 1);
+  assert.ok(f.read().currentAuction.timerEndsAt > originalDeadline);
+  // Earlier-alarm retention keeps the armed alarm until it fires and reschedules.
+  assert.equal(f.ctx.deadline, originalDeadline);
+  checkWrites(1, 0);
+  const authDeadline = f.read().currentAuction.timerEndsAt;
   t.mock.timers.tick(f.ctx.deadline - Date.now());
+  await f.room.alarm();
+  assert.equal(f.read().currentAuction.status, 'bidding');
+  assert.equal(f.ctx.deadline, authDeadline);
+  t.mock.timers.tick(authDeadline - Date.now());
   await f.room.alarm();
   assert.equal(f.read().currentAuction.status, 'sold');
   assert.equal(f.ctx.deadline, Date.now() + 5000);
-  checkWrites(4, 1);
+  checkWrites(4, 2);
 });
 
 test('chat and a repeat join during directory sync preserve broadcasts and the bid deadline', async t => {
@@ -221,14 +227,15 @@ test('chat and a repeat join during directory sync preserve broadcasts and the b
   const auctionDeadline = f.read().currentAuction.timerEndsAt;
   const alarm = t.mock.method(f.ctx.storage, 'setAlarm');
   const writes = f.stateWrites();
-  for (let i = 0; i < 10; i++) {
+  const senders = [f.host, f.guest];
+  for (let i = 0; i < senders.length; i++) {
     t.mock.timers.tick(5);
-    assert.equal(await f.send(f.host, {type:'chat', kind:'text', text:'pending ' + i}), undefined);
-    assert.equal(f.guest.events.at(-1).message.text, 'pending ' + i);
+    assert.equal(await f.send(senders[i], {type:'chat', kind:'text', text:'pending ' + i}), undefined);
+    assert.equal(f.guest.events.filter(e => e.message).at(-1).message.text, 'pending ' + i);
   }
   t.mock.timers.tick(5);
   assert.equal((await f.http('guest', {type:'join'})).status, 200);
-  assert.deepEqual([f.stateWrites() - writes, alarm.mock.callCount()], [10, 0]);
+  assert.deepEqual([f.stateWrites() - writes, alarm.mock.callCount()], [2, 0]);
   assert.equal(f.ctx.deadline, firstSync);
   t.mock.timers.tick(firstSync - Date.now());
   await f.room.alarm();
@@ -351,6 +358,10 @@ test('human selection evicts bot atomically, host loss promotes an online human,
   assert.ok(!f.read().roomTeams.some(t=>t.userId === 'bot_RCB'));
   f.room.put('players',f.read().players.map(p => ({...p,isOnline:true})));
   await f.room.webSocketClose(f.host);
+  // Grace period preserves host until 10s deadline fires.
+  assert.equal(f.read().hostId,'host');
+  f.room.put('hostTransferAt', Date.now() - 1);
+  await f.room.alarm();
   assert.equal(f.read().hostId,'guest');
   assert.match(await f.send(f.host,{type:'start'}),/host/);
   await f.send(f.guest,{type:'kick',target:'host'});

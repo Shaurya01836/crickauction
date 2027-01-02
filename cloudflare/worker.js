@@ -56,17 +56,22 @@ function parseJsonField(val, fallback = null) {
 }
 
 // --- Rate Limiter (Sliding 60s Window per Client IP) ---
+// shortcut: per-isolate in-memory Map, upgrade to Cloudflare Rate Limiting binding/KV only if distributed abuse appears.
 const rateLimitMap = new Map();
 const RATE_LIMIT_WINDOW_MS = 60 * 1000;
+const MAX_RATE_LIMIT_ENTRIES = 5000;
 let lastRateLimitCleanup = Date.now();
 
 function cleanupRateLimits(now) {
-  if (now - lastRateLimitCleanup < 5 * 60 * 1000) return;
+  if (now - lastRateLimitCleanup < 5 * 60 * 1000 && rateLimitMap.size < MAX_RATE_LIMIT_ENTRIES) return;
   lastRateLimitCleanup = now;
   for (const [key, entry] of rateLimitMap.entries()) {
     if (now > entry.resetAt) {
       rateLimitMap.delete(key);
     }
+  }
+  while (rateLimitMap.size >= MAX_RATE_LIMIT_ENTRIES) {
+    rateLimitMap.delete(rateLimitMap.keys().next().value);
   }
 }
 
@@ -85,7 +90,7 @@ function checkRateLimit(identity, category = 'read') {
   }
 
   entry.count += 1;
-  const maxLimit = { league: 1800, manager: 180, write: 40 }[category] ?? 60;
+  const maxLimit = { league: 1800, manager: 180, 'room-ws': 600, 'room-ip': 300, write: 40 }[category] ?? 60;
   if (entry.count > maxLimit) {
     const retryAfter = Math.max(1, Math.ceil((entry.resetAt - now) / 1000));
     return { allowed: false, retryAfter };
@@ -177,7 +182,12 @@ export default {
     const isMutation = ['POST', 'PATCH', 'DELETE'].includes(request.method);
     const isStatsRead = request.method === 'GET' && path === '/api/auction-stats';
     const isLeague = path.startsWith('/api/league/');
-    const rateLimit = checkRateLimit(clientIp, isLeague ? 'league' : isMutation ? 'write' : isStatsRead ? 'auction-stats' : 'read');
+    const isRoomWs = /^\/ws\/room\/([A-Z0-9]{1,12})$/.test(path);
+    const isRoomApi = /^\/api\/room\/([A-Z0-9]{1,12})$/.test(path);
+    const rateLimit = checkRateLimit(
+      clientIp,
+      isLeague ? 'league' : isRoomWs ? 'room-ws' : isRoomApi ? 'room-ip' : isMutation ? 'write' : isStatsRead ? 'auction-stats' : 'read',
+    );
 
     if (!rateLimit.allowed) {
       return new Response(

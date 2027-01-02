@@ -54,7 +54,7 @@ import { saveLastRoom, clearLastRoom } from '../lib/lastRoom';
 import { joinOnFirstSnapshot } from '../lib/roomSocket';
 import { isLocalRoom, loadLocalSoloRoom } from '../lib/localAuctionEngine';
 import useDocumentTitle from '../hooks/useDocumentTitle';
-import { ALL_PLAYERS, auctionPlayerById, bandSetLabel, getNextBidAmount, generatePlayerOrder, getPlayerByOrderIndex, getPlayerPoolForMode, modernSetIndex, modernSetNames } from '../lib/auctionRules';
+import { ALL_PLAYERS, auctionPlayerById, bandSetLabel, classifyBidOutcome, getNextBidAmount, generatePlayerOrder, getPlayerByOrderIndex, getPlayerPoolForMode, modernSetIndex, modernSetNames } from '../lib/auctionRules';
 import {
    computeTeamSpent,
    countOverseas,
@@ -1076,18 +1076,30 @@ const AuctionRoom = () => {
       setIsBiddingInFlight(true);
       try {
          const result = await placeBid(bidToPlace);
-         const live = result?.currentAuction;
-         const accepted = live?.playerId === displayAuctionState.playerId &&
-            live.highBidderId === user.uid && live.currentBid === bidToPlace;
-         if (isSoloVsBots && !accepted) {
-            throw new Error('Bid was not accepted. Check the current lot and try again.');
-         }
-         if (accepted) {
+         const outcome = classifyBidOutcome({
+            result,
+            playerId: displayAuctionState.playerId,
+            bidToPlace,
+            userId: user.uid,
+            isSolo: isSoloVsBots,
+         });
+         if (outcome.isAccepted) {
             playBeep(660, 0.1);
             navigator?.vibrate?.(15);
+         } else {
+            setError(outcome.feedback);
+            playBeep(220, 0.25);
+            setTimeout(() => setError(''), 2500);
          }
       } catch (err) {
-         setError(err?.message || 'Bid failed');
+         const outcome = classifyBidOutcome({
+            error: err,
+            playerId: displayAuctionState.playerId,
+            bidToPlace,
+            userId: user.uid,
+            isSolo: isSoloVsBots,
+         });
+         setError(outcome.feedback);
          playBeep(220, 0.3);
          setTimeout(() => setError(''), 3000);
       } finally {

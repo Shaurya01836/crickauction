@@ -33,7 +33,7 @@ import {
 import { localAuctionReducer, saveLocalSoloRoom, listLocalSoloRooms } from "../lib/localAuctionEngine";
 import { IPL_PLAYERS } from "../data/players";
 import { TEAMS, getTeamsForMode, findTeamById } from "../data/teams";
-import { ALL_PLAYERS } from "../lib/auctionRules";
+import { ALL_PLAYERS, MAX_USERNAME_LENGTH, validateUsername } from "../lib/auctionRules";
 import { formatPurse, getPlayerAvatar } from "../lib/auctionDisplay";
 import {
   Zap,
@@ -661,13 +661,14 @@ const LandingPage = () => {
 
   const handleGuestSignIn = async (e) => {
     e.preventDefault();
-    if (!guestName.trim()) {
-      setError("Please enter a name");
+    const check = validateUsername(guestName);
+    if (!check.ok) {
+      setError(check.error);
       return;
     }
     setIsSubmitting(true);
     try {
-      await loginAsGuest(guestName.trim());
+      await loginAsGuest(check.value);
       setIsSubmitting(false);
     } catch {
       setError("Guest login failed. Ensure Anonymous Auth is enabled.");
@@ -862,6 +863,7 @@ const LandingPage = () => {
                     </label>
                     <input
                       type="text"
+                      maxLength={MAX_USERNAME_LENGTH}
                       value={guestName}
                       onChange={(e) => setGuestName(e.target.value)}
                       placeholder="e.g. MS Dhoni"

@@ -26,7 +26,7 @@ import { motion as Motion, AnimatePresence } from 'framer-motion';
 
 import { TEAMS, getTeamsForMode, findTeamById } from '../data/teams';
 import { lobbyRetentions } from '../data/retentions';
-import { countAuctionTeams, MIN_TEAMS_TO_START } from '../lib/auctionRules';
+import { countAuctionTeams, MAX_USERNAME_LENGTH, MIN_TEAMS_TO_START, validateUsername } from '../lib/auctionRules';
 import { formatCrores, formatPurse, toFiniteNumber } from '../lib/auctionDisplay';
 import TextChat from '../components/TextChat';
 import PageLoader from '../components/PageLoader';
@@ -364,11 +364,15 @@ const Lobby = () => {
 
   const handleGuestSignIn = async (e) => {
     e.preventDefault();
-    if (!guestName.trim()) return;
+    const check = validateUsername(guestName);
+    if (!check.ok) {
+      setActionError(check.error);
+      return;
+    }
     setIsUpdatingSettings(true);
     setActionError(null);
     try {
-      await loginAsGuest(guestName);
+      await loginAsGuest(check.value);
     } catch (error) {
       console.error('[lobby] Guest sign-in failed', error);
       setActionError('Could not join as a guest. Please try again.');
@@ -483,6 +487,7 @@ const Lobby = () => {
                   <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Manager Identity</label>
                   <input
                     type="text"
+                    maxLength={MAX_USERNAME_LENGTH}
                     value={guestName}
                     onChange={(e) => setGuestName(e.target.value)}
                     placeholder="e.g. THALA"

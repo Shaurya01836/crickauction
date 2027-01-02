@@ -16,7 +16,7 @@ function changes(before, after, path, ops) {
     }
   } else ops.push([path, after]);
 }
-const HOT_KEYS = ['currentAuction', 'botAt', 'currentIndex', 'dirty', 'dirtyAt'];
+const HOT_KEYS = ['currentAuction', 'botAt', 'hostTransferAt', 'currentIndex', 'dirty', 'dirtyAt'];
 const HOT_SET = new Set(HOT_KEYS);
 const DELETE_LEGACY_HOT = "DELETE FROM state WHERE key IN ('currentAuction','botAt','currentIndex','dirty')";
 const DIRTY_COALESCE_MS = 1500;
@@ -83,6 +83,7 @@ export class AuctionRoomDO {
     const hot = {
       currentAuction: room.currentAuction ?? { status: 'waiting' },
       botAt: room.botAt ?? null,
+      hostTransferAt: room.hostTransferAt ?? null,
       currentIndex: room.currentIndex ?? 0,
       dirty: room.dirty ?? null,
       dirtyAt: room.dirtyAt ?? null,
@@ -105,7 +106,7 @@ export class AuctionRoomDO {
     this.sql.exec('INSERT INTO state (key,value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value', key, JSON.stringify(value));
   }
   snapshot(ws, r) {
-    const { dirty, dirtyAt, cooldown, botAt, ...room } = r;
+    const { dirty, dirtyAt, cooldown, botAt, hostTransferAt, ...room } = r;
     ws.send(JSON.stringify({ type: 'ROOM_SNAPSHOT', room, serverNow: Date.now() }));
   }
   cleanupEnabled() {
@@ -145,10 +146,19 @@ export class AuctionRoomDO {
       : Infinity;
     const at = Number.isFinite(baseAt) ? baseAt : cleanupAt;
     const confirmed = this.confirmedAlarm?.at;
-    // An earlier pending wake-up can flush the directory without delaying the next game event.
-    if (confirmed > now && (confirmed === at || (r.dirty && confirmed < at))) return;
+    // Always cancel a lingering alarm when nothing is scheduled (paused/completed/idle room).
+    if (!Number.isFinite(at)) {
+      if (confirmed === null) return;
+      this.confirmedAlarm = undefined;
+      const alarm = this.confirmedAlarm = {};
+      await this.ctx.storage.deleteAlarm();
+      alarm.at = null;
+      return;
+    }
+    // Earlier-alarm retention: keep an already-armed wake-up at or before `at`; when it fires,
+    // alarm() re-checks authoritative deadlines and reschedules if `at` has not expired yet.
+    if (confirmed != null && confirmed > now && confirmed <= at) return;
     this.confirmedAlarm = undefined;
-    if (!Number.isFinite(at)) return this.ctx.storage.deleteAlarm();
     // A superseded or failed write must never confirm a newer schedule.
     const alarm = this.confirmedAlarm = {};
     await this.ctx.storage.setAlarm(at);
@@ -317,6 +327,19 @@ export class AuctionRoomDO {
         }
         return ws.send(JSON.stringify({ type: 'ACK', requestId }));
       }
+      if (a.type === 'chat') {
+        const now = Date.now();
+        // shortcut: in-memory cooldown resets on DO cold wake, upgrade to persisted stamp if abuse survives hibernation.
+        const cooldowns = this.chatCooldowns ??= new Map();
+        if ((cooldowns.get(uid) ?? -Infinity) > now) {
+          throw new Error('Slow down — wait a second before sending another message.');
+        }
+        if (cooldowns.size >= 200) {
+          for (const [k, exp] of cooldowns) if (exp <= now) cooldowns.delete(k);
+          if (cooldowns.size >= 200) cooldowns.delete(cooldowns.keys().next().value);
+        }
+        cooldowns.set(uid, now + 1000);
+      }
       const r = structuredClone(before);
       const type = command(r, uid, a, Date.now());
       if (type) await this.save(before, r, type);
@@ -349,7 +372,7 @@ export class AuctionRoomDO {
     const now = Date.now();
     const r = structuredClone(before);
     const type = alarmRoom(r, now);
-    const changed = Boolean(type) || r.botAt !== before.botAt;
+    const changed = Boolean(type) || r.botAt !== before.botAt || r.hostTransferAt !== before.hostTransferAt;
     if (changed) await this.save(before, r, type, { skipSchedule: Boolean(r.dirty) });
     if (r.dirty) {
       try { await this.mirror(r); }

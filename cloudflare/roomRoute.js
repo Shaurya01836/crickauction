@@ -1,5 +1,33 @@
 import { verifyRoomToken } from './roomAuth.js';
 
+// shortcut: per-isolate in-memory UID limiter; keyed only by server-verified UID (never client input).
+const uidRateMap = new Map();
+const UID_WINDOW_MS = 60 * 1000;
+const UID_ROOM_WRITE_LIMIT = 30;
+const MAX_UID_LIMIT_ENTRIES = 5000;
+
+export function checkUidRoomRateLimit(uid, now = Date.now()) {
+  if (!uid) return { allowed: false, retryAfter: 60 };
+  if (uidRateMap.size >= MAX_UID_LIMIT_ENTRIES) {
+    for (const [k, v] of uidRateMap) if (now > v.resetAt) uidRateMap.delete(k);
+    if (uidRateMap.size >= MAX_UID_LIMIT_ENTRIES) uidRateMap.delete(uidRateMap.keys().next().value);
+  }
+  const entry = uidRateMap.get(uid);
+  if (!entry || now > entry.resetAt) {
+    uidRateMap.set(uid, { count: 1, resetAt: now + UID_WINDOW_MS });
+    return { allowed: true };
+  }
+  entry.count += 1;
+  if (entry.count > UID_ROOM_WRITE_LIMIT) {
+    return { allowed: false, retryAfter: Math.max(1, Math.ceil((entry.resetAt - now) / 1000)) };
+  }
+  return { allowed: true };
+}
+
+export function _resetUidRateLimitForTest() {
+  uidRateMap.clear();
+}
+
 export async function routeRoom(request, env, route, json, withCors) {
   const isSocket = route[1] === 'ws';
   if (isSocket ? request.headers.get('Upgrade')?.toLowerCase() !== 'websocket' : request.method !== 'POST') return json({ error: 'Invalid room request' }, 400);
@@ -8,6 +36,15 @@ export async function routeRoom(request, env, route, json, withCors) {
   let uid;
   try { uid = await verifyRoomToken(token, env.FIREBASE_PROJECT_ID, env.FIREBASE_AUTH_EMULATOR_HOST); }
   catch { return json({ error: 'Please sign in again.' }, 401); }
+  if (!isSocket) {
+    const uidLimit = checkUidRoomRateLimit(uid);
+    if (!uidLimit.allowed) {
+      return json(
+        { error: `Too many room requests. Please wait ${uidLimit.retryAfter}s before retrying.`, retryAfter: uidLimit.retryAfter },
+        429,
+      );
+    }
+  }
   const headers = new Headers(request.headers);
   headers.set('X-Room-User', uid);
   headers.delete('Authorization');

@@ -74,7 +74,7 @@ const TextChat = ({ roomId, isCollapsed, onToggleCollapse, canReact }) => {
          stickToBottomRef.current = true;
       } catch (err) {
          console.error('[chat] Failed to send message', err);
-         setChatError('Message could not be sent. Please try again.');
+         setChatError(/slow down|characters or less|invalid (?:gif )?message/i.test(err?.message || '') ? err.message : 'Message could not be sent. Please try again.');
       } finally {
          sendingRef.current = false;
          setSending(false);
