@@ -1,7 +1,7 @@
 import { auctionPlayerById } from '../src/lib/auctionRules.js';
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
-const AUCTIONS_PER_PAGE = 100;
+const AUCTIONS_PER_PAGE = 500;
 
 async function summarizeAuctionStats(rows) {
   const totals = { auctions: new Set(), managers: new Set(), purchases: 0 };
