@@ -1469,7 +1469,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1,
     "set": "Marquee Set 1",
-    "image": getPlayerAvatar("Sai Sudharsan", "IND"),
+    "image": "/players/p_162.webp",
     "stats": {
       "matches": 57,
       "runs": 2515,
@@ -1521,7 +1521,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 1,
     "set": "Set 1",
-    "image": getPlayerAvatar("Tristan Stubbs", "SA"),
+    "image": "/players/p_167.webp",
     "stats": {
       "matches": 47,
       "runs": 980,
@@ -1750,7 +1750,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.3,
     "set": "Set 1",
-    "image": getPlayerAvatar("Naman Dhir", "IND"),
+    "image": "/players/p_240.webp",
     "stats": {
       "matches": 37,
       "runs": 710,
@@ -1924,6 +1924,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 1,
     "set": "Set 1",
+    "image": "/players/p_152.webp",
     "stats": {
       "matches": 123,
       "wickets": 151,
@@ -2077,7 +2078,7 @@ export const IPL_PLAYERS = [
     "country": "OS",
     "basePrice": 1,
     "set": "Set 1",
-    "image": getPlayerAvatar("Romario Shepherd", "WI"),
+    "image": "/players/p_160.webp",
     "stats": {
       "matches": 33,
       "wickets": 17,
@@ -2349,6 +2350,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.75,
     "set": "Set 1",
+    "image": "/players/p_183.webp",
     "stats": {
       "matches": 127,
       "runs": 3078,
@@ -2543,6 +2545,7 @@ export const IPL_PLAYERS = [
     "country": "IND",
     "basePrice": 0.5,
     "set": "Set 1",
+    "image": "/players/p_198.webp",
     "stats": {
       "matches": 142,
       "wickets": 151,
